@@ -120,6 +120,10 @@ def ingest_relay():
         except Exception:
             continue
         db.add_events(events)
+        # watched from a YouTube search: not in the library, so keep its title for your history
+        for e in events:
+            if e.get("t"):
+                db.add_candidates("", [{"id": e["id"], "title": e["t"], "channel": e.get("c"), "duration": e.get("duration")}], "watched")
         n += len(events)
     if queue and queue["ts"] > json.loads(db.kv_get("queue") or '{"ts":0}')["ts"]:
         db.kv_set("queue", json.dumps(queue))
@@ -173,7 +177,7 @@ def export_site(site):
     import db, embed, fetcher
     rows = db.q("""SELECT id, topic, source, title, channel, channel_url, duration, views, upload_date FROM videos
                    WHERE embeddable=1 AND enriched != -1 AND title IS NOT NULL
-                   AND source NOT IN ('hist_channel', 'channel')   -- channels from your old YouTube history: never shown
+                   AND source NOT IN ('hist_channel', 'channel', 'watched')   -- from your old YouTube history / your searches: not library
                    AND id NOT IN (SELECT video_id FROM history)""")
     n_all = len(rows)
     rows = [r for r in rows if not fetcher.promo(r) and not fetcher.CURRICULUM.search(r["title"] or "")]   # no promos / school lessons

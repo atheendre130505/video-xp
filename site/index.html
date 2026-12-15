@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f0f0f">
 <link rel="icon" href="icon.png">
-<title>Video XP</title>
+<title>MEtube</title>
 <style>
   :root { --bg:#0f0f0f; --fg:#f1f1f1; --dim:#aaa; --chip:#272727; --hover:#3f3f3f; --red:#ff0033; }
   html, body { margin:0; height:100%; background:#000; overflow:hidden; overscroll-behavior:none; color:var(--fg);
@@ -58,11 +58,11 @@
   body.home #home { visibility:visible; }
   #top { grid-column:1 / -1; display:flex; align-items:center; gap:16px; padding:0 16px; }
   #brand { display:flex; align-items:center; gap:7px; font-weight:700; font-size:19px; letter-spacing:-.6px; width:200px; }
-  #brand i { width:30px; height:21px; border-radius:6px; background:var(--red); display:grid; place-items:center; } #brand svg { width:15px; height:15px; fill:#fff; }
+
   #search { flex:0 1 600px; margin:0 auto; display:flex; height:40px; min-width:0; }
   #q { flex:1; min-width:0; box-sizing:border-box; font-size:16px; background:#121212; border:1px solid #303030; border-right:0; border-radius:20px 0 0 20px; padding:0 16px; outline:none; }
   #q:focus { border-color:#1c62b9; } #q::placeholder { color:#888; }
-  #search span { width:62px; display:grid; place-items:center; background:#222; border:1px solid #303030; border-radius:0 20px 20px 0; }
+  #search button { flex:none; width:62px; display:grid; place-items:center; background:#222; border:1px solid #303030; border-radius:0 20px 20px 0; }
   #top .gap { width:200px; flex:0 1 200px; }
   #nav { padding:12px; overflow:auto; }
   #nav button { display:flex; align-items:center; gap:22px; width:100%; height:42px; padding:0 12px; border-radius:10px; text-align:left; }
@@ -73,6 +73,7 @@
   #chips { flex:1; min-width:0; display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; } #chips::-webkit-scrollbar { display:none; }
   #chips button { flex:none; height:32px; padding:0 12px; border-radius:8px; background:var(--chip); font-weight:500; } #chips button:hover { background:var(--hover); }
   #chips button.on { background:#f1f1f1; color:#0f0f0f; } #chips small { font-size:12px; opacity:.6; margin-left:5px; font-weight:400; }
+  #bar[hidden] + #page > .cards { margin-top:16px; }
   .arrow { flex:none; width:40px; height:40px; border-radius:50%; background:var(--chip); display:grid; place-items:center; } .arrow:hover { background:var(--hover); }
   .arrow.go { background:#f1f1f1; color:#0f0f0f; } .arrow.go:hover { background:#d0d0d0; }
   button:disabled { opacity:.3; cursor:default; }
@@ -92,15 +93,13 @@
   .add { position:absolute; right:8px; top:8px; width:36px; height:36px; border-radius:8px; background:rgba(0,0,0,.78); color:#fff; display:grid; place-items:center; opacity:0; transition:opacity .15s; }
   .card:hover .add, .add:focus-visible, .add.in { opacity:1; } .add.in { background:#f1f1f1; color:#0f0f0f; }
   @media (hover:none) { .add { opacity:1; } }
-  .info { display:flex; gap:12px; margin-top:12px; } .info > div { min-width:0; }
-  .av { flex:none; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; font-weight:500; font-size:16px; color:#fff; }
   .t { font-weight:500; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
-  .card .t { font-size:16px; line-height:22px; margin-bottom:4px; cursor:pointer; }
+  .card .t { font-size:16px; line-height:22px; margin:10px 0 3px; cursor:pointer; }
   .m { color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .li { display:flex; gap:16px; margin-bottom:16px; max-width:980px; align-items:flex-start; } .li .pic { flex:0 0 246px; width:246px; }
   .li .x { flex:1; min-width:0; } .li .t { font-size:18px; line-height:25px; margin-bottom:4px; cursor:pointer; }
   .acts { display:flex; gap:6px; } .acts button { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-size:17px; } .acts button:not(:disabled):hover { background:var(--chip); }
-  .ph .pic, .ph .av, .ph u { background:#1f1f1f; } .ph u { display:block; height:16px; width:200px; max-width:60vw; border-radius:4px; margin-bottom:8px; }
+  .ph .pic, .ph u { background:#1f1f1f; } .ph u { display:block; height:16px; width:200px; max-width:60vw; border-radius:4px; margin-top:10px; }
 
   @media (max-width:1000px) {                                   /* narrow window: icons only, like YouTube */
     #home { grid-template-columns:76px 1fr; } #nav { padding:4px; } #nav p, #nav b { display:none; } #brand, #top .gap { width:auto; flex:none; }
@@ -109,7 +108,7 @@
   }
   @media (max-width:600px) {                                    /* phone upright: one column, bar at the bottom */
     #home { grid-template:52px 1fr calc(52px + env(safe-area-inset-bottom)) / 1fr; } #top { padding:0 12px; gap:12px; }
-    #brand span { display:none; } #search span { width:46px; }
+    #search button { width:46px; }
     #nav { grid-row:3; display:flex; padding:0; border-top:1px solid #272727; overflow:hidden; } #nav button { flex:1; height:52px; border-radius:0; gap:2px; font-size:10.5px; } #nav button.on { background:none; }
     #main { padding:0 12px 24px; } #bar { gap:8px; padding:8px 0; }
     .cards { grid-template-columns:1fr; gap:22px; } .cards.one { margin:0 -12px 24px; padding:0 12px; } .card .pic { border-radius:0; margin:0 -12px; width:calc(100% + 24px); } .add { right:0; } .li { gap:12px; } .li .pic { flex-basis:150px; width:150px; border-radius:8px; }
@@ -133,8 +132,8 @@
 <div id="adpill">Ad · use YouTube’s “Skip” button in the video</div>
 <div id="home">
   <div id="top">
-    <button id="brand" data-go="" aria-label="Home"><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i><span>Video XP</span></button>
-    <div id="search"><input id="q" type="search" placeholder="Search" autocomplete="off" aria-label="Search videos"><span><svg viewBox="0 0 24 24"><path d="M15.500 14h-.8l-.3-.3A6.500 6.500 0 1 0 13.700 14.400l.3.3v.8l5 5 1.500-1.500-5-5zm-6 0a4.500 4.500 0 1 1 0-9 4.500 4.500 0 0 1 0 9z"/></svg></span></div>
+    <button id="brand" data-go="" title="Home">MEtube</button>
+    <div id="search"><input id="q" type="search" enterkeyhint="search" placeholder="Search YouTube" autocomplete="off" aria-label="Search YouTube"><button id="find" title="Search" aria-label="Search"><svg viewBox="0 0 24 24"><path d="M15.500 14h-.8l-.3-.3A6.500 6.500 0 1 0 13.700 14.400l.3.3v.8l5 5 1.500-1.500-5-5zm-6 0a4.500 4.500 0 1 1 0-9 4.500 4.500 0 0 1 0 9z"/></svg></button></div>
     <div class="gap"></div></div>
   <div id="nav">
     <button data-go=""><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</button>
@@ -231,8 +230,14 @@ async function sendQueue(leaving = false) {
 function takeQueue(q) {                                // the queue as another device (or the cloud) knows it
   if (q && Array.isArray(q.ids) && q.ts > queue.ts) { saveQueue(q.ids, q.ts); nameQueue(); }
 }
-function nameQueue() {                                 // it arrives as video ids only: look the titles up
-  if (LIB && queued().some(id => !known(id))) loadAll().then(() => { const { ts, sent } = queue; saveQueue(queue.ids, ts); queue.sent = sent; LS.set("queue", queue); refresh(); }).catch(() => {});
+async function nameQueue() {                           // it arrives as video ids only: look the titles up
+  const unknown = () => queued().filter(id => !known(id));
+  if (!LIB || !unknown().length) return;
+  try { await loadAll(); } catch {}
+  await Promise.all(unknown().map(async id => {        // found by searching YouTube, not in the library
+    try { const o = await getJson(`https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=${id}`); V.set(id, { id, title: o.title, channel: o.author_name || "", dur: 0, topic: "" }); } catch {}
+  }));
+  const { ts, sent } = queue; saveQueue(queue.ids, ts); queue.sent = sent; LS.set("queue", queue); refresh();
 }
 function toggleQueue(id) {
   const ids = queued();
@@ -278,7 +283,7 @@ function drawBatch(key) {
 let drawing = false;
 async function turn(by) {                              // the two arrows
   const key = domainOf(view());
-  if (key == null || query || !batches[key] || drawing) return;
+  if (key == null || !batches[key] || drawing) return;
   const b = batches[key];
   if (b.i + by < 0) return;
   if (b.i + by >= b.list.length) {
@@ -290,20 +295,81 @@ async function turn(by) {                              // the two arrows
   b.i += by; $("#main").scrollTop = 0; render();
 }
 
-// ---------------- screens: home, queue, history, the player (the browser's Back button works) ----------------
+// ---------------- search: YouTube's own results ----------------
+// YouTube doesn't let a web page search it directly without an API key, so this asks public services that pass the search on
+// and answer with YouTube's results (they see the words you search for, nothing else). If one is down the next is tried,
+// the one that worked last first; if none answers, your library is searched instead. Shorts and live streams are left out.
+
+const piped = base => async (q, next) => {
+  const r = await ask(`${base}/${next ? "nextpage/" : ""}search?q=${encodeURIComponent(q)}&filter=videos${next ? "&nextpage=" + encodeURIComponent(next) : ""}`);
+  return { next: r.nextpage || null, rows: r.items.filter(x => x.type === "stream" && !x.isShort).map(x => ({ id: String(x.url).split("v=")[1], title: x.title, channel: x.uploaderName, dur: x.duration })) };
+};
+const invidious = base => async (q, next) => {
+  const page = next || 1, r = await ask(`${base}/api/v1/search?q=${encodeURIComponent(q)}&type=video&page=${page}`);
+  return { next: r.length ? page + 1 : null, rows: r.filter(x => x.type === "video" && !x.liveNow && !x.isUpcoming).map(x => ({ id: x.videoId, title: x.title, channel: x.author, dur: x.lengthSeconds })) };
+};
+const SOURCES = { f5: invidious("https://invidious.f5.si"), coffee: piped("https://api.piped.private.coffee"), choc: invidious("https://yt.chocolatemoo53.com") };
+async function ask(url) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 6000);
+  try { const r = await fetch(url, { signal: stop.signal, referrerPolicy: "no-referrer" }); if (!r.ok) throw new Error(`search ${r.status}`); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+let Y = { q: null, rows: [], next: null, via: null, busy: false, failed: false };       // the current search
+async function ytSearch(q, moreOf) {
+  const y = moreOf || (Y = { q, rows: [], next: null, via: null, busy: false, failed: false });
+  if (y.busy) return;
+  y.busy = true;
+  const best = LS.get("via", "f5"), names = moreOf ? [y.via] : Object.keys(SOURCES).sort((a, b) => (b === best) - (a === best));
+  let got = null;
+  for (const name of names) {
+    try { got = await SOURCES[name](q, y.next); if (!got.rows.length && !moreOf) { got = null; continue; } y.via = name; LS.set("via", name); break; }
+    catch (e) { console.warn("search source", name, e); got = null; }
+  }
+  y.busy = false;
+  if (got) {
+    const have = new Set(y.rows.map(v => v.id));
+    for (const r of got.rows) {
+      if (!/^[\w-]{11}$/.test(r.id) || have.has(r.id) || !(r.dur > 60)) continue;
+      have.add(r.id);
+      const v = { ...r, title: r.title || "", channel: r.channel || "", topic: V.get(r.id)?.topic || "" };
+      if (!V.has(v.id)) V.set(v.id, v);
+      y.rows.push(v);
+    }
+    y.next = got.next;
+  } else if (moreOf) toast("Couldn’t get more results, try again"); else y.failed = true;
+  if (Y === y && view() === "s/" + q) render();
+}
+async function searchHtml(q) {
+  if (Y.q !== q) ytSearch(q);
+  if (!Y.failed) {
+    if (!Y.rows.length) return GHOSTS;
+    return cards(Y.rows.filter(v => !broken.has(v.id))) + (Y.next ? `<div class="ends"><button class="btn" data-ytmore ${Y.busy ? "disabled" : ""}>${Y.busy ? "Loading…" : "Show more"}</button></div>` : "");
+  }
+  const head = `<div class="head"><h1 style="font-size:17px;font-weight:500">YouTube search isn’t answering right now. From your library:</h1><button class="btn" data-retry>Try again</button></div>`;
+  if (!LIB) return head;
+  try { await loadAll(); } catch { return head + FAILED; }
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean), inTitle = [], rest = [];
+  for (const d of LIB.domains) for (const v of domRows[d.name]) {
+    if (broken.has(v.id)) continue;
+    const t = v.title.toLowerCase(), all = `${t} ${v.channel.toLowerCase()}`;
+    if (words.every(x => all.includes(x))) (words.every(x => t.includes(x)) ? inTitle : rest).push(v);
+  }
+  const by = (a, b) => (b.views || 0) - (a.views || 0), hits = [...inTitle.sort(by), ...rest.sort(by)];
+  return head + (hits.length ? cards(hits.slice(0, shown)) + more(hits.length) : `<p class="hint">Nothing found there either.</p>`);
+}
+
+// ---------------- screens: home, search, queue, history, the player (the browser's Back button works) ----------------
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const num = n => Number(n || 0).toLocaleString("en-US");
 const clock = s => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
-const short = n => n >= 1e6 ? (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "K" : String(n);
-const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"} ago`;
-const ago = d => d == null ? "" : d < 1 ? "today" : d < 14 ? plural(d, "day") : d < 60 ? plural(Math.round(d / 7), "week") : d < 365 ? plural(Math.round(d / 30), "month") : plural(Math.floor(d / 365), "year");
+
 const img = id => `<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(id)}/mqdefault.jpg">`;
 const svg = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 const I = { plus: svg("M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"), tick: svg("M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400z"), pause: svg("M6 19h4V5H6zm8-14v14h4V5z"), play: svg("M8 5v14l11-7z") };
-const hue = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+
 const PAGE = 60;
-let shown = PAGE, order = "views", query = "";
-const view = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; } };       // "" | "play" | "queue" | "history" | "d/<domain>"
+let shown = PAGE;
+const view = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; } };       // "" | "play" | "queue" | "history" | "d/<domain>" | "s/<search>"
 const playing = () => view() === "play";
 const domainOf = w => w === "" ? "" : w.startsWith("d/") ? w.slice(2) : null;                                // "" = all domains mixed
 
@@ -312,15 +378,14 @@ function thumb(v) {
   const p = progress[v.id], done = p && v.dur ? Math.min(100, 100 * p.pos / v.dur) : 0;
   return `<button class="pic" data-play="${esc(v.id)}" aria-label="Play ${esc(v.title)}">${img(v.id)}${v.dur ? `<span class="len">${clock(v.dur)}</span>` : ""}${done ? `<span class="bar"><i style="width:${done}%"></i></span>` : ""}</button>`;
 }
-const facts = v => [v.views ? short(v.views) + " views" : "", ago(v.age)].filter(Boolean).join(" • ");
+// under a video: its title and topic, nothing else (no channel, views or date)
+const topic = v => v.topic && v.topic !== UNSORTED ? `<div class="m">${esc(v.topic)}</div>` : "";
 const addBtn = v => `<button class="add ${inQueue(v.id) ? "in" : ""}" data-add="${esc(v.id)}" title="${inQueue(v.id) ? "Remove from queue" : "Add to queue"}" aria-label="Queue">${inQueue(v.id) ? I.tick : I.plus}</button>`;
 const card = v => `<div class="card">${thumb(v)}${addBtn(v)}
-    <div class="info"><span class="av" style="background:hsl(${hue(v.channel)} 45% 35%)">${esc([...v.channel][0] || "?")}</span><div><div class="t" data-play="${esc(v.id)}" title="${esc(v.title)}">${esc(v.title)}</div><div class="m">${esc(v.channel)}</div><div class="m">${facts(v)}</div></div></div></div>`;
+    <div class="t" data-play="${esc(v.id)}" title="${esc(v.title)}">${esc(v.title)}</div>${topic(v)}</div>`;
 const cards = vs => `<div class="cards">${vs.map(card).join("")}</div>`;
-const GHOSTS = `<div class="cards">${`<div class="card ph"><div class="pic"></div><div class="info"><span class="av"></span><div><u></u><u style="width:120px"></u></div></div></div>`.repeat(12)}</div>`;
+const GHOSTS = `<div class="cards">${`<div class="card ph"><div class="pic"></div><u></u><u style="width:120px"></u></div>`.repeat(12)}</div>`;
 const FAILED = `<p class="hint">Couldn’t load the videos. Check your connection and reload.</p>`;
-const ORDER = { views: ["Most viewed", (a, b) => (b.views || 0) - (a.views || 0)], new: ["Newest", (a, b) => (a.age ?? 1e9) - (b.age ?? 1e9)],
-                short: ["Shortest", (a, b) => (a.dur || 1e9) - (b.dur || 1e9)], long: ["Longest", (a, b) => (b.dur || 0) - (a.dur || 0)] };
 const more = n => n > shown ? `<div class="ends"><button class="btn" data-more>Show more</button></div>` : "";
 
 function batchHtml(key) {
@@ -334,7 +399,7 @@ function queueHtml() {
   if (!vs.length) return `<h1>Queue</h1><p class="hint">Nothing here yet. Press + on any video to line it up.</p>`;
   return `<div class="head"><h1>Queue <span class="hint" style="font-size:14px;font-weight:400">${vs.length} video${vs.length > 1 ? "s" : ""} • ${clock(vs.reduce((s, v) => s + (v.dur || 0), 0))}</span></h1>
       <button class="btn pri" data-play="${esc(vs[0].id)}">▶ Play</button><button class="btn" data-clear>Clear</button></div>
-    ${vs.map((v, i) => `<div class="li q">${thumb(v)}<div class="x"><div class="t" data-play="${esc(v.id)}">${esc(v.title)}</div><div class="m">${esc(v.channel)}</div></div>
+    ${vs.map((v, i) => `<div class="li q">${thumb(v)}<div class="x"><div class="t" data-play="${esc(v.id)}">${esc(v.title)}</div>${topic(v)}</div>
       <div class="acts"><button data-up="${esc(v.id)}" aria-label="Move up" ${i ? "" : "disabled"}>↑</button><button data-down="${esc(v.id)}" aria-label="Move down" ${i < vs.length - 1 ? "" : "disabled"}>↓</button><button data-add="${esc(v.id)}" aria-label="Remove">✕</button></div></div>`).join("")}`;
 }
 function historyHtml() {
@@ -346,16 +411,16 @@ function historyHtml() {
   for (const [id, p] of all.slice(0, shown)) {
     const v = video(id), d = name(p.ts);
     if (d !== last) { html += `<h2>${d}</h2>`; last = d; }
-    html += `<div class="li">${thumb(v)}<div class="x"><div class="t" data-play="${esc(id)}">${esc(v.title)}</div><div class="m">${esc(v.channel)}</div><div class="m">${atEnd(p) ? "Watched to the end" : `Watched to ${clock(p.pos)}`}</div></div></div>`;
+    html += `<div class="li">${thumb(v)}<div class="x"><div class="t" data-play="${esc(id)}">${esc(v.title)}</div>${topic(v)}<div class="m">${atEnd(p) ? "Watched to the end" : `Watched to ${clock(p.pos)}`}</div></div></div>`;
   }
   return html + more(all.length);
 }
 let pageHtml = null;
 function put(html) { if (html !== pageHtml) { pageHtml = html; $("#page").innerHTML = html; } }       // unchanged: leave it alone (no flicker)
 function frame() {                                     // everything around the page: menu, chips, arrows
-  const w = view(), key = query ? null : domainOf(w), b = key != null && batches[key];
+  const w = view(), key = domainOf(w), b = key != null && batches[key];
   $("#qn").textContent = queued().length || ""; $("#next").hidden = !nextInQueue(S.cur?.id);
-  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", !query && (x.dataset.go === w || (x.dataset.go === "" && key != null))));
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x.dataset.go === w || (x.dataset.go === "" && key != null)));
   $("#bar").hidden = key == null; $("#prevBatch").disabled = !b || !b.i;
   if (!LIB) return;
   $("#count").textContent = `${num(LIB.total)} videos in ${LIB.domains.filter(d => d.name !== UNSORTED).length} domains`;
@@ -364,26 +429,15 @@ function frame() {                                     // everything around the 
   if ($("#chips")._h !== html) { $("#chips")._h = html; $("#chips").innerHTML = html; }
 }
 async function render() {
-  const w = view(), q = query, key = domainOf(w);
+  const w = view(), key = domainOf(w);
   document.body.classList.toggle("home", !playing());
   frame();
   if (playing()) return;
-  if (!q && w === "queue") { put(queueHtml()); return; }
-  if (!q && w === "history") { put(historyHtml()); return; }
-  if (!LIB || (!q && key === "" && !mix.length)) { put(GHOSTS); return; }
-  const here = () => view() === w && query === q;       // still on this screen when a download ends
-  if (q) {
-    if (!allLoaded()) { put(GHOSTS); try { await loadAll(); } catch { if (here()) put(FAILED); return; } if (!here()) return; }
-    const words = q.toLowerCase().split(/\s+/).filter(Boolean), inTitle = [], rest = [];
-    for (const d of LIB.domains) for (const v of domRows[d.name]) {
-      if (broken.has(v.id)) continue;
-      const t = v.title.toLowerCase(), all = `${t} ${v.channel.toLowerCase()}`;
-      if (words.every(x => all.includes(x))) (words.every(x => t.includes(x)) ? inTitle : rest).push(v);
-    }
-    const by = ORDER[order][1], hits = order === "views" ? [...inTitle.sort(by), ...rest.sort(by)] : [...inTitle, ...rest].sort(by);
-    put(`<div class="head"><h1>${num(hits.length)} result${hits.length === 1 ? "" : "s"}</h1><select class="btn" id="order" aria-label="Sort">${Object.entries(ORDER).map(([k, [n]]) => `<option value="${k}" ${k === order ? "selected" : ""}>${n}</option>`).join("")}</select></div>${cards(hits.slice(0, shown))}${more(hits.length)}`);
-    return;
-  }
+  if (w === "queue") { put(queueHtml()); return; }
+  if (w === "history") { put(historyHtml()); return; }
+  const here = () => view() === w;                      // still on this screen when a download ends
+  if (w.startsWith("s/")) { const html = await searchHtml(w.slice(2)); if (here()) put(html); return; }
+  if (!LIB || (key === "" && !mix.length)) { put(GHOSTS); return; }
   if (key) {
     const d = LIB.domains.find(x => x.name === key);
     if (!d) { go(""); return; }
@@ -391,25 +445,28 @@ async function render() {
   } else if (key == null) { go(""); return; }
   put(batchHtml(key)); frame();
 }
-let wasPlaying = false, from = "";                     // from = the screen the player was opened on
+let wasPlaying = false, lastView = "", from = "";                     // from = the screen the player was opened on
 const setView = (to, how) => history[how + "State"](null, "", to ? "#" + encodeURIComponent(to) : location.pathname);
 function go(to) { if (view() !== to) setView(to, "push"); changed(); }
 function changed() {                                   // also runs on the browser's Back / Forward
   if (playing() && !S.cur) setView("", "replace");
   const back = wasPlaying && !playing();
-  wasPlaying = playing();
+  wasPlaying = playing(); lastView = view();
   if (back) leavePlayer();                             // the list you came from is still there, at the same place
-  else if (!playing()) { shown = PAGE; query = ""; $("#q").value = ""; $("#main").scrollTop = 0; }
+  else if (!playing()) { shown = PAGE; $("#q").value = view().startsWith("s/") ? view().slice(2) : ""; $("#main").scrollTop = 0; }
   render();
 }
-window.addEventListener("popstate", changed);
+window.addEventListener("popstate", () => {
+  if (!wasPlaying && view() === lastView) { history.back(); return; }      // closing a video leaves its list in there twice: skip one
+  changed();
+});
 // Back button, Esc, H. Switches the screen itself: the browser's own "back" can end up inside YouTube's frame instead.
 function closePlayer() { if (playing()) setView(from, "replace"); changed(); }
 function leavePlayer() {                               // stop, remember the spot
   autoPaused = false; clearTimeout(idle); document.body.classList.remove("btns");
   if (player && player.pauseVideo) player.pauseVideo();
   saveProgress(true); announce("paused");
-  document.title = "Video XP";
+  document.title = "MEtube";
   if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
 }
 $("#home").addEventListener("click", e => {
@@ -418,19 +475,23 @@ $("#home").addEventListener("click", e => {
   if (d.play) start(video(d.play));
   else if (d.add) {
     toggleQueue(d.add); frame();
-    if (view() === "queue" && !query) render(); else b.outerHTML = addBtn({ id: d.add });
+    if (view() === "queue") render(); else b.outerHTML = addBtn({ id: d.add });
   }
   else if (d.up) { moveInQueue(d.up, -1); render(); }
   else if (d.down) { moveInQueue(d.down, 1); render(); }
   else if (d.turn) turn(+d.turn);
   else if (d.go != null) go(d.go);
   else if ("more" in d) { shown += PAGE; render(); }
+  else if ("ytmore" in d) { ytSearch(Y.q, Y); render(); }
+  else if ("retry" in d) { Y.q = null; render(); }
   else if ("clear" in d && confirm("Empty the whole queue?")) { saveQueue([]); render(); }
 });
 $("#prevBatch").onclick = () => turn(-1);
 $("#nextBatch").onclick = () => turn(1);
-$("#home").addEventListener("change", e => { if (e.target.id === "order") { order = e.target.value; shown = PAGE; render(); } });
-let qT; $("#q").addEventListener("input", () => { clearTimeout(qT); qT = setTimeout(() => { query = $("#q").value.trim(); shown = PAGE; $("#main").scrollTop = 0; render(); }, 200); });
+
+function search() { const q = $("#q").value.trim(); $("#q").blur(); go(q ? "s/" + q : ""); }
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter") search(); });
+$("#find").onclick = search;
 
 // ---------------- playback: only what you pick; nothing ever starts by itself ----------------
 let player = null, ytReady = false;
@@ -457,7 +518,7 @@ function play(v) {
   const at = resumeAt(v.id);
   S = { cur: v, watched: 0, secs: 0, applied: null, ended: false, next: null };
   loadSegments(v.id); document.body.classList.remove("ad", "yt");
-  document.title = v.title || "Video XP";
+  document.title = v.title || "MEtube";
   bodyIs("stopped", "loading");                          // black until it actually plays
   const load = () => player.loadVideoById({ videoId: v.id, startSeconds: at });
   if (playerReady) load(); else pendingLoad = load;      // still starting up: load it when ready
@@ -674,7 +735,7 @@ function listen() {                                    // live link: messages ar
     es.onmessage = ev => { try { const m = JSON.parse(ev.data); if (m.event === "message") onMessage(JSON.parse(m.message)); } catch {} };
   } catch (e) { console.warn("live link unavailable", e); }
 }
-function refresh() { if (!playing() && !query) render(); else frame(); }
+function refresh() { if (!playing()) render(); else frame(); }
 
 // on open / return: catch up with your other devices. Returns true if one of them is playing right now.
 async function pull() {
@@ -807,7 +868,8 @@ for (const k of ["seen", "ratings", "stats", "cloud", "recentCh", "recentIds", "
 // no app install / offline cache: drop the helper and cache an earlier version left on this device, so updates arrive at once
 if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
-render(); warmUp(); listen();
+$("#q").value = view().startsWith("s/") ? view().slice(2) : "";
+lastView = view(); render(); warmUp(); listen();
 loadLibrary().then(() => { render(); nameQueue(); }).catch(e => { console.error(e); put(FAILED); });
 pull().then(() => { sync(); sendQueue(); });
 </script>

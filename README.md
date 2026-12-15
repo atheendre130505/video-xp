@@ -1,10 +1,10 @@
-# Video XP
+# MEtube
 
 A YouTube-style home page over a library of educational and artistic videos, without YouTube's clickbait, autoplay or
 recommender. Nothing is learned from what you watch.
 
 **Open it:** https://atheendre130505.github.io/video-xp/
-- **Laptop:** the "Video XP" Desktop shortcut (or `start.bat`) opens it as its own app window in Brave (no YouTube ads),
+- **Laptop:** the "MEtube" Desktop shortcut (or `start.bat`) opens it as its own app window in Brave (no YouTube ads),
   without tabs or an address bar (`scripts/windows/`). Chrome / Edge only if Brave isn't installed.
 - **Phone:** open the link in Brave (its shields block YouTube's ads). It's a plain web page, not an installed app,
   so every update arrives the next time it's opened.
@@ -15,8 +15,11 @@ recommender. Nothing is learned from what you watch.
 - A batch holds a few videos from the featured channels (`subscriptions.txt`, "| featured"), a few from the last 30 days, and
   the rest spread over the domains, at most one per channel. No video comes up twice until you've been through them all,
   and watched ones don't come up again. Shouting titles and sleep / ambience videos are kept off this page.
+- Under each video: its title and topic. No channel, views or upload date.
 - The chips on top narrow it to one domain (with its number of videos), if you want that.
-- **Search** covers every title and channel.
+- **Search** (Enter) shows YouTube's own results, 20 at a time, without Shorts and live streams. YouTube has no keyless
+  search for web pages, so the words go through public services (two Invidious, one Piped instance, see `SOURCES` in
+  `site/index.html`); if one is down the next is used, and if none answers the library is searched instead.
 - **+** on a video adds it to your **Queue** (reorder with ↑ ↓, remove with ✕, up to 250 videos).
 - **History** lists everything you've watched by day, and how far you got.
 - Queue and history are the same on all your devices.
@@ -57,4 +60,4 @@ relay hourly.
 ## Privacy
 The relay and `state.json` hold what you watched, when and how far, and your queue (no name, no account). They are not
 encrypted: someone who found the address in the page could read them. The full database lives encrypted (AES-256-GCM) on the
-`data` branch. `subscriptions.txt` is public.
+`data` branch. `subscriptions.txt` is public. The search services see the words you search for and your IP address.

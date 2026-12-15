@@ -1,5 +1,5 @@
-# Opens Video XP (GitHub Pages) in its own Brave window (Brave's shields block YouTube's ads): no tabs, no address bar.
-# Run by the "Video XP" Desktop shortcut through start-videoxp.vbs, so no console window flashes.
+# Opens MEtube (GitHub Pages) in its own Brave window (Brave's shields block YouTube's ads): no tabs, no address bar.
+# Run by the "MEtube" Desktop shortcut through start-videoxp.vbs, so no console window flashes.
 # Falls back to Chrome / Edge (with ads) only if Brave isn't installed.
 $Url = 'https://atheendre130505.github.io/video-xp/'
 foreach ($p in @("$env:ProgramFiles\BraveSoftware\Brave-Browser\Application\brave.exe",
