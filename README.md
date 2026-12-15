@@ -20,6 +20,9 @@ recommender. Nothing is learned from what you watch.
 - **Search** (Enter) shows YouTube's own results, 20 at a time, without Shorts and live streams. YouTube has no keyless
   search for web pages, so the words go through public services (two Invidious, one Piped instance, see `SOURCES` in
   `site/index.html`); if one is down the next is used, and if none answers the library is searched instead.
+- **Adult content is off** and there's no switch: titles, channels and searches with adult words are left out of the library,
+  search, queue and history (the list is `ADULT` in `site/index.html`), and YouTube doesn't play videos it marks 18+ on other
+  sites. An adult video with an innocent title that YouTube hasn't marked can't be recognised.
 - **+** on a video adds it to your **Queue** (reorder with ↑ ↓, remove with ✕, up to 250 videos).
 - **History** lists everything you've watched by day, and how far you got.
 - Queue and history are the same on all your devices.

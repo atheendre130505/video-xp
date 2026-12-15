@@ -167,11 +167,18 @@ const RELAY = "https://ntfy.sh/vxp-6a706fa3aaeeab939c2b3a5e";       // shared, k
 const DEV = LS.get("dev", null) || (() => { const d = Math.random().toString(36).slice(2, 10); LS.set("dev", d); return d; })();
 let S = { cur: null, watched: 0, secs: 0, applied: null, ended: false, next: null };
 const atEnd = p => !!(p && p.d && p.pos > p.d - 10);
-const history_ = () => Object.entries(progress).sort((a, b) => b[1].ts - a[1].ts);
+const history_ = () => Object.entries(progress).filter(([, p]) => !adult({ title: p.t, channel: p.c })).sort((a, b) => b[1].ts - a[1].ts);
 function saveProgressMap() {
-  const all = history_(); if (all.length > 3000) progress = Object.fromEntries(all.slice(0, 3000));
+  const all = Object.entries(progress).sort((a, b) => b[1].ts - a[1].ts); if (all.length > 3000) progress = Object.fromEntries(all.slice(0, 3000));
   LS.set("progress", progress);
 }
+
+// ---------------- adult content is off, everywhere ----------------
+// Titles, channels and searches matching this are never shown or run. The cloud job reads this same line for the library
+// (pipeline.py), so keep it on one line, in syntax both JavaScript and Python understand. Deliberately strict: a few harmless videos go
+// too. Behind it, YouTube refuses to play videos it marks 18+ on other sites; those are then hidden for good ("broken").
+const ADULT = /\b(?:(?<!same[- ])sex(?![- ]*(?:chromosome|determin|ratio|linked|cell|hormone))|sexy|sexier|sexiest|sexting|sexolog\w*|sexuality|sexual(?:ly)?(?! (?:selection|dimorphism|reproduction|conflict))|s[*3@]x\w*|p[o0*]rn\w*|nudes?|nudity|nudis[mt]\w*|naked(?! (?:science|eye|mole|singularit|economics|statistics))|erotic\w*|eroticism|nsfw|xxx+|x[- ]?rated|unrated|18 ?plus|adults? only|adult (?:film|movie|video|content|toy|star|entertainment|scene|joke)s?|age[- ]restrict\w*|uncensored(?! (?:history|truth|story))|explicit (?:music |lyrics? )?videos?|onlyfans|hentai|ecchi|stripp(?:er|ers|ing)|strip ?(?:tease|club|pole|poker)s?|pole danc\w*|lap ?danc\w*|twerk\w*|orgasm\w*|masturbat\w*|fetish\w*|kama ?sutra|boob\w*|tits|titties|topless|cleavage|lingerie|bikinis?(?! atoll)|prostitut\w*|brothels?|call ?girls?|escort (?:girl|service|agenc)\w*|milfs?|horny|penis\w*|vagina\w*|clitor\w*|genital\w*|(?:sexual )?intercourse|foreplay|blow ?jobs?|hand ?jobs?|dildos?|vibrators?|bdsm|playboy|pussy|threesomes?|nofap|chudai|(?:hot|bed(?:room)?|kissing|love ?making|intimate) scenes?|hot (?:girl|aunty|bhabhi|model|dance|video|romance)s?|graphic (?:content|footage|video)|menage a trois)\b|\b18\+|[(\[]explicit|(?<!सें)सेक्स|पोर्न|अश्लील|कामुक/i;
+const adult = v => ADULT.test(`${v.title || ""} | ${v.channel || ""}`);
 
 // ---------------- library: library.json = domains + counts, mix.json = a random mix, lib/<n>.json = one domain ----------------
 const V = new Map();                                   // id -> video, everything loaded so far
@@ -210,7 +217,7 @@ const video = id => known(id) || { id, title: "Title not known", channel: "", du
 // ---------------- your queue: yours to fill, order and empty; the same on all devices (newest edit wins) ----------------
 const QUEUE_MAX = 250;                                 // must fit in one 4 KB relay message
 let queue = LS.get("queue", { ts: 0, ids: [], sent: true }), queueT;
-const queued = () => queue.ids.filter(id => !broken.has(id));
+const queued = () => queue.ids.filter(id => !broken.has(id) && !adult(known(id) || {}));
 function saveQueue(ids, remoteTs) {
   queue = remoteTs ? { ts: remoteTs, ids, sent: true } : { ts: now(), ids, sent: false };
   LS.set("queue", queue);
@@ -266,7 +273,7 @@ function drawBatch(key) {
   const take = (from, n, cap) => { for (const v of from) { if (n <= 0 || out.length >= BATCH) return; if (ids.has(v.id) || (perCh[v.channel] || 0) >= cap) continue;
     ids.add(v.id); perCh[v.channel] = (perCh[v.channel] || 0) + 1; out.push(v); n--; } };
   const source = key ? domRows[key] : allLoaded() ? LIB.domains.filter(d => d.name !== UNSORTED).flatMap(d => domRows[d.name]) : mix;
-  const unseen = source.filter(v => (key || v.ok) && !broken.has(v.id) && !progress[v.id]);
+  const unseen = source.filter(v => !adult(v) && (key || v.ok) && !broken.has(v.id) && !progress[v.id]);
   const pool = shuffle(unseen.filter(v => !offered.has(v.id)));
   if (!key) {
     const featured = new Set(LIB.featured || []);
@@ -329,7 +336,7 @@ async function ytSearch(q, moreOf) {
   if (got) {
     const have = new Set(y.rows.map(v => v.id));
     for (const r of got.rows) {
-      if (!/^[\w-]{11}$/.test(r.id) || have.has(r.id) || !(r.dur > 60)) continue;
+      if (!/^[\w-]{11}$/.test(r.id) || have.has(r.id) || !(r.dur > 60) || adult(r)) continue;
       have.add(r.id);
       const v = { ...r, title: r.title || "", channel: r.channel || "", topic: V.get(r.id)?.topic || "" };
       if (!V.has(v.id)) V.set(v.id, v);
@@ -340,6 +347,7 @@ async function ytSearch(q, moreOf) {
   if (Y === y && view() === "s/" + q) render();
 }
 async function searchHtml(q) {
+  if (ADULT.test(q)) return `<h1>Adult content is off</h1><p class="hint">This search isn’t run. Try other words.</p>`;
   if (Y.q !== q) ytSearch(q);
   if (!Y.failed) {
     if (!Y.rows.length) return GHOSTS;
@@ -350,7 +358,7 @@ async function searchHtml(q) {
   try { await loadAll(); } catch { return head + FAILED; }
   const words = q.toLowerCase().split(/\s+/).filter(Boolean), inTitle = [], rest = [];
   for (const d of LIB.domains) for (const v of domRows[d.name]) {
-    if (broken.has(v.id)) continue;
+    if (broken.has(v.id) || adult(v)) continue;
     const t = v.title.toLowerCase(), all = `${t} ${v.channel.toLowerCase()}`;
     if (words.every(x => all.includes(x))) (words.every(x => t.includes(x)) ? inTitle : rest).push(v);
   }
@@ -504,6 +512,7 @@ const bodyIs = (...on) => { for (const c of ["stopped", "loading", "after"]) doc
 const resumeAt = id => { const p = progress[id]; return !p || atEnd(p) ? 0 : p.pos || 0; };
 
 function start(v) {                                    // you picked this one
+  if (adult(v)) { toast("Adult content is off"); return; }
   fullscreenOnPlay(); following = false;
   if (player && player.unMute) player.unMute();
   if (S.cur && S.cur.id !== v.id) saveProgress(true);

@@ -16,7 +16,7 @@ SITE_DIR receives the GitHub Pages site:
 There is no recommender: nothing is learned from what you watch.
 --quick: skip the big crawl (it runs at most every FULL_CRAWL_HOURS).
 """
-import argparse, glob, json, logging, os, random, shutil, sys, tempfile, time
+import argparse, glob, json, logging, os, random, re, shutil, sys, tempfile, time
 from collections import defaultdict
 from pathlib import Path
 
@@ -182,6 +182,9 @@ def export_site(site):
     n_all = len(rows)
     rows = [r for r in rows if not fetcher.promo(r) and not fetcher.CURRICULUM.search(r["title"] or "")]   # no promos / school lessons
     log.info("left out %d promo / trailer videos", n_all - len(rows))
+    adult, n_all = adult_filter(), len(rows)
+    rows = [r for r in rows if not adult(r)]
+    log.info("left out %d adult videos", n_all - len(rows))
     emb = embed.embeddings([(r["id"], embed.text_of(r)) for r in rows])
     E = np.stack([emb[r["id"]] for r in rows]).astype(np.float32)
 
@@ -244,6 +247,15 @@ def export_site(site):
     (site / "state.json").write_text(json.dumps({"generated": gen, "history": history, "queue": queue},
                                                 separators=(",", ":")), encoding="utf-8")
     log.info("history: %d videos, queue: %d", len(history), len(queue["ids"]))
+
+
+def adult_filter():
+    """The app's own list of adult words (const ADULT in site/index.html), so the library and the app can't disagree."""
+    m = re.search(r"^const ADULT = /(.+)/i;$", (ROOT / "site" / "index.html").read_text(encoding="utf-8"), re.M)
+    if not m:
+        raise RuntimeError("const ADULT not found in site/index.html: refusing to publish an unfiltered library")
+    rx = re.compile(m.group(1), re.I)
+    return lambda r: bool(rx.search(f"{r['title'] or ''} | {r['channel'] or ''}"))
 
 
 def age_days(d):
