@@ -44,21 +44,13 @@
   #adpill { position:fixed; left:16px; top:16px; z-index:7; display:none; padding:8px 14px; border-radius:999px; font-weight:700;
             background:#ffd400; color:#111; pointer-events:none; }
   body.ad #adpill { display:block; }
-  #toast { position:fixed; left:50%; bottom:40px; transform:translateX(-50%); z-index:6; padding:8px 16px; border-radius:999px;
+  #toast { position:fixed; left:50%; bottom:40px; transform:translateX(-50%); z-index:20; padding:8px 16px; border-radius:999px;
            background:rgba(20,20,20,.8); font-weight:600; opacity:0; transition:opacity .3s; pointer-events:none; white-space:nowrap; }
   #toast.show { opacity:1; }
-  #wait { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; color:#555; z-index:1; text-align:center; padding:20px; }
-  .sheet { position:fixed; inset:0; z-index:10; background:rgba(0,0,0,.72); display:none; justify-content:center; align-items:flex-start;
-           padding:max(6vh, env(safe-area-inset-top)) 14px 14px; backdrop-filter:blur(4px); }
-  .sheet.open { display:flex; }
-  .box { width:min(560px, 100%); max-height:88dvh; overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px; }
-  .box input { width:100%; box-sizing:border-box; font:inherit; color:#eee; background:#0c0d0f; border:1px solid var(--line);
-               border-radius:10px; padding:11px 12px; outline:none; }
   .hint { color:var(--dim); font-size:13px; }
   .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .btn { font:inherit; font-weight:600; border:0; border-radius:10px; padding:10px 16px; cursor:pointer; background:#2a2d33; color:#eee; }
   .btn.pri { background:var(--acc); color:#111; }
-  label { display:block; font-size:13px; color:var(--dim); margin:12px 0 4px; }
   #rail #fs { font-size:24px; }
   #ask { position:fixed; right:98px; top:50%; transform:translateY(-50%); z-index:8; display:none; flex-direction:column; gap:8px;
          background:rgba(18,18,20,.9); backdrop-filter:blur(8px); border:1px solid #333; border-radius:14px; padding:12px; min-width:200px; }
@@ -71,14 +63,67 @@
   #ask kbd { float:right; opacity:.55; font:12px system-ui, sans-serif; margin-left:12px; }
   body.phone #ask { right:76px; min-width:180px; }
   body.phone #rail { right:12px; gap:11px; } body.phone #rail button { width:54px; height:54px; font-size:23px; }
+  #left { left:22px; top:22px; display:flex; flex-direction:column; gap:12px; align-items:flex-start; }
+  #left button { border:0; border-radius:999px; padding:13px 20px; font:600 15px system-ui, sans-serif; color:#eee; cursor:pointer;
+                 background:rgba(20,20,20,.7); backdrop-filter:blur(6px); }
+  #left button:hover { background:rgba(60,60,60,.85); }
+  body.phone #left { left:12px; top:12px; }
+  [hidden] { display:none !important; }
+
+  /* after a video: nothing starts by itself, you choose */
+  #after { position:fixed; inset:0; z-index:2; display:none; align-items:center; justify-content:center; pointer-events:none; }
+  body.after #after { display:flex; }
+  #after .in { pointer-events:auto; text-align:center; width:min(420px, 70vw); }
+  #after img { width:min(320px, 46vw); max-height:38vh; object-fit:cover; aspect-ratio:16/9; border-radius:12px; display:block; margin:8px auto 10px; }
+  #after .t { font-weight:600; margin-bottom:14px; }
+  #after .row { justify-content:center; }
+
+  /* library (hidden with visibility, so it keeps its scroll position while you watch) */
+  #home { position:fixed; inset:0; z-index:9; background:#0b0c0e; overflow:auto; visibility:hidden; }
+  body.home #home { visibility:visible; }
+  #home .wrap { max-width:1280px; margin:0 auto; padding:10px 18px 60px; }
+  #top { position:sticky; top:0; z-index:2; background:#0b0c0e; padding:10px 0; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  #brand { font:800 20px system-ui, sans-serif; background:none; border:0; color:#eee; cursor:pointer; padding:6px 0; }
+  #q { flex:1 1 220px; min-width:0; box-sizing:border-box; font:inherit; font-size:16px; color:#eee; background:#16181c; border:1px solid var(--line);
+       border-radius:10px; padding:11px 14px; outline:none; }
+  #q:focus { border-color:var(--acc); }
+  #home h1 { font-size:26px; line-height:1.2; margin:18px 0 4px; } #home h2 { font-size:18px; margin:30px 0 12px; }
+  .head { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px; } .head h1 { flex:1; min-width:180px; }
+  .doms { display:grid; grid-template-columns:repeat(auto-fill, minmax(215px, 1fr)); gap:10px; }
+  .dom { display:flex; justify-content:space-between; gap:10px; align-items:center; text-align:left; font:600 15px system-ui, sans-serif; color:#eee;
+         background:#16181c; border:1px solid var(--line); border-radius:12px; padding:15px 16px; cursor:pointer; }
+  .dom:hover { border-color:var(--acc); } .dom b { color:var(--acc); font-variant-numeric:tabular-nums; }
+  .dom.un, .dom.un b { color:var(--dim); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:20px 14px; }
+  .card { min-width:0; }
+  .pic { position:relative; display:block; width:100%; padding:0; border:0; background:#16181c; border-radius:12px; overflow:hidden; cursor:pointer; aspect-ratio:16/9; }
+  .pic img { width:100%; height:100%; object-fit:cover; display:block; } .pic:hover img { filter:brightness(1.12); }
+  .len { position:absolute; right:7px; bottom:9px; background:rgba(0,0,0,.82); color:#eee; border-radius:5px; padding:1px 6px; font:600 12px system-ui, sans-serif; }
+  .bar { position:absolute; left:0; bottom:0; height:4px; background:var(--acc); }
+  .card .t, .qrow .t { font-weight:600; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+  .card .t { margin:8px 0 2px; }
+  .card .m, .qrow .m { color:var(--dim); font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .card .add { margin-top:8px; padding:8px 13px; font-size:13.5px; } .add.in { background:var(--acc); color:#111; }
+  .qrow { display:flex; gap:12px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); }
+  .qrow .pic { flex:0 0 128px; width:128px; border-radius:8px; } .qrow .x { flex:1; min-width:0; } .qrow .acts { display:flex; gap:8px; }
+  .btn:disabled { opacity:.3; cursor:default; }
+  .more { display:block; margin:26px auto 0; }
+  button:focus-visible, select:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+  @media (max-width:560px) {
+    .cards { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px 10px; } .doms { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+    .dom { padding:13px 11px; font-size:14px; }
+    #brand { flex:1; text-align:left; } #q { order:3; flex-basis:100%; } #openQueue { padding:9px 14px; }
+    .qrow { flex-wrap:wrap; } .qrow .pic { flex-basis:104px; } .qrow .acts { width:100%; justify-content:flex-end; }
+  }
 </style>
 </head>
 <body>
 <div id="player"></div>
-<div id="wait">loading…</div>
 <div id="cover"></div>
 <div class="mask" id="maskTop"></div><div class="mask" id="maskMid"></div><div class="mask" id="maskBottom"></div>
 <div id="layer"></div>
+<div id="after"><div class="in"></div></div>
+<div class="ctl" id="left"><button id="lib" title="Library (H)">← Library</button><button id="next" title="Next in your queue (N)" hidden>Next in queue</button></div>
 <div class="ctl" id="rail">
   <button class="good" id="good" title="Good recommendation (G)">👍</button>
   <button class="bad" id="bad" title="Not good (B)">👎</button>
@@ -88,6 +133,12 @@
 <div id="ask"><div class="q"></div><button class="yes"></button>
   <button id="askSeen">👁 Already seen <kbd>S</kbd></button><button id="askNo">Cancel <kbd>Esc</kbd></button></div>
 <div id="adpill">Ad · use YouTube’s “Skip” button in the video</div>
+<div id="home"><div class="wrap">
+  <div id="top"><button id="brand" data-go="">Video XP</button>
+    <input id="q" type="search" placeholder="Search title or channel" autocomplete="off" aria-label="Search videos">
+    <button class="btn pri" id="openQueue" data-go="queue">Queue · 0</button></div>
+  <div id="page"></div>
+</div></div>
 <div id="toast"></div>
 
 
@@ -102,191 +153,259 @@ const now = () => Date.now() / 1000;
 const IS_PHONE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 document.body.classList.toggle("phone", IS_PHONE);
 
-// ---------------- data ----------------
-const D = { rows: [], vec: null, dim: 128, byId: new Map(), generated: 0 };
-const seen = new Set(LS.get("seen", []));              // reacted to (never shown again) — on this device or synced
-let ratings = LS.get("ratings", {});                   // id -> {w, ts}: reactions made on this device
+// ---------------- your data on this device ----------------
+const seen = new Set(LS.get("seen", []));              // rated / already seen (never listed again), on any device
+let ratings = LS.get("ratings", {});                   // id -> {w, ts}: reactions
 let progress = LS.get("progress", {});                 // id -> {pos, ts, t, c, d}: unfinished videos (resume point)
-let cloud = LS.get("cloud", { generated: 0, taste: null });
-const RELAY = "https://ntfy.sh/vxp-6a706fa3aaeeab939c2b3a5e";       // shared, keyless relay: watched / good / not good, by video id
+const RELAY = "https://ntfy.sh/vxp-6a706fa3aaeeab939c2b3a5e";       // shared, keyless relay: watched / good / not good / queue, by video id
 const DEV = LS.get("dev", null) || (() => { const d = Math.random().toString(36).slice(2, 10); LS.set("dev", d); return d; })();
-let lastLocal = LS.get("lastLocal", 0);                // last time you did something on this device
-let stats = LS.get("stats", { n: 0, topics: {}, channels: {} });
-let S = { queue: [], played: [], cur: null, watched: 0, secs: 0, fast: 0, skips: 0, activated: false, applied: null, ended: false };
-// rushed = you hurried through it: mostly at ~2x, or kept jumping ahead. A weaker "good"; a soft dislike if you never react.
+let S = { cur: null, watched: 0, secs: 0, fast: 0, skips: 0, activated: false, applied: null, ended: false, next: null };
+// rushed = you hurried through it: mostly at ~2x. A weaker "good"; a soft dislike if you never react.
 const rushed = () => S.skips >= 3 || (S.secs >= 20 && S.fast / S.secs > 0.5);
 
-async function load() {
-  const feed = await fetch("feed.json", { cache: "no-cache" }).then(r => r.json());
-  const c = Object.fromEntries(feed.cols.map((k, i) => [k, i]));
-  D.dim = feed.dim; D.generated = feed.generated;
-  D.vec = Int8Array.from(atob(feed.vec), ch => ch.charCodeAt(0));
-  D.rows = feed.rows.map((r, i) => ({ i, id: r[c.id], title: r[c.title], channel: r[c.channel], dur: r[c.duration],
-                                      topic: r[c.topic], p: r[c.p], views: r[c.views], kind: r[c.kind],
-                                      s: c.s != null ? r[c.s] : null, n: c.n != null ? r[c.n] : null,
-                                      c: c.c != null ? r[c.c] : 0.5, a: c.a != null ? r[c.a] : null }));
-  D.topics = feed.topics || [...new Set(D.rows.map(r => r.topic))];
-  D.byId = new Map(D.rows.map(r => [r.id, r]));
+// ---------------- library: library.json has the domains and counts, lib/<n>.json the videos of one domain ----------------
+const V = new Map();                                   // id -> video, everything loaded so far
+let LIB = LS.get("lib", null);                         // last known domains + counts, shown at once while the new ones load
+const UNSORTED = "Not sorted yet";
+const domRows = {}, domLoad = {};                      // domain name -> its videos (best match first) / the pending download
+async function getJson(file) {
+  const r = await fetch(file, { cache: "no-cache" });
+  if (!r.ok) throw new Error(`${file} ${r.status}`);
+  return r.json();
+}
+async function loadLibrary() { LIB = await getJson("library.json"); LS.set("lib", LIB); }
+function loadDomain(d) {
+  return domLoad[d.name] || (domLoad[d.name] = getJson(d.file).then(rows => {
+    domRows[d.name] = rows.map(([id, title, channel, dur, views, age], i) => ({ id, title: title || "", channel: channel || "", dur, views, age, topic: d.name, i }));
+    for (const v of domRows[d.name]) V.set(v.id, v);
+  }).catch(e => { delete domLoad[d.name]; throw e; }));
+}
+const loadAll = () => Promise.all(LIB.domains.map(loadDomain));
+// what we know about a video, wherever it came from (library, queue, unfinished list)
+let meta = LS.get("meta", {});                         // id -> {t, c, d, g} of queued videos
+function known(id) {
+  const m = [meta[id], progress[id]].find(x => x && x.t);
+  return V.get(id) || (m ? { id, title: m.t, channel: m.c || "", dur: m.d, topic: m.g || "" } : null);
 }
 
-// ---------------- taste vector ----------------
-// cloud taste (from all synced reactions) + reactions made here since then: good pulls toward the video,
-// not good pushes away, a fast skip pushes away a little
-function taste() {
-  const v = new Float32Array(D.dim);
-  if (cloud.taste && cloud.taste.length === D.dim && cloud.generated === D.generated) for (let k = 0; k < D.dim; k++) v[k] = cloud.taste[k] * 3;
-  for (const [id, r] of Object.entries(ratings)) {
-    const row = D.byId.get(id);
-    if (!row || (cloud.generated === D.generated && r.ts < cloud.generated && r.synced)) continue;
-    const o = row.i * D.dim; for (let k = 0; k < D.dim; k++) v[k] += r.w * D.vec[o + k] / 127;
-  }
-  let m = 0; for (let k = 0; k < D.dim; k++) m += v[k] * v[k]; m = Math.sqrt(m);
-  if (!m) return null; for (let k = 0; k < D.dim; k++) v[k] /= m; return v;
-}
-function cos(i, v) { let s = 0; const o = i * D.dim; for (let k = 0; k < D.dim; k++) s += D.vec[o + k] * v[k]; return s / 127; }
+const video = id => known(id) || { id, title: "Title not known", channel: "", dur: 0, topic: "" };
 
-// ---------------- what plays next ----------------
-// Aim: videos you'll call good (learning) and watch through (view time), moving across topics.
-// 1) inside a series (Episode 1, 2, 3...): the next episode, in order, until it's done.
-// 2) topic: Thompson sampling. Each topic's record (good / not good) is a Beta(1 + good, 1 + not good) belief; draw
-//    one sample per topic and the highest draw wins. Topics you rate well win more often; topics you've hardly tried
-//    have wide beliefs, so they still win now and then (exploration that fades as the record grows).
-//    Never the topic of either of the last 2 videos, so it keeps moving.
-// 3) video within that topic: value = chance you call it good (model) + closeness to your taste
-//    + expected completion (how much of similar videos you watched) + freshness (newer = a little higher),
-//    then MMR re-ranking: minus its similarity to the last 5 videos, so it's related but not the same content.
-//    Never a channel from the last 5 videos. Sometimes (often early on, rarely later) a random video from a new channel.
-let recentCh = LS.get("recentCh", []);                 // channels of the last 40 videos, oldest first
-let recentIds = LS.get("recentIds", []);               // last 10 videos
-let recentT = LS.get("recentT", []);                   // topics of the last 10 videos
-function noteChannel(ch, id, topic) {
-  if (ch) { recentCh = [...recentCh, ch].slice(-40); LS.set("recentCh", recentCh); }
-  if (id) { recentIds = [...recentIds, id].slice(-10); LS.set("recentIds", recentIds); }
-  if (topic) { recentT = [...recentT, topic].slice(-10); LS.set("recentT", recentT); }
+// ---------------- your queue: yours to fill, order and empty; the same on all devices (newest edit wins) ----------------
+const QUEUE_MAX = 250;                                 // must fit in one 4 KB relay message
+let queue = LS.get("queue", { ts: 0, ids: [], sent: true }), queueT;
+const queued = () => queue.ids.filter(id => !seen.has(id));
+function saveQueue(ids, remoteTs) {
+  queue = remoteTs ? { ts: remoteTs, ids, sent: true } : { ts: now(), ids, sent: false };
+  LS.set("queue", queue);
+  const m = {};
+  for (const id of ids) { const v = known(id); if (v) m[id] = { t: v.title, c: v.channel, d: v.dur, g: v.topic }; }
+  meta = m; LS.set("meta", meta);
+  if (!remoteTs) { clearTimeout(queueT); queueT = setTimeout(sendQueue, 1200); }
 }
-function exploreRate() {
-  const n = Math.max(Object.keys(ratings).length, cloud.reactions || 0);
-  return Math.max(0.1, 0.6 * Math.exp(-n / 60));
+async function sendQueue(leaving = false) {
+  if (queue.sent) return;
+  const ts = queue.ts;
+  try {
+    const r = await fetch(RELAY, { method: "POST", keepalive: leaving, body: JSON.stringify({ dev: DEV, queue: { ts, ids: queue.ids } }) });
+    if (r.ok && queue.ts === ts) { queue.sent = true; LS.set("queue", queue); }
+  } catch (e) { console.warn("queue not synced, will retry", e); }
 }
-const W = { taste: 0.35, completion: 0.25, mmr: 0.4, fresh: 0.1, halfLife: 60 };
-const SAME_CONTENT = 0.8;                              // similarity above this to a recent video = "the same content"
-const fresh = r => r.a == null ? 0 : W.fresh * Math.pow(0.5, r.a / W.halfLife);
-function vsim(i, j) {                                  // similarity of two videos
-  let s = 0, a = 0, b = 0; const oi = i * D.dim, oj = j * D.dim;
-  for (let k = 0; k < D.dim; k++) { const x = D.vec[oi + k], y = D.vec[oj + k]; s += x * y; a += x * x; b += y * y; }
-  return s / (Math.sqrt(a * b) || 1);
+function takeQueue(q) {                                // the queue as another device (or the cloud) knows it
+  if (q && Array.isArray(q.ids) && q.ts > queue.ts) { saveQueue(q.ids, q.ts); nameQueue(); }
 }
-function betaSample(a, b) {                            // Beta(a, b) for whole a, b: the a-th smallest of a+b-1 uniforms
-  const u = Array.from({ length: a + b - 1 }, Math.random).sort((x, y) => x - y);
-  return u[a - 1];
+function nameQueue() {                                 // it arrives as video ids only: look the titles up
+  if (LIB && queued().some(id => !known(id))) loadAll().then(() => { const { ts, sent } = queue; saveQueue(queue.ids, ts); queue.sent = sent; LS.set("queue", queue); refresh(); }).catch(() => {});
 }
-function topicRecord() {                               // topic -> [good, not good]: synced record + reactions made here since
-  const rec = {};
-  for (const [t, gb] of Object.entries(cloud.topics || {})) rec[t] = [gb[0], gb[1]];
-  for (const [id, r] of Object.entries(ratings)) {
-    const row = D.byId.get(id);
-    if (!row || r.ts <= (cloud.generated || 0)) continue;
-    const x = rec[row.topic] || (rec[row.topic] = [0, 0]); x[r.w > 0 ? 0 : 1] += 1;
-  }
-  return rec;
+function toggleQueue(id) {
+  const ids = queued();
+  if (ids.includes(id)) { saveQueue(ids.filter(x => x !== id)); toast("Removed from queue"); return; }
+  if (ids.length >= QUEUE_MAX) { toast(`The queue is full (${QUEUE_MAX})`); return; }
+  saveQueue([...ids, id]); toast("Added to queue");
 }
-function pickTopic(free) {
-  const have = new Set(free.map(r => r.topic));
-  const recentTopics = new Set([...recentT, ...S.queue.map(v => v.topic)].slice(-2));
-  const rec = topicRecord();
-  let best = null, bestDraw = -1;
-  for (const t of D.topics) {
-    if (!have.has(t) || recentTopics.has(t)) continue;
-    const [g, b] = rec[t] || [0, 0];
-    const draw = betaSample(1 + Math.min(g, 60), 1 + Math.min(b, 60));
-    if (draw > bestDraw) { bestDraw = draw; best = t; }
-  }
-  return best || [...have][0];
+function moveInQueue(id, by) {
+  const ids = queued(), i = ids.indexOf(id), j = i + by;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]]; saveQueue(ids);
 }
-function pickNext() {
-  const busy = new Set([S.cur, ...S.queue].filter(Boolean).map(v => v.id));
-  const free = D.rows.filter(r => !seen.has(r.id) && !busy.has(r.id) && !progress[r.id]);
-  if (!free.length) return null;
-  const last = S.queue.length ? S.queue[S.queue.length - 1] : (S.cur || S.played[S.played.length - 1]);
-  if (last && last.s) {
-    const ep = free.filter(r => r.s === last.s && r.n > last.n).sort((a, b) => a.n - b.n)[0];
-    if (ep) return ep;
-  }
-  const recent = [...recentCh, ...S.queue.map(v => v.channel)];
-  const blocked = new Set(recent.slice(-5));
-  const often = ch => recent.filter(c => c === ch).length;
-  const lastFive = [...recentIds, ...S.queue.map(v => v.id)].slice(-5).map(id => D.byId.get(id)).filter(Boolean);
-  const nearest = r => lastFive.reduce((m, x) => Math.max(m, vsim(r.i, x.i)), 0);
-  const T = taste();
-  const value = r => r.p + (T ? W.taste * cos(r.i, T) : 0) + W.completion * ((r.c ?? 0.5) - 0.5) + fresh(r)
-                     - 0.12 * often(r.channel) - (blocked.has(r.channel) ? 1 : 0);
-  const t = pickTopic(free);
-  const all = free.filter(r => r.topic === t);
-  const apart = all.filter(r => nearest(r) <= SAME_CONTENT);
-  const pool = apart.length ? apart : all;
-  let v;
-  if (Math.random() < exploreRate()) {                 // wildcard: a channel you haven't seen lately
-    const fresh_ = pool.filter(r => !blocked.has(r.channel) && !often(r.channel));
-    const from = fresh_.length ? fresh_ : pool;
-    v = from[Math.floor(Math.random() * from.length)];
-  } else {
-    let bestV = -1e9;
-    for (const r of pool) { const m = value(r) - W.mmr * nearest(r); if (m > bestV) { bestV = m; v = r; } }
-  }
-  if (v && v.s) v = free.filter(r => r.s === v.s).sort((a, b) => a.n - b.n)[0];   // start the series at the beginning
-  return v || null;
-}
-function fill() { while (S.queue.length < 2) { const v = pickNext(); if (!v) break; S.queue.push(v); } }
+function dropFromQueue(id) { if (queue.ids.includes(id)) saveQueue(queued().filter(x => x !== id)); }
+// the queued video after this one (the first, if this one isn't queued or is the last); never this one itself
+function nextInQueue(id) { const ids = queued(), i = ids.indexOf(id); return (i < 0 ? ids[0] : ids[i + 1] || ids.find(x => x !== id)) || null; }
 
-// ---------------- playback ----------------
+// ---------------- screens: library, a domain, the queue, the player (the browser's Back button works) ----------------
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const num = n => Number(n || 0).toLocaleString("en-US");
+const clock = s => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
+const short = n => n >= 1e6 ? (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "K" : String(n);
+const ago = d => d == null ? "" : d < 1 ? "today" : d < 14 ? `${d} d ago` : d < 60 ? `${Math.round(d / 7)} weeks ago` : d < 730 ? `${Math.round(d / 30)} months ago` : `${Math.round(d / 365)} years ago`;
+const pic = id => `<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(id)}/mqdefault.jpg">`;
+const PAGE = 60;
+let shown = PAGE, order = "best", query = "";
+const view = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; } };       // "" | "play" | "queue" | "d/<domain>"
+const playing = () => view() === "play";
+
+const addLabel = id => queue.ids.includes(id) ? "✓ In queue" : "+ Queue";
+function card(v) {
+  const p = progress[v.id], done = p && v.dur ? Math.min(100, 100 * p.pos / v.dur) : 0;
+  const facts = [v.channel, v.views ? short(v.views) + " views" : "", ago(v.age)].filter(Boolean).join(" · ");
+  return `<div class="card"><button class="pic" data-play="${esc(v.id)}" aria-label="Play ${esc(v.title)}">${pic(v.id)}${v.dur ? `<span class="len">${p ? clock(p.pos) + " / " : ""}${clock(v.dur)}</span>` : ""}${done ? `<span class="bar" style="width:${done}%"></span>` : ""}</button>
+    <div class="t" title="${esc(v.title)}">${esc(v.title)}</div><div class="m">${esc(facts)}</div>
+    <button class="btn add ${queue.ids.includes(v.id) ? "in" : ""}" data-add="${esc(v.id)}">${addLabel(v.id)}</button></div>`;
+}
+const ORDER = { best: ["Best for you"], new: ["Newest", (a, b) => (a.age ?? 1e9) - (b.age ?? 1e9)], views: ["Most viewed", (a, b) => (b.views || 0) - (a.views || 0)],
+                short: ["Shortest", (a, b) => (a.dur || 1e9) - (b.dur || 1e9)], long: ["Longest", (a, b) => (b.dur || 0) - (a.dur || 0)] };
+function listHtml(title, rows) {
+  const by = ORDER[order][1], vs = by ? [...rows].sort(by) : rows;
+  return `<div class="head"><h1>${title}</h1><select class="btn" id="order" aria-label="Sort">${Object.entries(ORDER).map(([k, [n]]) => `<option value="${k}" ${k === order ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+    <div class="cards">${vs.slice(0, shown).map(card).join("")}</div>${vs.length > shown ? `<button class="btn more" data-more>Show more (${num(vs.length - shown)} left)</button>` : ""}`;
+}
+const FAILED = `<p class="hint">Couldn’t load the videos. Check your connection and reload.</p>`;
+
+function homeHtml() {
+  const real = LIB.domains.filter(d => d.name !== UNSORTED).sort((a, b) => b.count - a.count), un = LIB.domains.find(d => d.name === UNSORTED);
+  const open = Object.entries(progress).filter(([id, p]) => !seen.has(id) && !(p.d && p.pos > p.d - 10)).sort((a, b) => b[1].ts - a[1].ts)
+    .map(([id]) => known(id)).filter(Boolean).slice(0, 8);
+  const tile = (d, c = "") => `<button class="dom ${c}" data-go="d/${esc(d.name)}"><span>${esc(d.name)}</span><b>${num(d.count)}</b></button>`;
+  return `<h1>${num(LIB.total)} videos</h1><div class="hint">${num(LIB.total - (un?.count || 0))} sorted into ${real.length} domains${un ? ` · ${num(un.count)} not sorted yet` : ""}</div>
+    ${open.length ? `<h2>Continue watching</h2><div class="cards">${open.map(card).join("")}</div>` : ""}
+    <h2>Domains</h2><div class="doms">${real.map(d => tile(d)).join("")}${un ? tile(un, "un") : ""}</div>`;
+}
+function queueHtml() {
+  const ids = queued(), vs = ids.map(video);
+  if (!ids.length) return `<h1>Queue</h1><p class="hint">Nothing here yet. Press “+ Queue” on any video to line it up.</p>`;
+  return `<div class="head"><h1>Queue · ${ids.length}<div class="hint" style="font-weight:400">${clock(vs.reduce((s, v) => s + (v.dur || 0), 0) / SPEED)} at ${SPEED}×</div></h1>
+      <button class="btn pri" data-play="${esc(ids[0])}">▶ Play first</button><button class="btn" data-clear>Clear</button></div>
+    ${vs.map((v, i) => `<div class="qrow"><button class="pic" data-play="${esc(v.id)}" aria-label="Play ${esc(v.title)}">${pic(v.id)}</button>
+      <div class="x"><div class="t">${esc(v.title)}</div><div class="m">${esc([v.channel, v.dur ? clock(v.dur) : "", v.topic].filter(Boolean).join(" · "))}</div></div>
+      <div class="acts"><button class="btn" data-up="${esc(v.id)}" aria-label="Move up" ${i ? "" : "disabled"}>↑</button><button class="btn" data-down="${esc(v.id)}" aria-label="Move down" ${i < ids.length - 1 ? "" : "disabled"}>↓</button><button class="btn" data-add="${esc(v.id)}" aria-label="Remove">✕</button></div></div>`).join("")}`;
+}
+let pageHtml = null;
+function put(html) { if (html !== pageHtml) { pageHtml = html; $("#page").innerHTML = html; } }       // unchanged: leave it alone (no flicker)
+function badge() { $("#openQueue").textContent = `Queue · ${queued().length}`; $("#next").hidden = !nextInQueue(S.cur?.id); }
+async function render() {
+  const w = view(), q = query;
+  document.body.classList.toggle("home", !playing());
+  badge();
+  if (playing()) return;
+  if (!LIB) { put(`<p class="hint">loading…</p>`); return; }
+  const here = () => view() === w && query === q;       // still on this screen when a download ends
+  if (q.trim()) {
+    if (!LIB.domains.every(d => domRows[d.name])) {
+      put(`<p class="hint">Searching ${num(LIB.total)} videos…</p>`);
+      try { await loadAll(); } catch { if (here()) put(FAILED); return; }
+      if (!here()) return;
+    }
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean), hits = [];
+    for (const d of LIB.domains) for (const v of domRows[d.name]) {
+      if (seen.has(v.id)) continue;
+      const t = v.title.toLowerCase(), all = `${t} ${v.channel.toLowerCase()}`;
+      if (words.every(x => all.includes(x))) hits.push([words.every(x => t.includes(x)) ? 0 : 1, v.i, v]);
+    }
+    hits.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    put(listHtml(`${num(hits.length)} found`, hits.map(h => h[2])));
+  } else if (w === "queue") put(queueHtml());
+  else if (w.startsWith("d/")) {
+    const d = LIB.domains.find(x => x.name === w.slice(2));
+    if (!d) { go(""); return; }
+    if (!domRows[d.name]) {
+      put(`<h1>${esc(d.name)}</h1><p class="hint">loading…</p>`);
+      try { await loadDomain(d); } catch { if (here()) put(`<h1>${esc(d.name)}</h1>${FAILED}`); return; }
+      if (!here()) return;
+    }
+    const rows = domRows[d.name].filter(v => !seen.has(v.id));
+    put(listHtml(`${esc(d.name)} · ${num(rows.length)}`, rows));
+  } else put(homeHtml());
+}
+let wasPlaying = false;
+function go(to) { if (view() !== to) history.pushState(null, "", to ? "#" + encodeURIComponent(to) : location.pathname); changed(); }
+function changed() {                                   // also runs on the browser's Back / Forward
+  if (playing() && !S.cur) history.replaceState(null, "", location.pathname);
+  const back = wasPlaying && !playing();
+  wasPlaying = playing();
+  if (back) leavePlayer();                             // the list you came from is still there, at the same place
+  else if (!playing()) { shown = PAGE; query = ""; $("#q").value = ""; $("#home").scrollTop = 0; }
+  render();
+}
+window.addEventListener("popstate", changed);
+function closePlayer() { if (playing()) history.back(); else render(); }
+function leavePlayer() {                               // back to the library: stop, remember the spot
+  closeAsk(); autoPaused = false; railShown(false);
+  if (player && player.pauseVideo) player.pauseVideo();
+  saveProgress(true); announce("paused");
+  if (IS_PHONE && isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+}
+$("#home").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.play) start(video(d.play));
+  else if (d.add) {
+    toggleQueue(d.add); badge();
+    if (view() === "queue" && !query) render(); else { b.textContent = addLabel(d.add); b.classList.toggle("in", queue.ids.includes(d.add)); }
+  }
+  else if (d.up) { moveInQueue(d.up, -1); render(); }
+  else if (d.down) { moveInQueue(d.down, 1); render(); }
+  else if (d.go != null) go(d.go);
+  else if ("more" in d) { shown += PAGE; render(); }
+  else if ("clear" in d && confirm("Empty the whole queue?")) { saveQueue([]); render(); }
+});
+$("#home").addEventListener("change", e => { if (e.target.id === "order") { order = e.target.value; shown = PAGE; render(); } });
+let qT; $("#q").addEventListener("input", () => { clearTimeout(qT); qT = setTimeout(() => { query = $("#q").value; shown = PAGE; $("#home").scrollTop = 0; render(); }, 200); });
+
+// ---------------- playback: only what you pick; nothing ever starts by itself ----------------
 let player = null, ytReady = false;
 window.onYouTubeIframeAPIReady = () => { ytReady = true; };
 // the API may finish loading before this script runs (cached), and then the callback above never fires
 const ytOk = () => ytReady || !!(window.YT && window.YT.loaded && window.YT.Player);
 
-let comeback = LS.get("comeback", []);                 // videos whose reaction was undone: they play next
-function advance() {
-  saveProgress(true);
-  if (S.cur) S.played.push(S.cur);
-  S.cur = null;
-  comeback = comeback.filter(id => !seen.has(id) && !ratings[id]); LS.set("comeback", comeback);
-  const back = comeback.shift();
-  if (back) {
-    LS.set("comeback", comeback);
-    const p = progress[back] || {};
-    $("#wait").textContent = ""; play(D.byId.get(back) || rowFor({ id: back, t: p.t, c: p.c, d: p.d, g: p.g }), furthest(back)); fill();
-    return;
-  }
-  fill();
-  const v = S.queue.shift();
-  if (!v) { $("#wait").textContent = "That’s everything for now. New videos arrive with the next cloud run."; return; }
-  $("#wait").textContent = ""; play(v); fill();
-}
-// No next / previous: the only way to move on is 👍 or 👎.
 // Every video starts at the furthest second it ever reached, on any device.
 const furthest = (id, at = 0) => Math.max(at || 0, progress[id]?.pos || 0);
 
-function play(v, at = 0, paused = false) {
-  at = furthest(v.id, at);
-  if (!S.cur || S.cur.id !== v.id) noteChannel(v.channel, v.id, v.topic);
-  S.cur = v; S.watched = 0; S.secs = 0; S.fast = 0; S.skips = 0; S.ended = false; hideAsk(); loadSegments(v.id); document.body.classList.remove("ad");
+function start(v) {                                    // you picked this one
+  activate(); following = false;
+  if (S.cur && S.cur.id !== v.id) saveProgress(true);
+  if (S.cur && S.cur.id === v.id && !S.ended && S.applied === v.id) { const to = furthest(v.id); if (to > pos() + 2) player.seekTo(to, true); player.playVideo(); }
+  else play(v);
+  if (!playing()) { history.pushState(null, "", "#play"); wasPlaying = true; }
+  render();
+}
+function playNext() { const id = nextInQueue(S.cur?.id); if (id) start(video(id)); }
+
+function play(v) {
+  let at = furthest(v.id);
+  if (v.dur && at > v.dur - 10) at = 0;                  // it had reached the end: from the start again
+  S.cur = v; S.watched = 0; S.secs = 0; S.fast = 0; S.skips = 0; S.ended = false; S.next = null; S.applied = null;
+  hideAsk(); loadSegments(v.id);
+  document.body.classList.remove("ad", "after");
   const r = ratings[v.id];
   $("#good").classList.toggle("on", !!r && r.w > 0); $("#bad").classList.toggle("on", !!r && r.w < 0);
   document.title = v.title || "Video XP";
-  document.body.classList.add("stopped");                // black until it actually plays
-  const go = () => {
-    const load = () => player[paused ? "cueVideoById" : "loadVideoById"]({ videoId: v.id, startSeconds: at });
-    if (!player) makePlayer(v.id, at, paused);
-    else if (playerReady) load();
-    else pendingLoad = load;                              // still starting up (warm-up): load it when ready
-  };
-  if (ytOk()) go(); else { const t = setInterval(() => { if (ytOk()) { clearInterval(t); go(); } }, 150); }
+  document.body.classList.add("stopped"); $("#cover").textContent = "";     // black until it actually plays
+  const load = () => player.loadVideoById({ videoId: v.id, startSeconds: at });
+  if (playerReady) load(); else pendingLoad = load;      // still starting up: load it when ready
 }
+// after a video you rated or finished: show what's next in your queue and wait for you
+function showAfter(next) {
+  const v = next && video(next);
+  $("#after .in").innerHTML = v ? `<div class="hint">Next in your queue</div>${pic(v.id)}<div class="t">${esc(v.title)}</div>
+      <div class="row"><button class="btn pri" data-next="${esc(v.id)}">▶ Play</button><button class="btn" data-lib>Library</button></div>`
+    : `<div class="row"><button class="btn pri" data-lib>Back to the library</button></div>`;
+  document.body.classList.add("after", "stopped"); $("#cover").textContent = "";
+}
+$("#after").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.next) start(video(b.dataset.next)); else closePlayer();
+});
+function finished() {                                  // rated, or marked as seen: done with this one
+  const id = S.cur.id, next = S.ended ? S.next : nextInQueue(id);
+  if (player && player.stopVideo) player.stopVideo();
+  dropFromQueue(id); S.cur = null; document.title = "Video XP";
+  if (next) { showAfter(next); badge(); } else closePlayer();
+}
+
 let playerReady = false, pendingLoad = null;
-function makePlayer(id, at, paused) {
-  player = new YT.Player("player", { videoId: id, host: "https://www.youtube-nocookie.com",
-    playerVars: { autoplay: paused ? 0 : 1, mute: 1, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, playsinline: 1, fs: 0,
-                  start: Math.floor(at), cc_load_policy: pref.cc ? 1 : 0, cc_lang_pref: "en" },
+function makePlayer() {
+  player = new YT.Player("player", { videoId: "", host: "https://www.youtube-nocookie.com",
+    playerVars: { autoplay: 0, mute: 1, controls: 0, disablekb: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, playsinline: 1, fs: 0,
+                  cc_load_policy: pref.cc ? 1 : 0, cc_lang_pref: "en" },
     events: {
       onReady: () => {
         playerReady = true;
@@ -294,25 +413,31 @@ function makePlayer(id, at, paused) {
         if (pendingLoad) { const f = pendingLoad; pendingLoad = null; f(); }
       },
       onStateChange: e => {
-        if (!S.cur) return;                               // warm-up only: nothing chosen yet
-        // black cover unless playing / buffering; a quiet ❚❚ when paused, nothing at the end (it just waits)
-        document.body.classList.toggle("stopped", e.data !== YT.PlayerState.PLAYING && e.data !== YT.PlayerState.BUFFERING);
-        if (e.data === YT.PlayerState.PLAYING) maskYouTube();
-        $("#cover").textContent = e.data === YT.PlayerState.PAUSED ? "❚❚" : "";
-        if (e.data === YT.PlayerState.ENDED) S.ended = true;          // never auto-advances: waits for 👍 / 👎
-        if (e.data === YT.PlayerState.PLAYING && S.applied !== S.cur?.id) { S.applied = S.cur?.id; applyPrefs(); }
-        if (e.data === YT.PlayerState.PAUSED) { saveProgress(); if (!following) announceSoon("paused"); }
-        if (e.data === YT.PlayerState.PLAYING && !adPlaying()) { following = false; announceSoon("playing"); hideSoon(2000); }
+        if (!S.cur) return;
+        const PS = YT.PlayerState;
+        if (e.data === PS.PLAYING && !playing()) { player.pauseVideo(); return; }      // you went back while it was loading
+        // black cover unless playing / buffering; a quiet ❚❚ when paused
+        document.body.classList.toggle("stopped", e.data !== PS.PLAYING && e.data !== PS.BUFFERING);
+        $("#cover").textContent = e.data === PS.PAUSED ? "❚❚" : "";
+        if (e.data === PS.PLAYING) { maskYouTube(); S.ended = false; document.body.classList.remove("after"); }
+        if (e.data === PS.ENDED && !adPlaying()) {        // never plays on by itself: shows what's next and waits
+          S.ended = true; S.next = nextInQueue(S.cur.id);
+          saveProgress(true); dropFromQueue(S.cur.id); showAfter(S.next); badge();
+        }
+        if (e.data === PS.PLAYING && S.applied !== S.cur.id) { S.applied = S.cur.id; if (S.activated) player.unMute(); applyPrefs(); }
+        if (e.data === PS.PAUSED) { saveProgress(); if (!following) announceSoon("paused"); }
+        if (e.data === PS.PLAYING && !adPlaying()) { following = false; announceSoon("playing"); hideSoon(2000); }
       },
-      onError: () => { if (!S.cur) return; seen.add(S.cur.id); LS.set("seen", [...seen].slice(-8000)); S.cur = null; advance(); } } });
+      onError: e => {
+        if (!S.cur || !playing()) return;
+        toast("This video can’t be played here");
+        if ([100, 101, 150].includes(e.data)) { seen.add(S.cur.id); LS.set("seen", [...seen].slice(-8000)); finished(); }
+        else { S.cur = null; closePlayer(); }
+      } } });
 }
-// start loading YouTube's player (and the video most likely to play) while the sync runs: no player start-up wait later
-function warmUp() {
-  if (player) return;
-  const guess = (myNow && !seen.has(myNow.id) && myNow) ||
-    Object.entries(progress).filter(([id, p]) => !seen.has(id) && !ratings[id]).sort((a, b) => b[1].ts - a[1].ts).map(([id, p]) => ({ id, pos: p.pos }))[0];
-  const go = () => { if (!player) makePlayer(guess ? guess.id : "", guess ? furthest(guess.id, guess.pos) : 0, true); };
-  if (ytOk()) go(); else { const t = setInterval(() => { if (ytOk()) { clearInterval(t); go(); } }, 100); }
+function warmUp() {                                    // start YouTube's player while you browse, so a pick starts quickly
+  if (ytOk()) { makePlayer(); return; }
+  const t = setInterval(() => { if (ytOk()) { clearInterval(t); makePlayer(); } }, 100);
 }
 
 // ---------------- ads ----------------
@@ -386,8 +511,7 @@ function alreadySeen() {
   seen.add(v.id); LS.set("seen", [...seen].slice(-8000));
   delete progress[v.id]; LS.set("progress", progress);
   queueEvent({ id: v.id, liked: 0, soft: 0, watched: Math.round(S.watched), pos: pos(), duration: dur(), ts: now() });
-  touch_();
-  S.queue = []; advance(); syncSoon();
+  finished(); syncSoon();
 }
 function rate(x) {
   const v = S.cur; if (!v) return;
@@ -396,17 +520,13 @@ function rate(x) {
   ratings[v.id] = { w, ts: now() }; LS.set("ratings", ratings);
   seen.add(v.id); LS.set("seen", [...seen].slice(-8000));
   delete progress[v.id]; LS.set("progress", progress);
-  stats.n += 1; stats.topics[v.topic] = (stats.topics[v.topic] || 0) + 1; stats.channels[v.channel] = (stats.channels[v.channel] || 0) + 1; LS.set("stats", stats);
   queueEvent({ id: v.id, liked: x > 0 ? 1 : -1, soft: soft ? 1 : 0, watched: Math.round(S.watched), pos: pos(), duration: dur(), ts: now() });
-  touch_();
-  S.queue = [];                                         // re-pick with the updated taste
-  advance(); syncSoon();
+  finished(); syncSoon();
 }
 function saveProgress(final = false) {
   const v = S.cur;
   if (!v || ratings[v.id] || seen.has(v.id) || S.secs < 3) return;
   const p = Math.max(pos(), progress[v.id]?.pos || 0); if (!p) return;
-  touch_();
   const soft = rushed() ? 1 : 0;                        // rushed and never reacted = soft dislike (not resumed later)
   progress[v.id] = { pos: p, ts: now(), t: v.title, c: v.channel, d: v.dur || dur(), soft }; LS.set("progress", progress);
   queueEvent({ id: v.id, liked: null, soft, watched: Math.round(S.watched), pos: p, duration: dur(), ts: now(),
@@ -418,11 +538,12 @@ function saveProgress(final = false) {
 let autoPaused = false;
 function away() {
   if (player && player.getPlayerState && player.getPlayerState() === 1) { following = true; player.pauseVideo(); autoPaused = true; }
-  saveProgress(); announce("paused", true);
+  if (playing()) { saveProgress(); announce("paused", true); }
+  sendQueue(true);
 }
 function returned() {
   const resumeHere = autoPaused; autoPaused = false;
-  pull().then(switched => { if (!switched && resumeHere && !following && player && player.playVideo) player.playVideo(); });
+  pull().then(elsewhere => { if (!elsewhere && resumeHere && playing() && S.cur) player.playVideo(); });
 }
 document.addEventListener("visibilitychange", () => { document.visibilityState === "hidden" ? away() : returned(); });
 // switching to another window on a PC doesn't hide the tab, so also watch focus. Clicking inside the video itself
@@ -438,35 +559,32 @@ function maskYouTube() {                               // YouTube's own overlay 
 function hideAsk() { closeAsk(); }                 // a new video closes any open confirm box
 
 // ---------------- sync: one shared relay, no setup ----------------
-// Every device posts what you did (by video id) to the relay and reads it back. The cloud reads it every hour,
-// retrains, and publishes state.json (everything you rated + your taste). Nothing else is sent: no name, no account.
-function touch_() { lastLocal = now(); LS.set("lastLocal", lastLocal); }
+// Every device posts what you did (by video id) to the relay and reads it back. The cloud reads it every hour, retrains,
+// and publishes state.json (everything you rated, unfinished videos, your queue). Nothing else is sent: no name, no account.
 let syncing = false, syncT;
 function syncSoon() { clearTimeout(syncT); syncT = setTimeout(sync, 1500); }
-async function sync(leaving = false) {
+async function sync() {
   const q = LS.get("outbox", []);
   if (syncing || !q.length) return;
   syncing = true;
   try {
     for (let i = 0; i < q.length; i += 15) {          // relay messages are capped at 4 KB
-      const r = await fetch(RELAY, { method: "POST", keepalive: leaving, body: JSON.stringify({ dev: DEV, events: q.slice(i, i + 15) }) });
+      const r = await fetch(RELAY, { method: "POST", body: JSON.stringify({ dev: DEV, events: q.slice(i, i + 15) }) });
       if (!r.ok) throw new Error(`relay ${r.status}`);
     }
     const sent = new Set(q.map(e => e.id + ":" + e.ts));
     LS.set("outbox", LS.get("outbox", []).filter(e => !sent.has(e.id + ":" + e.ts)));
-    LS.set("lastSync", Date.now());
   } catch (e) { console.warn("sync failed, will retry", e); }
   finally { syncing = false; }
 }
-setInterval(() => { if (LS.get("outbox", []).length) sync(); }, 60000);
+setInterval(() => { sync(); sendQueue(); }, 60000);
 
-function applyEvent(e, remote) {
-  if (e.undo) {                                         // a reaction taken back: the video comes back next, where it was
+function applyEvent(e) {
+  if (e.undo) {                                         // a reaction taken back: the video is listed again, where it was
     const r = ratings[e.id];
     if (r && r.ts > e.ts) return;                       // rated again after the undo
     delete ratings[e.id]; seen.delete(e.id);
     mergeProgress(e.id, { pos: e.pos, ts: e.ts, t: e.t, c: e.c, d: e.duration, g: e.g });
-    if (!comeback.includes(e.id)) { comeback.push(e.id); LS.set("comeback", comeback); }
     return;
   }
   if (e.liked != null) {
@@ -477,20 +595,17 @@ function applyEvent(e, remote) {
 function saveAll() { LS.set("seen", [...seen].slice(-8000)); LS.set("ratings", ratings); LS.set("progress", progress); }
 
 // ---------------- one video at a time, on all your devices ----------------
-// Each device announces what it is doing ("playing" / "paused", which video, where) and listens live for the
-// others. When another device starts playing, this one pauses and lines up the same video at the same spot.
-// If both try to play at once, the laptop wins. On open / return, you continue from the most recent position
-// on any device.
+// Each device announces what it is doing ("playing" / "paused", which video, where) and listens live for the others.
+// When another device starts playing, this one pauses; its video shows under "Continue watching" at the same spot.
+// If both try to play at once, the laptop wins.
 const KIND = IS_PHONE ? "phone" : "laptop";
 let following = false;                                 // paused because another device is playing
-let myNow = LS.get("myNow", null);
 function nowInfo(state) {
   const v = S.cur;
   return v && { id: v.id, pos: pos(), state, ts: now(), t: v.title, c: v.channel, d: v.dur || dur(), g: v.topic };
 }
 async function announce(state, leaving = false) {
   const n = nowInfo(state); if (!n) return;
-  myNow = n; LS.set("myNow", n);
   const q = LS.get("outbox", []).slice(0, 12);          // piggyback pending reactions (relay messages max 4 KB)
   try {
     const r = await fetch(RELAY, { method: "POST", keepalive: leaving, body: JSON.stringify({ dev: DEV, kind: KIND, now: n, events: q }) });
@@ -511,44 +626,26 @@ function announceSoon(state) {                         // play/pause can flicker
 }
 const playingHere = () => !!(player && player.getPlayerState && player.getPlayerState() === 1);
 
-function rowFor(n) {
-  const p = progress[n.id] || {};
-  return D.byId.get(n.id) || { id: n.id, title: n.t || p.t || "", channel: n.c || p.c || "", dur: n.d || p.d, topic: n.g || p.g || "", p: 0, kind: "t" };
+// another device got further in the video that is open here: move to that spot (while paused, or just started)
+function catchUp() {
+  const v = S.cur; if (!v || S.ended || S.applied !== v.id) return;
+  const to = furthest(v.id), st = player.getPlayerState();
+  if (to > pos() + 2 && !(v.dur && to > v.dur - 10) && (st === 2 || (st === 1 && S.secs < 10))) player.seekTo(to, true);
 }
-// line up what another device is playing, paused here
-function follow(n) {
-  following = true; autoPaused = false;
-  if (playingHere()) player.pauseVideo();
-  if (S.cur && S.cur.id === n.id) { try { player.seekTo(n.pos, true); player.pauseVideo(); } catch {} }
-  else { if (S.cur && !ratings[S.cur.id]) saveProgress(); if (S.cur) S.played.push(S.cur); S.queue = []; $("#wait").textContent = ""; play(rowFor(n), n.pos, true); fill(); }
-  toast(`Playing on your ${n.kind}`);
-}
-// open a position here and play it (you're using this device now)
-function openHere(n) {
-  following = false;
-  if (S.cur && S.cur.id === n.id) { const to = furthest(n.id, n.pos); if (Math.abs(pos() - to) > 2) player.seekTo(to, true); return; }
-  if (S.cur && !ratings[S.cur.id]) saveProgress();
-  if (S.cur) S.played.push(S.cur);
-  S.queue = []; $("#wait").textContent = ""; play(rowFor(n), n.pos); S.secs = 3; fill();
-}
-
+const noteNow = n => { if (n && n.id) mergeProgress(n.id, n); };
+// the video open here was rated on another device
+function dropIfRated() { if (S.cur && seen.has(S.cur.id) && !playingHere()) { S.cur = null; closePlayer(); } }
 function onMessage(b) {
   if (!b || b.dev === DEV) return;
-  if (answers && b.now) answers[b.dev] = { ...b.now, kind: b.kind || "laptop", dev: b.dev };
   // another device just opened and asks where we are: answer with the exact second, right away
-  if (b.ask) { if (S.cur && !following) announce(playingHere() ? "playing" : "paused"); return; }
-  for (const e of b.events || []) applyEvent(e, true);
-  saveAll();
-  const n = b.now && { ...b.now, kind: b.kind || "laptop", dev: b.dev };
-  // waiting behind another device on the same video: keep our position on theirs
-  if (n && following && S.cur && S.cur.id === n.id && n.state !== "playing") {
-    try { if (Math.abs(pos() - n.pos) > 2) { player.seekTo(n.pos, true); player.pauseVideo(); } } catch {}
-    return;
+  if (b.ask) { if (S.cur && !following && playing()) announce(playingHere() ? "playing" : "paused"); return; }
+  for (const e of b.events || []) applyEvent(e);
+  takeQueue(b.queue); noteNow(b.now); saveAll();
+  if (b.now && b.now.state === "playing" && playingHere()) {
+    if (KIND === "laptop" && b.kind === "phone") { annLast.key = ""; announce("playing"); return; }                    // laptop wins
+    following = true; autoPaused = false; player.pauseVideo(); toast(`Playing on your ${b.kind || "laptop"}`);
   }
-  if (n && n.state === "playing" && !seen.has(n.id)) {
-    if (playingHere() && KIND === "laptop" && n.kind === "phone") { annLast.key = ""; announce("playing"); return; }   // laptop wins
-    follow(n);
-  } else if (S.cur && seen.has(S.cur.id) && !playingHere()) { S.queue = []; advance(); }   // rated on the other device
+  dropIfRated(); catchUp(); refresh();
 }
 function listen() {                                    // live link: messages arrive within a second or two
   try {
@@ -556,56 +653,37 @@ function listen() {                                    // live link: messages ar
     es.onmessage = ev => { try { const m = JSON.parse(ev.data); if (m.event === "message") onMessage(JSON.parse(m.message)); } catch {} };
   } catch (e) { console.warn("live link unavailable", e); }
 }
+function refresh() { if (!playing() && !query && !view().startsWith("d/")) render(); else badge(); }    // a sync never redraws a list you're scrolling
 
-// on open / return: catch up, then continue from the most recent position on any device (laptop if it's playing)
-let answers = null;                                    // while opening: other devices' replies to our "where are you?"
+// on open / return: catch up with your other devices. Returns true if one of them is playing right now.
 async function pull() {
-  // all at once: ask any other open device for its exact position (replies arrive on the live link), and fetch the
-  // synced state and the relay's recent history. Wait at most ~1.2 s for replies.
-  answers = {};
-  const asked = fetch(RELAY, { method: "POST", body: JSON.stringify({ dev: DEV, kind: KIND, ask: 1 }) }).catch(() => {});
-  const stP = fetch("state.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
-  const relP = fetch(`${RELAY}/json?poll=1&since=12h`, { cache: "no-store" }).then(r => r.ok ? r.text() : "").catch(() => "");
-  await asked;
-  const t0 = Date.now();
-  const [st, txt] = await Promise.all([stP, relP]);
-  const left = 1200 - (Date.now() - t0);
-  if (left > 0 && !Object.keys(answers).length) await new Promise(r => setTimeout(r, left));
-  try {
-    if (st) {
-      cloud = { generated: st.generated, taste: st.taste, reactions: st.reactions || 0, topics: st.topics || {} }; LS.set("cloud", cloud);
-      for (const id of st.rated || []) seen.add(id);
-      for (const pr of st.progress || []) mergeProgress(pr.id, pr);
-    }
-  } catch (e) { console.warn("state.json", e); }
+  fetch(RELAY, { method: "POST", body: JSON.stringify({ dev: DEV, kind: KIND, ask: 1 }) }).catch(() => {});   // answers come over the live link
+  const [st, txt] = await Promise.all([
+    getJson("state.json").catch(() => null),
+    fetch(`${RELAY}/json?poll=1&since=12h`, { cache: "no-store" }).then(r => r.ok ? r.text() : "").catch(() => "")]);
+  if (st) {
+    for (const id of st.rated || []) seen.add(id);
+    for (const pr of st.progress || []) mergeProgress(pr.id, pr);
+    takeQueue(st.queue);
+  }
   const latest = {};                                   // dev -> newest "now"
-  try {
-    for (const line of txt.split("\n")) {
-      if (!line.trim()) continue;
-      let m; try { m = JSON.parse(line); } catch { continue; }
-      if (m.event !== "message") continue;
-      let b; try { b = JSON.parse(m.message); } catch { continue; }
-      for (const e of b.events || []) applyEvent(e, b.dev !== DEV);
-      if (b.now && (!latest[b.dev] || b.now.ts > latest[b.dev].ts)) latest[b.dev] = { ...b.now, kind: b.kind || "laptop", dev: b.dev };
-    }
-  } catch (e) { console.warn("relay", e); }
-  for (const [dev, n] of Object.entries(answers)) if (!latest[dev] || n.ts > latest[dev].ts) latest[dev] = n;
-  answers = null;
-  saveAll();
-  if (myNow && (!latest[DEV] || myNow.ts > latest[DEV].ts)) latest[DEV] = { ...myNow, kind: KIND, dev: DEV };
-  const all = Object.values(latest).filter(n => n.id && !seen.has(n.id));
-  const live = all.filter(n => n.dev !== DEV && n.state === "playing" && now() - n.ts < 200);
-  const liveLaptop = live.find(n => n.kind === "laptop");
-  if (liveLaptop && KIND === "phone") { follow(liveLaptop); return true; }      // laptop is playing: phone waits
-  const newest = all.sort((a, b) => b.ts - a.ts)[0];
-  if (!newest) { if (S.cur && seen.has(S.cur.id)) { S.queue = []; advance(); return true; } return false; }
-  openHere(newest); return true;
+  for (const line of txt.split("\n")) {
+    try {
+      const m = JSON.parse(line); if (m.event !== "message") continue;
+      const b = JSON.parse(m.message);
+      for (const e of b.events || []) applyEvent(e);
+      takeQueue(b.queue); noteNow(b.now);
+      if (b.now && (!latest[b.dev] || b.now.ts > latest[b.dev].ts)) latest[b.dev] = b.now;
+    } catch {}
+  }
+  saveAll(); dropIfRated(); catchUp(); refresh();
+  return Object.entries(latest).some(([dev, n]) => dev !== DEV && n.state === "playing" && now() - n.ts < 200);
 }
 function mergeProgress(id, p) {
   if (seen.has(id) || ratings[id] || !p.pos) return;
-  const row = D.byId.get(id), old = progress[id];
-  if (!old || p.ts > old.ts || p.pos > old.pos) progress[id] = { pos: Math.max(p.pos, old?.pos || 0), ts: Math.max(p.ts, old?.ts || 0), t: p.t || old?.t || row?.title, c: p.c || old?.c || row?.channel,
-                                             d: p.d || old?.d || row?.dur, g: p.g || old?.g || row?.topic, soft: p.soft ? 1 : 0 };
+  const v = V.get(id), old = progress[id];
+  if (!old || p.ts > old.ts || p.pos > old.pos) progress[id] = { pos: Math.max(p.pos, old?.pos || 0), ts: Math.max(p.ts, old?.ts || 0), t: p.t || old?.t || v?.title, c: p.c || old?.c || v?.channel,
+                                             d: p.d || old?.d || v?.dur, g: p.g || old?.g || v?.topic, soft: p.soft ? 1 : 0 };
 }
 
 // ---------------- every video: fixed 1.2x; captions on / off (C) ----------------
@@ -647,12 +725,11 @@ function toggleCaptions() { pref.cc = !pref.cc; LS.set("pref", pref); setCaption
 function renderPrefs() { $("#cc").classList.toggle("on", pref.cc); }
 let toastT; function toast(m) { $("#toast").textContent = m; $("#toast").classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => $("#toast").classList.remove("show"), 1400); }
 
-const sheetOpen = () => false;
-
 // ---------------- input ----------------
-function activate() {
-  if (S.activated) return; S.activated = true;
+function activate() {                                   // you pressed play: sound on, full screen (a laptop: just the first time)
+  const first = !S.activated; S.activated = true;
   if (player && player.unMute) player.unMute();
+  if (!first && !IS_PHONE) return;
   const el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen;
   if (fs && !document.fullscreenElement) Promise.resolve(fs.call(el)).then(() => {
     if (IS_PHONE && screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
@@ -668,7 +745,7 @@ function toggleFullscreen() {
 }
 function togglePause() { autoPaused = false; if (!player || !player.getPlayerState) return; player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo(); }
 document.addEventListener("keydown", e => {
-  activate();
+  if (!playing() || e.ctrlKey || e.metaKey || e.altKey) return;             // in the library the keyboard works as usual
   const k = e.key.toLowerCase();
   if (asking) {                                         // the confirm box is open
     if (k === "enter" || (asking > 0 && (k === "g" || k === "l")) || (asking < 0 && (k === "b" || k === "d"))) { e.preventDefault(); confirmAsk(); return; }
@@ -676,8 +753,10 @@ document.addEventListener("keydown", e => {
     if (k === "escape") { closeAsk(); return; }
     if (k === "g" || k === "l" || k === "b" || k === "d") { react(k === "g" || k === "l" ? 1 : -1); return; }
   }
-  if (["arrowright", "arrowleft", "arrowup", "arrowdown", "backspace", "pageup", "pagedown", "home", "end", "n"].includes(k)) { e.preventDefault(); }   // no skipping, no next / previous
-  else if (k === " ") { e.preventDefault(); togglePause(); }
+  if (["arrowright", "arrowleft", "arrowup", "arrowdown", "backspace", "pageup", "pagedown", "home", "end"].includes(k)) { e.preventDefault(); }   // no accidental skipping
+  else if (k === " ") { if (S.cur && !S.ended) { e.preventDefault(); togglePause(); } }
+  else if (k === "h") closePlayer();
+  else if (k === "n") playNext();
   else if (k === "g" || k === "l") react(1);
   else if (k === "b" || k === "d") react(-1);
   else if (k === "f") toggleFullscreen();
@@ -686,11 +765,11 @@ document.addEventListener("keydown", e => {
 // tap / click = pause or play
 $("#layer").addEventListener("click", e => {
   if (asking) { closeAsk(); return; }                  // tapping the video = cancel
-  const first = !S.activated; activate();
   if (IS_PHONE) showControls(4000);
-  if (first) return;
-  if (!S.ended) togglePause();
+  if (S.cur && !S.ended) togglePause();
 });
+$("#lib").onclick = closePlayer;
+$("#next").onclick = playNext;
 $("#good").onclick = () => react(1);
 $("#bad").onclick = () => react(-1);
 $("#ask .yes").onclick = confirmAsk;
@@ -703,37 +782,23 @@ function renderFs() { $("#fs").classList.toggle("on", isFull()); $("#fs").title 
 document.addEventListener("fullscreenchange", renderFs); document.addEventListener("webkitfullscreenchange", renderFs);
 
 let idle;
-// hide the side buttons after `ms` (unless a rating is being asked for); doesn't show them
-function hideSoon(ms) {
-  if (!$("#rail").classList.contains("show")) return;
-  clearTimeout(idle);
-  idle = setTimeout(() => { $("#rail").classList.remove("show"); $("#layer").classList.remove("awake"); }, ms);
-}
-function showControls(ms = 2000) {             // your buttons: on mouse move / tap, gone 2 s later
-  $("#rail").classList.add("show"); $("#layer").classList.add("awake");
-  clearTimeout(idle); idle = setTimeout(() => { $("#rail").classList.remove("show"); $("#layer").classList.remove("awake"); }, ms);
-}
+// your buttons: on mouse move / tap, gone 2 s later
+function railShown(on) { for (const x of ["#rail", "#left"]) $(x).classList.toggle("show", on); $("#layer").classList.toggle("awake", on); }
+function hideSoon(ms) { if (!$("#rail").classList.contains("show")) return; clearTimeout(idle); idle = setTimeout(() => railShown(false), ms); }
+function showControls(ms = 2000) { railShown(true); hideSoon(ms); }
 document.addEventListener("mousemove", e => { if (!e.sourceCapabilities || !e.sourceCapabilities.firesTouchEvents) showControls(); });
 document.addEventListener("touchstart", e => { if (e.target.closest(".ctl")) showControls(4000); }, { passive: true });
 
-// ---------------- start ----------------
-if (location.hash) history.replaceState(null, "", location.pathname);    // old setup links: nothing to set up any more
+// ---------------- start: the library opens, nothing plays ----------------
+if (playing() || location.hash.includes("=")) history.replaceState(null, "", location.pathname);
 renderPrefs();
 // no app install / offline cache: drop the helper and cache an earlier version left on this device, so updates arrive at once
 if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
-load().then(async () => {
-  listen(); warmUp();
-  const switched = await Promise.race([pull(), new Promise(r => setTimeout(() => r(false), 7000))]);
-  if (switched) { sync(); return; }
-  // pick up where you left off on this device (or the most recent unfinished video anywhere)
-  const resume = Object.entries(progress).filter(([id, p]) => !seen.has(id) && !ratings[id] && !p.soft).sort((a, b) => b[1].ts - a[1].ts)[0];
-  if (resume && resume[1].t) {
-    const [id, p] = resume, row = D.byId.get(id) || { id, title: p.t, channel: p.c, dur: p.d, topic: p.g || "", p: 0, kind: "t" };
-    $("#wait").textContent = ""; play(row, Math.max(0, p.pos - 3)); S.secs = 3; fill(); toast("Continuing where you left off");
-  } else advance();
-  sync();
-}).catch(e => { $("#wait").textContent = "Couldn’t load the feed. Check your connection and reload."; console.error(e); });
+render(); warmUp(); listen();
+loadLibrary().then(() => { refresh(); nameQueue(); if (view().startsWith("d/")) render(); })
+  .catch(e => { console.error(e); if (!LIB) put(FAILED); });
+pull().then(() => { sync(); sendQueue(); });
 </script>
 </body>
 </html>

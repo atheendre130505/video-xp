@@ -10,6 +10,9 @@ watch-history.*
 __pycache__/
 .claude/
 site/feed.json
+site/library.json
+site/lib/
+site/state.json
 site/catalog.*
 site/pca.bin
 

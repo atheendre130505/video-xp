@@ -8,8 +8,10 @@ Your devices post what you did (watched to X s / good / not good, by video id) t
 each run reads what's new there. The relay keeps messages 12 hours and the workflow runs hourly.
 SITE_DIR receives the GitHub Pages site:
     index.html          the app
-    feed.json           what to play next: three pools (taste / essential / explore) with their vectors
-    state.json          every video you rated + your taste vector + unfinished videos (read by all devices)
+    library.json        how many videos there are, in total and per domain
+    lib/<n>.json        every video of one domain, best match for you first (the app loads a domain when you open it)
+    state.json          every video you rated + unfinished videos + your queue (read by all devices)
+    feed.json           the old autoplay shortlist; the app no longer reads it
 
 --quick: skip the big crawl (it runs at most every FULL_CRAWL_HOURS).
 """
@@ -62,6 +64,7 @@ PCA_DIM = 128             # app vectors: 384-d MiniLM embeddings projected to 12
 W_GOOD, W_RUSHED_GOOD, W_BAD, W_SOFT = 1.0, 0.4, -0.7, -0.35
 RELAY = "https://ntfy.sh/vxp-6a706fa3aaeeab939c2b3a5e"     # same as in site/index.html
 FULL_CRAWL_HOURS = 6
+QUEUE_MAX = 250           # same as in site/index.html (the list must fit in one 4 KB relay message)
 
 
 def main():
@@ -130,18 +133,24 @@ def ingest_relay():
     except Exception as ex:
         log.warning("relay not reachable (%s); next run will catch up", ex)
         return
-    n, last = 0, None
+    n, last, queue = 0, None, None
     for line in lines:
         try:
             m = json.loads(line)
             if m.get("event") != "message":
                 continue
             last = m["id"]
-            events = [e for e in json.loads(m["message"]).get("events", []) if isinstance(e, dict) and e.get("id")]
+            body = json.loads(m["message"])
+            q = body.get("queue")                             # your whole queue, newest edit wins
+            if isinstance(q, dict) and isinstance(q.get("ids"), list) and (not queue or q["ts"] > queue["ts"]):
+                queue = {"ts": float(q["ts"]), "ids": [v for v in q["ids"] if isinstance(v, str)][:QUEUE_MAX]}
+            events = [e for e in body.get("events", []) if isinstance(e, dict) and e.get("id")]
         except Exception:
             continue
         db.add_events(events)
         n += len(events)
+    if queue and queue["ts"] > json.loads(db.kv_get("queue") or '{"ts":0}')["ts"]:
+        db.kv_set("queue", json.dumps(queue))
     if last:
         db.kv_set("relay_since", last)
     log.info("relay: %d events from %d messages", n, len(lines))
@@ -210,7 +219,8 @@ def export_site(site):
                           upload_date FROM videos
                    WHERE embeddable=1 AND enriched != -1 AND p_watch IS NOT NULL AND title IS NOT NULL
                    AND source NOT IN ('hist_channel', 'channel')   -- channels from your old YouTube history: never shown
-                   AND id NOT IN (SELECT video_id FROM events) AND id NOT IN (SELECT video_id FROM history)""")
+                   AND id NOT IN (SELECT video_id FROM events WHERE liked IS NOT NULL)      -- unfinished ones stay listed
+                   AND id NOT IN (SELECT video_id FROM history)""")
     n_all = len(rows)
     rows = [r for r in rows if not fetcher.promo(r) and not fetcher.CURRICULUM.search(r["title"] or "")]   # no promos / school lessons
     log.info("left out %d promo / trailer videos", n_all - len(rows))
@@ -276,6 +286,7 @@ def export_site(site):
     keep = [i for i, r in enumerate(rows) if r["topic"] != UNSORTED]
     log.info("topics: %d known, %d sorted by vote, %d left unsorted (not shown)",
              len(lab), len(unl) - (len(rows) - len(keep)), len(rows) - len(keep))
+    unsorted = [r for r in rows if r["topic"] == UNSORTED]    # still in the library, under "Not sorted yet"
     rows, E, Z, sim = [rows[i] for i in keep], E[keep], Z[keep], sim[keep]
 
     # topic of each video you reacted to (same vote, no abstaining): good / not good per topic, for the app's topic choice
@@ -431,6 +442,9 @@ def export_site(site):
         shutil.copy(ROOT / "site" / name, site / name)
     (site / "feed.json").write_text(json.dumps(feed, separators=(",", ":")), encoding="utf-8")
 
+    export_library(site, gen, cats, [rows[i] for i in sorted(idx, key=lambda i: -rank(i))],
+                   sorted(unsorted, key=lambda r: -r["p_watch"]), _age)
+
     # state for all your devices: what you rated (never shown again), taste vector, unfinished videos
     last = {}
     for e in db.events():
@@ -443,7 +457,8 @@ def export_site(site):
                 for vid, e in last.items()
                 if vid not in done and vid in ev_rows and e.get("pos") and (e["ts"] or 0) > cutoff]
     progress.sort(key=lambda p: -p["ts"])
-    state = {"generated": gen, "taste": [round(float(x), 4) for x in taste], "rated": rated,
+    queue = json.loads(db.kv_get("queue") or '{"ts":0,"ids":[]}')
+    state = {"generated": gen, "queue": queue, "taste": [round(float(x), 4) for x in taste], "rated": rated,
              "progress": progress[:10], "reactions": len(reacted), "topics": dict(topic_stats)}
     (site / "state.json").write_text(json.dumps(state, separators=(",", ":")), encoding="utf-8")
     kinds = defaultdict(int)
@@ -451,6 +466,28 @@ def export_site(site):
         kinds[k] += 1
     log.info("feed: %d taste + %d essential + %d explore (%.0f KB) | %d reactions, %d unfinished",
              kinds["t"], kinds["m"], kinds["x"], (site / "feed.json").stat().st_size / 1024, len(reacted), len(progress))
+
+
+def export_library(site, gen, cats, rows, unsorted, age):
+    """Everything you can choose from: one file per domain, best match first, plus the counts."""
+    lib = site / "lib"
+    lib.mkdir(parents=True, exist_ok=True)
+    groups = defaultdict(list)
+    for r in rows:
+        groups[r["topic"]].append(r)
+    domains = []
+    for n, (name, rr) in enumerate([(c, groups[c]) for c in cats if groups[c]] + [("Not sorted yet", unsorted)]):
+        if not rr:
+            continue
+        out = [[r["id"], r["title"], r["channel"], r["duration"], r["views"],
+                age(r["upload_date"]) if r["upload_date"] else None] for r in rr]
+        (lib / f"{n}.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+        domains.append({"name": name, "count": len(rr), "file": f"lib/{n}.json"})
+    total = sum(d["count"] for d in domains)
+    (site / "library.json").write_text(json.dumps(
+        {"generated": gen, "total": total, "cols": ["id", "title", "channel", "duration", "views", "age"],
+         "domains": domains}, separators=(",", ":")), encoding="utf-8")
+    log.info("library: %d videos | %s", total, ", ".join(f"{d['name']} {d['count']}" for d in domains))
 
 
 if __name__ == "__main__":
