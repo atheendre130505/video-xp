@@ -74,5 +74,8 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with: { path: site }
       - if: steps.ready.outputs.ok == 'true'
+        name: Wait until GitHub lists the upload (publishing right away sometimes fails with "0 artifacts")
+        run: sleep 20
+      - if: steps.ready.outputs.ok == 'true'
         id: deploy
         uses: actions/deploy-pages@v4
