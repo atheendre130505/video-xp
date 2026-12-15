@@ -1,8 +1,7 @@
 # Video XP
 
-A library of educational and artistic videos, sorted into domains, without YouTube's clickbait and autoplay.
-**You choose** what to watch and line videos up in a **queue**; nothing plays by itself. Saying **good** or
-**not good** teaches it which videos to list first.
+A YouTube-style home page over a library of educational and artistic videos, without YouTube's clickbait, autoplay or
+recommender. Nothing is learned from what you watch.
 
 **Open it:** https://atheendre130505.github.io/video-xp/
 - **Laptop:** the "Video XP" Desktop shortcut (or `start.bat`) opens it as its own app window in Brave (no YouTube ads),
@@ -10,69 +9,52 @@ A library of educational and artistic videos, sorted into domains, without YouTu
 - **Phone:** open the link in Brave (its shields block YouTube's ads). It's a plain web page, not an installed app,
   so every update arrives the next time it's opened.
 
-## Choosing
-- It opens on the library: the total number of videos, what you haven't finished, and every domain with its count.
-- Open a domain to browse it (best for you, newest, most viewed, shortest or longest first), or search all titles and channels.
-- **+ Queue** on any video adds it to your queue. In the queue: ↑ ↓ to reorder, ✕ to remove, ▶ to play. It's the same
-  queue on all your devices (the newest edit wins, up to 250 videos).
-- When a video ends or you rate it, you see the next one in your queue and it waits for you to press Play.
-- "Not sorted yet" holds videos whose domain the sorter wasn't sure about; they are searchable too.
+## Browsing
+- **Home** shows 24 random videos from all domains mixed. **→** brings a new batch, **←** goes back through the ones you've
+  had (also the arrow keys, and the buttons under the videos). Unfinished videos come first, under "Continue watching".
+- A batch holds a few videos from the featured channels (`subscriptions.txt`, "| featured"), a few from the last 30 days, and
+  the rest spread over the domains, at most one per channel. No video comes up twice until you've been through them all,
+  and watched ones don't come up again. Shouting titles and sleep / ambience videos are kept off this page.
+- The chips on top narrow it to one domain (with its number of videos), if you want that.
+- **Search** covers every title and channel.
+- **+** on a video adds it to your **Queue** (reorder with ↑ ↓, remove with ✕, up to 250 videos).
+- **History** lists everything you've watched by day, and how far you got.
+- Queue and history are the same on all your devices.
 
 ## Watching
-| | Desktop | Phone |
+| | Laptop | Phone |
 |---|---|---|
-| good / not good | G / B (or move the mouse → 👍 👎) | tap → 👍 👎 |
-| pause | click, Space | tap |
-| full screen on / off | F | tap → ⛶ |
-| captions on / off | C | tap → CC |
-| back to the library | H, browser Back | tap → Library, Back |
+| show the buttons | move the mouse | tap |
+| pause / play | click, Space, the middle button | the middle button |
+| back to the videos | Back button, Esc, H, browser Back | Back |
 | next in your queue | N | tap → Next in queue |
+| captions (off until you turn them on) | C | tap → CC |
+| full screen on / off | F | tap → ⛶ |
 
-- Nothing asks you to rate. The buttons stay hidden until you tap (phone) or move the mouse (laptop), and fade 2 s later.
-- Only the video and its captions show. YouTube puts up its own title, pause button and "More videos" row for ~5 s
-  after a video starts or resumes; those strips are blacked out (the button blurred) until it's gone.
-- 👍 / 👎 asks to confirm first (Enter / tap "Yes"), with **Already seen** (S) as a third choice: a video you watched
-  elsewhere is never shown again but says nothing about your taste. Esc or a tap on the video cancels.
-- A video always resumes from the furthest point it reached, on any device.
-- Every video plays at 1.2×, captions on by default (checked every 2 s and put back if YouTube drops them),
-  and always fits the screen (black bars rather than cropping). Nothing is clipped, so captions are always fully
-  visible (a few videos place their own captions at the top of the picture; YouTube doesn't let a page move them).
-  There is no speed control and no skipping ahead or back.
-- Anything you reacted to is never shown again (it stays in the database for learning).
-- **Ads:** sponsor reads inside a video are skipped automatically (SponsorBlock data). If YouTube plays its own ad,
-  an "Ad" label appears and your tap reaches YouTube's Skip button. Trailers and product promos are kept out of
-  the library. Opening the site in Brave blocks YouTube's own ads altogether.
-- Leave the tab or app and the video pauses; come back to the same open video and it carries on.
-- Paused or finished, the screen goes black (a faint ❚❚ when paused): YouTube's own title, "More videos", replay
-  button and logo never show.
-- Close the app mid-video and it's under "Continue watching" next time, on any synced device.
+- Nothing plays by itself. When a video ends you see the next one in your queue, and it waits for you to press Play.
+- Videos play at normal speed, resume where you left them on any device, and always fit the screen (no cropping).
+- The buttons fade after 2 s (4 s on a phone) and stay while the video is paused.
+- YouTube puts up its own title, pause button and "More videos" row for ~5 s after a video starts or resumes. No setting
+  turns that off, so the strips are blacked out and our own pause button sits over YouTube's until it's gone.
+- Leave the tab or app and the video pauses; come back and it carries on.
+- **Ads:** sponsor reads inside a video are skipped automatically (SponsorBlock data). If YouTube plays its own ad, an "Ad"
+  label appears and your tap reaches YouTube's Skip button. Brave blocks YouTube's own ads altogether.
 
-## What's in it
-Your subscriptions, the must-watch channels in `essentials.txt`, and channels found by topic searches. Each domain lists
-its best matches first: chance you'll call it good (the model) + closeness to your taste + expected completion +
-a small lift for newer videos. The cloud job writes `library.json` (domains and counts) and `lib/<n>.json` (one per domain).
-
-## How it learns (GitHub Actions, every 6 h and shortly after you react)
-1. **Candidates** (yt-dlp page listings, no API key): channels in `subscriptions.txt` and `essentials.txt`,
-   searches across 16 categories, and more like what you called good. School/exam videos are dropped;
-   shouting titles are kept out of the essential and explore slots.
-2. **NLP model:** every title+channel is embedded with all-MiniLM-L6-v2 (a small pretrained language model),
-   so "Japanese joinery" sits near "Swiss watchmaking" without shared tags.
-3. **Taste vector:** the average direction of what you called good, pushed away from not good and rushed-and-abandoned videos.
-   Ranking uses closeness to it.
-4. **Deep model:** an MLP on the embedding + video numbers + your reactions per channel, trained on your
-   reactions once there are 20+. Before that, a simple prior (subscriptions, essentials, popularity).
-
-Not used: watch time as a goal, your old YouTube history (only to avoid repeats), transcripts/descriptions
-(they need per-video requests that YouTube blocks from cloud servers).
+## The cloud job (GitHub Actions, hourly; new videos at most every 6 h)
+1. **Find videos** (yt-dlp page listings, no API key): channels in `subscriptions.txt` and `essentials.txt`, and topic
+   searches. School / exam videos, trailers and product promos are dropped.
+2. **Sort them into domains:** videos from topic searches and listed channels already have one. Every other video gets the
+   domain of the 20 most similar ones, compared by a small language model (all-MiniLM-L6-v2) on title + channel. If that vote
+   isn't clear it stays under "Not sorted yet".
+3. **Publish** `library.json` (domains and counts), `mix.json` (a fresh random mix for the home page), `lib/<n>.json` (one per
+   domain) and `state.json` (your history and queue).
 
 ## Devices stay in step (no setup)
-Every device announces what it is doing (playing / paused, which video, where) to a shared relay (ntfy.sh)
-and listens live for the others. Only one video plays at a time: when another device starts, this one pauses
-and the video shows under "Continue watching" at the same spot. If both try to play at once, the laptop wins. The cloud reads the relay hourly, retrains, and publishes `state.json` (every video you rated,
-unfinished videos, your queue).
+Every device announces what it is playing and where to a shared relay (ntfy.sh) and listens live for the others. Only one
+video plays at a time: when another device starts, this one pauses. If both try at once, the laptop wins. The cloud reads the
+relay hourly.
 
 ## Privacy
-The relay and `state.json` hold video ids, positions and your queue only (no name, no account), but they are not
-encrypted: someone who found the relay address in the page could see which videos you rated or queued.
-The full database lives encrypted (AES-256-GCM) on the `data` branch. `subscriptions.txt` is public.
+The relay and `state.json` hold what you watched, when and how far, and your queue (no name, no account). They are not
+encrypted: someone who found the address in the page could read them. The full database lives encrypted (AES-256-GCM) on the
+`data` branch. `subscriptions.txt` is public.
