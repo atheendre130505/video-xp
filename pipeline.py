@@ -1,5 +1,5 @@
-"""Cloud job (GitHub Actions): keeps your history and queue, fetches YouTube's current recommendations (recommend.py) and
-publishes the app. No videos are kept: the recommendations are replaced on every run. No API keys.
+"""Cloud job (GitHub Actions): keeps your history and queue, picks videos of the channels in channels.txt (videos.py) and
+publishes the app. No videos are kept: they are picked afresh on every run. No API keys.
 
     python pipeline.py --data DATA_DIR --site SITE_DIR
 
@@ -8,8 +8,8 @@ DATA_DIR is a checkout of the repo's `data` branch:
 Your devices post what you watched (video id, title, position) and your queue to a keyless relay (RELAY);
 each run reads what's new there. The relay keeps messages 12 hours and the workflow runs hourly.
 SITE_DIR receives the GitHub Pages site:
-    index.html, channels.txt, icon.png      the app
-    recs.json                               YouTube's recommendations of this run, with their ratings; the app filters them
+    index.html, icon.png                    the app
+    videos.json                             this run's videos, with their ratings; the app filters them
     state.json                              your history and queue (read by all devices)
 """
 import argparse, glob, json, logging, os, re, shutil, sys, tempfile, time, urllib.request
@@ -112,7 +112,7 @@ def ingest_relay():
 def export_site(site):
     import db
     site.mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "channels.txt", "icon.png"):
+    for name in ("index.html", "icon.png"):
         shutil.copy(ROOT / "site" / name, site / name)
     gen = int(time.time())
 
@@ -131,19 +131,18 @@ def export_site(site):
                                                 separators=(",", ":")), encoding="utf-8")
     log.info("history: %d videos, queue: %d", len(history), len(queue["ids"]))
 
-    # start from the app's built-in good videos, and what you watched at least half of lately
-    import recommend
-    seeds = re.search(r'const SEEDS = "([^"]+)"', (ROOT / "site" / "index.html").read_text(encoding="utf-8"))[1].split()
-    watched = [h["id"] for h in history[:60] if h["d"] and (h["pos"] or 0) > h["d"] / 2][:12]
-    seen = {h["id"] for h in history}
-    recs = [r for r in recommend.rated(recommend.recommendations(seeds, watched)) if r[0] not in seen]
-    if len(recs) < 50:                                        # YouTube refused this time: keep showing the last ones
+    import videos
+    found, known = videos.collect(json.loads(db.kv_get("channels") or "{}"), {h["id"] for h in history})
+    rows = videos.rated(found)
+    if len(rows) >= 50:
+        db.kv_set("channels", json.dumps(known))
+    else:                                                     # YouTube refused this time: keep showing the last ones
         try:
-            recs = json.loads(urllib.request.urlopen(f"{SITE_URL}/recs.json", timeout=30).read())["rows"]
-            log.warning("too few recommendations, keeping the %d published before", len(recs))
+            rows = json.loads(urllib.request.urlopen(f"{SITE_URL}/videos.json", timeout=30).read())["rows"]
+            log.warning("too few videos, keeping the %d published before", len(rows))
         except Exception as ex:
-            log.warning("no recommendations this run (%s)", ex)
-    (site / "recs.json").write_text(json.dumps({"generated": gen, "rows": recs}, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+            log.warning("no videos this run (%s)", ex)
+    (site / "videos.json").write_text(json.dumps({"generated": gen, "rows": rows}, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":

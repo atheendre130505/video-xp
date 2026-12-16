@@ -1,0 +1,530 @@
+# MEtube shows videos from these channels and no others.
+#
+# TO ADD A CHANNEL: paste its link on a new line, right below. Any of these works:
+#     https://www.youtube.com/@name     https://www.youtube.com/channel/UC...     or the link of any video of that channel
+# TO REMOVE ONE: delete its line. Whatever comes after the link is only a note. Lines starting with # are ignored.
+# Save, and it shows up in about 15 minutes.
+
+# ===== added by you =====
+
+
+# ===== your subscriptions =====
+https://www.youtube.com/@business   Bloomberg Originals
+https://www.youtube.com/@EconomicsExplained   Economics Explained
+https://www.youtube.com/@kurzgesagt   Kurzgesagt – In a Nutshell
+https://www.youtube.com/@DwarkeshPatel   Dwarkesh Patel
+https://www.youtube.com/@CNBC-TV18   CNBC-TV18
+https://www.youtube.com/@cnbcawaaz   CNBC Awaaz.
+https://www.youtube.com/@Foodpharmer   Food Pharmer
+https://www.youtube.com/@CNBCi   CNBC International
+https://www.youtube.com/@TED   TED
+https://www.youtube.com/@Forbes   Forbes
+https://www.youtube.com/@Google   Google
+https://www.youtube.com/@interestingengineeringie   Interesting Engineering
+https://www.youtube.com/@TEDx   TEDx Talks
+https://www.youtube.com/@bigthink   Big Think
+https://www.youtube.com/@ThePlainBagel   The Plain Bagel
+https://www.youtube.com/@CNBC   CNBC
+https://www.youtube.com/@ColdFusion   ColdFusion
+https://www.youtube.com/@ScrollIn   Scroll.in
+https://www.youtube.com/@bbcnewsindia   BBC News India
+https://www.youtube.com/@CARachanaRanade   CA Rachana Phadke Ranade
+https://www.youtube.com/@Vsauce   Vsauce
+https://www.youtube.com/@JackChappleShow   Jack Chapple
+https://www.youtube.com/@Newsthink   Newsthink
+https://www.youtube.com/@TEDEd   TED-Ed
+https://www.youtube.com/@Computerphile   Computerphile
+https://www.youtube.com/@Apple   Apple
+https://www.youtube.com/@eoglobal   EO
+https://www.youtube.com/@econplusdal   EconplusDal
+https://www.youtube.com/@frontline   FRONTLINE PBS | Official
+https://www.youtube.com/@SeeKen   SeeKen
+https://www.youtube.com/@billgates   Bill Gates
+https://www.youtube.com/@marvel   Marvel Entertainment
+https://www.youtube.com/@UNFILTEREDbySamdish   Unfiltered by Samdish (and a fantastic team)
+https://www.youtube.com/@foundersfundmafia   MAFIA the GAME
+https://www.youtube.com/@SandeepSeminars   Sandeep Maheshwari
+https://www.youtube.com/@_foundersfund   Founders Fund
+https://www.youtube.com/@WhatIveLearned   Joseph Everett - WIL
+https://www.youtube.com/@facebookapp   Facebook
+https://www.youtube.com/@QuantaScienceChannel   Quanta Magazine
+https://www.youtube.com/@PracticalPsychologyTips   Practical Psychology
+https://www.youtube.com/@tecmath   tecmath
+https://www.youtube.com/@Seeker   Seeker
+https://www.youtube.com/@IndianTreasuryofWisdom   Indian Treasury of Wisdom
+https://www.youtube.com/@TopThink   TopThink
+https://www.youtube.com/@FreedominThought   Freedom in Thought
+https://www.youtube.com/@ImprovementPill   Improvement Pill
+https://www.youtube.com/@HowtoStartaStartupIIMAhmedabad   How to start a start-up Series
+https://www.youtube.com/@thecooperacademy   Cooper Academy
+https://www.youtube.com/@BetterThanYesterday   Better Than Yesterday
+https://www.youtube.com/@BusinessCasual   Business Casual
+https://www.youtube.com/@aevytv   Aevy TV
+https://www.youtube.com/@VarunMayya   Varun Mayya
+https://www.youtube.com/@veritasium   Veritasium
+https://www.youtube.com/@whatifscienceshow   What If
+https://www.youtube.com/@rajshamani   Raj Shamani
+https://www.youtube.com/@joerogan   PowerfulJRE
+https://www.youtube.com/@lexfridman   Lex Fridman
+https://www.youtube.com/@nikhil.kamath   Nikhil Kamath
+
+# ===== recommended by 2 or more people in forum threads (Hacker News, 2014-2025) =====
+https://www.youtube.com/@3blue1brown   3Blue1Brown
+https://www.youtube.com/@primitivetechnology9550   Primitive Technology
+https://www.youtube.com/@TomScottGo   Tom Scott
+https://www.youtube.com/@numberphile   Numberphile
+https://www.youtube.com/@AppliedScience   Applied Science
+https://www.youtube.com/@TechnologyConnections   Technology Connections
+https://www.youtube.com/@smartereveryday   SmarterEveryDay
+https://www.youtube.com/@ThisOldTony   This Old Tony
+https://www.youtube.com/@TheCodingTrain   The Coding Train
+https://www.youtube.com/@TwoMinutePapers   Two Minute Papers
+https://www.youtube.com/@frankmakes   frank howarth
+https://www.youtube.com/@SebastianLague   Sebastian Lague
+https://www.youtube.com/@CGPGrey   CGP Grey
+https://www.youtube.com/@EEVblog   EEVblog
+https://www.youtube.com/@MinutePhysics   minutephysics
+https://www.youtube.com/@StuffMadeHere   Stuff Made Here
+https://www.youtube.com/@BenEater   Ben Eater
+https://www.youtube.com/@everyframeapainting   Every Frame a Painting
+https://www.youtube.com/@matthiaswandel   MatthiasWandel
+https://www.youtube.com/@crashcourse   CrashCourse
+https://www.youtube.com/@Clickspring   Clickspring
+https://www.youtube.com/@GMTK   Game Maker's Toolkit
+https://www.youtube.com/@pbsspacetime   PBS Space Time
+https://www.youtube.com/@PracticalEngineeringChannel   Practical Engineering
+https://www.youtube.com/@NileRed   NileRed
+https://www.youtube.com/@styropyro   styropyro
+https://www.youtube.com/@engineerguyvideo   engineerguy
+https://www.youtube.com/@aragusea   Adam Ragusea
+https://www.youtube.com/@MinuteEarth   MinuteEarth
+https://www.youtube.com/@SciShow   SciShow
+https://www.youtube.com/@extrahistory   Extra History
+https://www.youtube.com/@tested   Adam Savage’s Tested
+https://www.youtube.com/@scottmanley   Scott Manley
+https://www.youtube.com/@AdamNeely   Adam Neely
+https://www.youtube.com/@TheGreatWar   The Great War
+https://www.youtube.com/@SabineHossenfelder   Sabine Hossenfelder
+https://www.youtube.com/@theCodyReeder   Cody'sLab
+https://www.youtube.com/@ArtOfTheProblem   Art of the Problem
+https://www.youtube.com/@ThePostApocalypticInventor   The Post Apocalyptic Inventor
+https://www.youtube.com/@bigclivedotcom   bigclivedotcom
+https://www.youtube.com/@ElectroBOOM   ElectroBOOM
+https://www.youtube.com/@essentialcraftsman   Essential Craftsman
+https://www.youtube.com/@eons   PBS Eons
+https://www.youtube.com/@thethoughtemporium   The Thought Emporium
+https://www.youtube.com/@HistoriaCivilis   Historia Civilis
+https://www.youtube.com/@pbsideachannel   PBS Idea Channel
+https://www.youtube.com/@sixtysymbols   Sixty Symbols
+https://www.youtube.com/@InheritanceMachining   Inheritance Machining
+https://www.youtube.com/@buildshow   Matt Risinger
+https://www.youtube.com/@DIYPerks   DIY Perks
+https://www.youtube.com/@townsends   Townsends
+https://www.youtube.com/@Wendoverproductions   Wendover Productions
+https://www.youtube.com/@jimmydiresta   jimmydiresta
+https://www.youtube.com/@RareEarthSeries   Rare Earth
+https://www.youtube.com/@dgelbart   Dan Gelbart
+https://www.youtube.com/@kiwami-japan   kiwami japan
+https://www.youtube.com/@PeopleMakeGames   People Make Games
+https://www.youtube.com/@MarshallMcGee   Marshall McGee
+https://www.youtube.com/@SummoningSalt   Summoning Salt
+https://www.youtube.com/@TheCrafsMan   The Crafsman Steady Craftin
+https://www.youtube.com/@whatdamath   Anton Petrov
+https://www.youtube.com/@Biographics   Biographics
+https://www.youtube.com/@ComputerChroniclesYT   The Computer Chronicles
+https://www.youtube.com/@bingingwithbabish   Binging with Babish
+https://www.youtube.com/@thebrainscoop   thebrainscoop
+https://www.youtube.com/@Nerdwriter1   Nerdwriter1
+https://www.youtube.com/@britishpathe   British Pathé
+https://www.youtube.com/@twoodfrd   twoodfrd
+https://www.youtube.com/@JKenjiLopezAlt   J. Kenji López-Alt
+https://www.youtube.com/@ChineseCookingDemystified   Chinese Cooking Demystified
+https://www.youtube.com/@mymechanics   my mechanics
+https://www.youtube.com/@Grunblau   Brian Oltrogge
+https://www.youtube.com/@BaumgartnerRestoration   Baumgartner Restoration
+https://www.youtube.com/@Blondihacks   Blondihacks
+https://www.youtube.com/@RickBeato   Rick Beato
+https://www.youtube.com/@12tone   12tone
+https://www.youtube.com/@FarmCraft101   FarmCraft101
+https://www.youtube.com/@bonappetit   Bon Appétit
+https://www.youtube.com/@MentourPilot   Mentour Pilot
+https://www.youtube.com/@MikeBoyd   Mike Boyd
+https://www.youtube.com/@physicsgirl   Physics Girl
+https://www.youtube.com/@colinfurze   colinfurze
+https://www.youtube.com/@Iliketomakestuff   I Like To Make Stuff
+https://www.youtube.com/@NoclipDocs   /noclip
+https://www.youtube.com/@simonegiertz   Simone Giertz
+https://www.youtube.com/@BPSspace   BPS.space
+https://www.youtube.com/@LindsayEllisVids   Lindsay Ellis
+https://www.youtube.com/@DWDocumentary   DW Documentary
+https://www.youtube.com/@PlainlyDifficult   Plainly Difficult
+https://www.youtube.com/@BuildingIntegrity   Building Integrity
+https://www.youtube.com/@lockpickinglawyer   LockPickingLawyer
+https://www.youtube.com/@WELTDocumentary   WELT Documentary
+https://www.youtube.com/@MikePatey   Mike Patey
+https://www.youtube.com/@FascinatingHorror   Fascinating Horror
+https://www.youtube.com/@The8BitGuy   The 8-Bit Guy
+https://www.youtube.com/@Mathologer   Mathologer
+https://www.youtube.com/@AlphaPhoenixChannel   AlphaPhoenix
+https://www.youtube.com/@BreakingTaps   Breaking Taps
+https://www.youtube.com/@TheTimTraveller   The Tim Traveller
+https://www.youtube.com/@CorridorCrew   Corridor Crew
+https://www.youtube.com/@JackRhysider   Jack Rhysider
+https://www.youtube.com/@isaacarthurSFIA   Isaac Arthur
+https://www.youtube.com/@CuriousMarc   CuriousMarc
+https://www.youtube.com/@MarkRober   Mark Rober
+https://www.youtube.com/@TechIngredients   Tech Ingredients
+
+# ===== recommended by 1 person there, and checked: educational or well made =====
+https://www.youtube.com/@vprodocumentary   vpro documentary
+https://www.youtube.com/@upandatom   Up and Atom
+https://www.youtube.com/@MindofaChef   Mind of a Chef
+https://www.youtube.com/@OverSimplified   OverSimplified
+https://www.youtube.com/@AshtonGleckman   Ashton Gleckman
+https://www.youtube.com/@MedlifeCrisis   Medlife Crisis
+https://www.youtube.com/@PolyMatter   PolyMatter
+https://www.youtube.com/@robscallon   Rob Scallon
+https://www.youtube.com/@Middle8   Middle 8
+https://www.youtube.com/@jamiewindsor   Jamie Windsor
+https://www.youtube.com/@ScienceAsylum   The Science Asylum
+https://www.youtube.com/@NurdRage   NurdRage
+https://www.youtube.com/@Raycevick   Raycevick
+https://www.youtube.com/@Twenty30Nine   2039 (previously Rebel Wisdom)
+https://www.youtube.com/@livingbig   Living Big In A Tiny House
+https://www.youtube.com/@JunsKitchen   JunsKitchen
+https://www.youtube.com/@TrueFoodTV   TRUE FOOD TV
+https://www.youtube.com/@eastory   Eastory
+https://www.youtube.com/@ComputerHistory   Computer History Museum
+https://www.youtube.com/@webofstories   Web of Stories - Life Stories of Remarkable People
+https://www.youtube.com/@MakeSomething   Make Something
+https://www.youtube.com/@Vsauce2   Vsauce2
+https://www.youtube.com/@lindybeige   Lindybeige
+https://www.youtube.com/@SETIInstitute   SETI Institute
+https://www.youtube.com/@AsapSCIENCE   AsapSCIENCE
+https://www.youtube.com/@scishowspace   SciShow Space
+https://www.youtube.com/@grandillusions   Grand Illusions
+https://www.youtube.com/@AlexDainisPhD   Alex Dainis
+https://www.youtube.com/@smalin   smalin
+https://www.youtube.com/@BackstageScience   BackstageScience
+https://www.youtube.com/@besmart   Be Smart
+https://www.youtube.com/@theslowmoguys   The Slow Mo Guys
+https://www.youtube.com/@PaskMakes   Pask Makes
+https://www.youtube.com/@EthanChlebowski   Ethan Chlebowski
+https://www.youtube.com/@AccentedCinema   Accented Cinema
+https://www.youtube.com/@ISHITANIFURNITURE   ISHITANI FURNITURE
+https://www.youtube.com/@floriangadsby   Florian Gadsby
+https://www.youtube.com/@AmericasTestKitchen   America's Test Kitchen
+https://www.youtube.com/@AwesomeRestorations   Awesome Restorations
+https://www.youtube.com/@KyleRoyerKnives   Kyle Royer
+https://www.youtube.com/@bernadettebanner   Bernadette Banner
+https://www.youtube.com/@Jeremy_Fielding   Jeremy Fielding
+https://www.youtube.com/@seseragistudio   David Bull
+https://www.youtube.com/@8bitMusicTheory   8-bit Music Theory
+https://www.youtube.com/@HomeCookingwithJacquesP%C3%A9pin   Home Cooking with Jacques Pépin
+https://www.youtube.com/@AncientPottery   Andy Ward's Ancient Pottery
+https://www.youtube.com/@NahreSol   Nahre Sol
+https://www.youtube.com/@DASBookbinding   DAS Bookbinding
+https://www.youtube.com/@MoritzKlein0   Moritz Klein
+https://www.youtube.com/@DamiLeeArch   DamiLee
+https://www.youtube.com/@LOOKMUMNOCOMPUTER   LOOK MUM NO COMPUTER
+https://www.youtube.com/@SteveMould   Steve Mould
+https://www.youtube.com/@ContraPoints   ContraPoints
+https://www.youtube.com/@dancarlinpodcaster   Dan Carlin
+https://www.youtube.com/@RGMechEx   Retro Game Mechanics Explained
+https://www.youtube.com/@ArchipelDocumentaries   Archipel
+https://www.youtube.com/@kaptainkristian   kaptainkristian
+https://www.youtube.com/@LessonsfromtheScreenplay   Lessons from the Screenplay
+https://www.youtube.com/@schodes   Will Schoder
+https://www.youtube.com/@britishmuseum   The British Museum
+https://www.youtube.com/@KingsandGenerals   Kings and Generals
+https://www.youtube.com/@Simplehistory   Simple History
+https://www.youtube.com/@InvictaHistory   Invicta
+https://www.youtube.com/@BazBattles   BazBattles
+https://www.youtube.com/@NakeyJakey   NakeyJakey
+https://www.youtube.com/@PhilosophyTube   Philosophy Tube
+https://www.youtube.com/@TipsfromaShipwrightvideos   Tips from a Shipwright
+https://www.youtube.com/@theschooloflifetv   The School of Life
+https://www.youtube.com/@HistoryMatters   History Matters
+https://www.youtube.com/@JagoHazzard   Jago Hazzard
+https://www.youtube.com/@EverydayAstronaut   Everyday Astronaut
+https://www.youtube.com/@LegalEagle   LegalEagle
+https://www.youtube.com/@ProjectFarm   Project Farm
+https://www.youtube.com/@SpokenVerse   SpokenVerse
+https://www.youtube.com/@DanDavisHistory   Dan Davis History
+https://www.youtube.com/@PaleoAnalysis   Paleo Analysis
+https://www.youtube.com/@NotJustBikes   Not Just Bikes
+https://www.youtube.com/@AshishXiangyiKumar   Ashish Xiangyi Kumar
+https://www.youtube.com/@hacksmith   Hacksmith Industries
+https://www.youtube.com/@NewEconomicThinking   New Economic Thinking
+https://www.youtube.com/@Coffeezilla   Coffeezilla
+https://www.youtube.com/@GeoWizard   GeoWizard
+https://www.youtube.com/@SampsonBoatCo   Sampson Boat Co
+https://www.youtube.com/@TheCharismaticVoice   The Charismatic Voice
+https://www.youtube.com/@karljobst   Karl Jobst
+https://www.youtube.com/@SoftWhiteUnderbelly   Soft White Underbelly
+https://www.youtube.com/@EarlyMusicSources   Early Music Sources
+https://www.youtube.com/@Foureyes.Furniture   Foureyes Furniture
+https://www.youtube.com/@LearnYourLand   Learn Your Land
+https://www.youtube.com/@JayAndMark   Map Men
+https://www.youtube.com/@Bourbonmoth   Bourbon Moth Woodworking
+https://www.youtube.com/@Exurb1a   exurb1a
+https://www.youtube.com/@StrangeParts   Strange Parts
+https://www.youtube.com/@CaptainDisillusion   Captain Disillusion
+https://www.youtube.com/@Wintergatan   Wintergatan
+https://www.youtube.com/@corningmuseumofglass   Corning Museum of Glass
+https://www.youtube.com/@MontemayorChannel   Montemayor
+https://www.youtube.com/@TheOperationsRoom   The Operations Room
+https://www.youtube.com/@HeronsBonsaiUK   Herons Bonsai
+https://www.youtube.com/@jameshoffmann   James Hoffmann
+https://www.youtube.com/@xylafoxlin   Xyla Foxlin
+https://www.youtube.com/@ContraptionCollection   Contraption Collection
+https://www.youtube.com/@DavidBennettPiano   David Bennett
+https://www.youtube.com/@DarkAeroInc   DarkAero, Inc
+https://www.youtube.com/@SubjectZeroScience   Subject Zero Science
+https://www.youtube.com/@timhunkin1   tim hunkin
+https://www.youtube.com/@DataIsBeautifulOfficial   Data Is Beautiful
+https://www.youtube.com/@TheArtofImprovement   The Art of Improvement
+https://www.youtube.com/@NilsBerglund   Nils Berglund
+https://www.youtube.com/@Nighthawkinlight   NightHawkInLight
+https://www.youtube.com/@BobbyBroccoli   BobbyBroccoli
+https://www.youtube.com/@JohnMichaelGodier   John Michael Godier
+https://www.youtube.com/@HistoryoftheUniverse   History of the Universe
+https://www.youtube.com/@CloserToTruthTV   Closer To Truth
+https://www.youtube.com/@MartijnDoolaard   Martijn Doolaard
+https://www.youtube.com/@ClimateTown   Climate Town
+https://www.youtube.com/@CrimePaysButBotanyDoesnt   Crime Pays But Botany Doesn't
+https://www.youtube.com/@Defunctland   Defunctland
+https://www.youtube.com/@sora_sakurai_en   Masahiro Sakurai on Creating Games
+https://www.youtube.com/@PosyMusic   Posy
+https://www.youtube.com/@RealLifeLore   RealLifeLore
+https://www.youtube.com/@Tantacrul   Tantacrul
+https://www.youtube.com/@ButWhySci   But Why?
+https://www.youtube.com/@TodayIFoundOut   Today I Found Out
+https://www.youtube.com/@megaprojects9649   Megaprojects
+https://www.youtube.com/@halfasinteresting   Half as Interesting
+https://www.youtube.com/@FredrikKnudsen   Fredrik Knudsen
+https://www.youtube.com/@chubbyemu   Chubbyemu
+https://www.youtube.com/@geographicstravel   Geographics
+https://www.youtube.com/@Filmento   Filmento
+https://www.youtube.com/@supereyepatchwolf0   Super Eyepatch Wolf
+https://www.youtube.com/@NowYouSeeIt   Now You See It
+https://www.youtube.com/@Sideways440   Sideways
+https://www.youtube.com/@periodicvideos   Periodic Videos
+https://www.youtube.com/@pbsinfiniteseries   PBS Infinite Series
+https://www.youtube.com/@Masaman   Masaman
+https://www.youtube.com/@NativLang   NativLang
+https://www.youtube.com/@Vox   Vox
+https://www.youtube.com/@CogitoEdu   Cogito
+https://www.youtube.com/@JaredOwen   Jared Owen
+https://www.youtube.com/@ArchitectofGames   Adam Millard - The Architect of Games
+https://www.youtube.com/@BigJoel   Big Joel
+https://www.youtube.com/@JacobGeller   Jacob Geller
+https://www.youtube.com/@cosmonautvarietyhour   The Cosmonaut Variety Hour
+https://www.youtube.com/@IanHubert2   IanHubert
+https://www.youtube.com/@urituchmanpigeon   Uri Tuchman
+https://www.youtube.com/@austinmcconnell   AustinMcConnell
+https://www.youtube.com/@TheHouseofTabula   The House of Tabula
+https://www.youtube.com/@dwell   Dwell
+https://www.youtube.com/@VergeScience   Verge Science
+https://www.youtube.com/@astrumspace   Astrum
+https://www.youtube.com/@EpichistoryTv   Epic History
+https://www.youtube.com/@MustardChannel   Mustard
+https://www.youtube.com/@TheHistoryGuyChannel   The History Guy: History Deserves to Be Remembered
+https://www.youtube.com/@thetankmuseum   The Tank Museum
+https://www.youtube.com/@TimeGhost   TimeGhost History
+https://www.youtube.com/@StefanMilo   Stefan Milo
+https://www.youtube.com/@ObjectivityVideos   Objectivity
+https://www.youtube.com/@DomainofScience   Domain of Science
+https://www.youtube.com/@mothlightmedia1936   Moth Light Media
+https://www.youtube.com/@FallofCivilizations   Fall of Civilizations
+https://www.youtube.com/@TBSkyen   T B Skyen
+https://www.youtube.com/@FilmmakerIQ   Filmmaker IQ
+https://www.youtube.com/@Drachinifel   Drachinifel
+https://www.youtube.com/@Reducible   Reducible
+https://www.youtube.com/@DrBecky   Dr. Becky
+https://www.youtube.com/@jkzero   Dr. Jorge S. Diaz
+https://www.youtube.com/@shawnwillsey   Shawn Willsey: Geology Explained
+https://www.youtube.com/@tods_workshop   Tod's Workshop
+https://www.youtube.com/@ForgottenWeapons   Forgotten Weapons
+https://www.youtube.com/@PeterSantenello   Peter Santenello
+https://www.youtube.com/@GregoryBSadler   Gregory B. Sadler - That Philosophy Guy
+
+# ===== art, film and ideas: from published lists and picked earlier, not from the forum threads =====
+https://www.youtube.com/channel/UCV922V5VB4_264e_O0jMaJg   Chris Hadfield
+https://www.youtube.com/channel/UCVjsbqKtxkLt7bal4NWRjJQ   The Take
+https://www.youtube.com/channel/UC5fdssPqmmGhkhsJi4VcckA   Innuendo Studios
+https://www.youtube.com/channel/UCn8OYopT9e8tng-CGEWzfmw   Atrocity Guide
+https://www.youtube.com/channel/UC6-ymYjG0SU0jUWnWh9ZzEQ   Wisecrack
+https://www.youtube.com/channel/UCCA75dU6oaqia36HHrVveaQ   Scene It
+https://www.youtube.com/channel/UC-k1VD5K6kwizjhg-HKj1rw   Dodford
+https://www.youtube.com/channel/UCpMcsdZf2KkAnfmxiq2MfMQ   Arvin Ash
+https://www.youtube.com/channel/UClNikN9BUpb0K7xNB33VihQ   Make art not content.
+https://www.youtube.com/channel/UCW71hQg1kDxmFIfijA8dL0Q   Unsolicited advice
+https://www.youtube.com/channel/UC0moVocy98Wp9ql2M4KG86w   Creative Minds
+https://www.youtube.com/channel/UCusb0SpT8elBJdbcEJS_l2A   Tale Foundry
+https://www.youtube.com/channel/UC2Kyj04yISmHr1V-UlJz4eg   Jared Henderson
+https://www.youtube.com/channel/UCrx2zrPjhGRi9TwszZiLwEg   Horses
+https://www.youtube.com/channel/UCqVEHtQoXHmUCfJ-9smpTSg   Answer in Progress
+https://www.youtube.com/channel/UC-gjznzViwMols6dz89qLbg   Entertain The Elk
+https://www.youtube.com/channel/UClM2LuQ1q5WEc23462tQzBg   Proko
+https://www.youtube.com/channel/UCCkLTaPLElW6ps3sfx8TUNA   Shanspeare
+https://www.youtube.com/channel/UCVHxJghKAB_kA_5LMM8MD3w   oliSUNvia
+https://www.youtube.com/channel/UC1OR9yjgsvoFK3xxhCs-19Q   Bliss Foster
+https://www.youtube.com/channel/UCSp1I5DAJX6CnW_FutqNj5g   BlessedArch
+https://www.youtube.com/channel/UCubIov8n0BPmfA5NrTQUhqQ   Educreators
+https://www.youtube.com/channel/UCNK2s6tK9WoFIoNizACVe0Q   Artforum
+https://www.youtube.com/channel/UCb6-VM5UQ4Czj_d3m9EPGfg   MUBI
+https://www.youtube.com/channel/UCWgaeTtHCcp-vl7Dc4f1NwQ   Adam Walker - Close Reading Poetry
+https://www.youtube.com/channel/UCGaVdbSav8xWuFWTadK6loA   vlogbrothers
+https://www.youtube.com/channel/UCj-_77Q1UK8qx2XJaYILagA   Inspiraggio
+https://www.youtube.com/channel/UCz4ZjuO7HrynjRrRlur1yWg   The Canipa Effect
+https://www.youtube.com/channel/UC9infsKo33_2LUoiqXGgQWg   Renegade Cut
+https://www.youtube.com/channel/UCbhZo4Fz_vvViECvmhbTWOg   FL4
+https://www.youtube.com/channel/UCrTd4zt4qZM-sbxKaMmw8lw   Cinemabreak
+https://www.youtube.com/channel/UChFgoSvkg-NejB8ukkyXb0A   Awaken Wonder
+https://www.youtube.com/channel/UCl3tRSkISghtUQrGLzz-vBg   Behind the Masterpiece
+https://www.youtube.com/channel/UC0lLeNdvLrFozQRsQ1TQiAw   The Art of Aaron Blaise
+https://www.youtube.com/channel/UCuuvwU8Fv1O2h3IqHtXtCRQ   Tatiana Hopper
+https://www.youtube.com/channel/UCz7hnf081bf3yqBZjSG-hbA   JakeZeeman
+https://www.youtube.com/channel/UC1yeBuywJZB3TqGwNLTgsYQ   Alex William
+https://www.youtube.com/channel/UC67gfx2Fg7K2NSHqoENVgwA   Tom Stanton
+https://www.youtube.com/channel/UCCYX4s1DCn51Hpf1peHS30Q   Cinema Therapy
+https://www.youtube.com/channel/UCSksodwjNeOQ3Oywr1G4Nag   Engineezy
+https://www.youtube.com/channel/UCiL9l2J57t5OG2aZ0huswZw   Boxlapse
+https://www.youtube.com/channel/UCUeZBocfxALSUdOgNJB5ySA   Dr Ben Miles
+https://www.youtube.com/channel/UCSW5iY5oGJtx_E_IPFxDraQ   The Art Of Storytelling
+https://www.youtube.com/channel/UCGextEIemQgyDI3QsCXGkRQ   Professor Graeme Yorston
+https://www.youtube.com/@GreatArtExplained   Great Art Explained
+https://www.youtube.com/channel/UC1I3jchpTW8mvQkzV-fmFoQ   Art History Explained
+https://www.youtube.com/@HENITalks   HENI Talks
+https://www.youtube.com/@themuseumofmodernart   The Museum of Modern Art
+https://www.youtube.com/channel/UCDlz9C2bhSW6dcVn_PO5mYw   The Met
+https://www.youtube.com/@theartassignment   The Art Assignment
+https://www.youtube.com/@nationalgallery   The National Gallery
+https://www.youtube.com/@tate   Tate
+https://www.youtube.com/@vamuseum   Victoria and Albert Museum
+https://www.youtube.com/@thelouisianachannel   Louisiana Channel
+https://www.youtube.com/@art21org   Art21
+https://www.youtube.com/@nowness   NOWNESS
+https://www.youtube.com/channel/UC88WrCBH7BJi1je9q5AMf4Q   Aeon Video
+https://www.youtube.com/@GreatBigStory   Great Big Story
+https://www.youtube.com/@newyorker   The New Yorker
+https://www.youtube.com/@SolarSands   Solar Sands
+https://www.youtube.com/channel/UCqTHx0ObkFZ97KO2SWUuz9w   Shawn Grenier | The Canvas
+https://www.youtube.com/channel/UCN8V_pO0xOFKLL4XG1tshnw   Perspective
+https://www.youtube.com/@craftinamerica   Craft in America
+https://www.youtube.com/@processx   ProcessX
+https://www.youtube.com/channel/UCYY7oW1xiUo5OliAJz9TREA   Process Maestro
+https://www.youtube.com/channel/UC5_VXFjEFFJOlxUBsq1iA6g   How It's Made
+https://www.youtube.com/channel/UClVqGoSSIBVSBgexyLEPsvQ   Inside Japanese Factories
+https://www.youtube.com/@dylaniwakuni   Dylan Iwakuni
+https://www.youtube.com/channel/UCdf5QHEpfrg3KydeT3iD2IQ   Shoyan Japanese Carpenter
+https://www.youtube.com/channel/UCKICMDhZiXxCXT4B2XKH5Dg   Nokogiri Japan | Japanese Master Carpenter
+https://www.youtube.com/channel/UCH3jmyWlRyOW5DSocfOaxsw   H Carpenter
+https://www.youtube.com/channel/UCXb8rEItKN8lqj1x2YEZFdA   Woodworking Studio
+https://www.youtube.com/channel/UCh0BncmH2cAdSx5LAbnjzaw   AKHIRA-traditional woodworking-
+https://www.youtube.com/channel/UCxrOgEVrJ9RxjQgdi-dYltg   YASUHIRO TV
+https://www.youtube.com/channel/UC96ayIUKf6vLCLuIaCRYnXg   SUIGENKYO
+https://www.youtube.com/channel/UCW3zfWuO6dzfqOz0EgV-G6g   Sashimono Studio
+https://www.youtube.com/channel/UCw4BFxLFguznor-MnYNwGTg   theo jansen
+https://www.youtube.com/@BeauMiles   Beau Miles
+https://www.youtube.com/@TheB1M   The B1M
+https://www.youtube.com/@stewarthicks   Stewart Hicks
+https://www.youtube.com/channel/UCX4ppwcUldlxpuiRGoT1INQ   The Aesthetic City
+https://www.youtube.com/@nevertoosmall   NEVER TOO SMALL
+https://www.youtube.com/channel/UC0k238zFx-Z8xFH0sxCrPJg   Architectural Digest
+https://www.youtube.com/@ThomasFlight   Thomas Flight
+https://www.youtube.com/@LikeStoriesofOld   Like Stories of Old
+https://www.youtube.com/@CinemaTyler   CinemaTyler
+https://www.youtube.com/@StudioBinder   StudioBinder
+https://www.youtube.com/@InDepthCine   In Depth Cine
+https://www.youtube.com/channel/UCF1fG3gT44nGTPU2sVLoFWg   Patrick (H) Willems
+https://www.youtube.com/channel/UCAlhR6RxXQux2LWok1cIL6w   FilmSpeak
+https://www.youtube.com/channel/UCa8VCGFAY0yjDrexYFeVoYg   Spikima Movies
+https://www.youtube.com/channel/UCS85PXHRkizrbGHBCe4tV3g   Karsten Runquist
+https://www.youtube.com/channel/UCl8W0iKeGjXnGYwOxV8BUOg   Broey Deschanel
+https://www.youtube.com/channel/UCKUm503onGg3NatpBtTWHkQ   Skip Intro
+https://www.youtube.com/channel/UCyNtlmLB73-7gtlBz00XOQQ   Folding Ideas
+https://www.youtube.com/channel/UCSzITlgppFAIRbQGIwcInCA   Great Books Explained
+https://www.youtube.com/channel/UCodbH5mUeF-m_BsNueRDjcw   Overly Sarcastic Productions
+https://www.youtube.com/@DesignDoc   Design Doc
+https://www.youtube.com/channel/UCfHmyqCntYHQ81ZukNu66rg   Razbuten
+https://www.youtube.com/channel/UC1fKT0wuhchtclPqpdWEnHw   NeverKnowsBest
+https://www.youtube.com/channel/UCE1jXbVAGJQEORz9nZqb5bQ   Ahoy
+https://www.youtube.com/@Polyphonic   Polyphonic
+https://www.youtube.com/@ListeningIn   Listening In
+https://www.youtube.com/@Volksgeist   Volksgeist
+https://www.youtube.com/@LEMMiNO   LEMMiNO
+https://www.youtube.com/channel/UCODHrzPMGbNv67e84WDZhQQ   fern
+https://www.youtube.com/@KazRowe   Kaz Rowe
+https://www.youtube.com/@hochelaga   hochelaga
+https://www.youtube.com/channel/UCoZd78hRUdxxsuGiABuHF_A   Historically
+https://www.youtube.com/channel/UCN9v4QG3AQEP3zuRvVs2dAg   History Time
+https://www.youtube.com/@toldinstone   toldinstone
+https://www.youtube.com/channel/UCEqNbbsx0i7fhwRt0saYIcQ   Ancient Americas
+https://www.youtube.com/channel/UCUFrfvd3CeQnguMBHXhrjsw   Ken Burns
+https://www.youtube.com/channel/UC5zrlRzhT_cFI9zT6uQSijg   American Experience | PBS
+https://www.youtube.com/channel/UCHr2GqhllLpeUkw67ueN1-A   American Masters PBS
+https://www.youtube.com/channel/UC5HC4XFxoBK20yNiuzstcBA   PBS America
+https://www.youtube.com/channel/UCq6OAftTQOuUBRdtUDq5SUA   PBS Documentaries
+https://www.youtube.com/channel/UCsN32BtMd0IoByjJRNF12cw   60 Minutes
+https://www.youtube.com/channel/UCVT1tPkR-fUVlO652EcO3ow   CBS Sunday Morning
+https://www.youtube.com/@bbcideas   BBC Ideas
+https://www.youtube.com/@johnnyharris   Johnny Harris
+https://www.youtube.com/channel/UCz1oFxMrgrQ82-276UCOU9w   Atlas Pro
+https://www.youtube.com/@CaspianReport   CaspianReport
+https://www.youtube.com/@Langfocus   Langfocus
+https://www.youtube.com/channel/UC4a9LfdavRlVMaSSWFdIciA   RobWords
+https://www.youtube.com/@ReligionForBreakfast   ReligionForBreakfast
+https://www.youtube.com/channel/UC9dRb4fbJQIbQ3KHJZF_z0g   Let's Talk Religion
+https://www.youtube.com/channel/UC7o-UFkoAPCoKxpKOfrs4zQ   UsefulCharts
+https://www.youtube.com/@TastingHistory   Tasting History with Max Miller
+https://www.youtube.com/channel/UCwiTOchWeKjrJZw7S1H__1g   Insider Food
+https://www.youtube.com/channel/UCffagYQTThJx4N55UKdr5ew   Anthony Bourdain Parts Unknown
+https://www.youtube.com/channel/UCau6Ylt50AfxhPJTystwEew   YesChef
+https://www.youtube.com/@PursuitofWonder   Pursuit of Wonder
+https://www.youtube.com/channel/UCybBViio_TH_uiFFDJuz5tg   Einzelgänger
+https://www.youtube.com/channel/UCDETFHKteb-C_EaXmRKvP4w   Sisyphus 55
+https://www.youtube.com/channel/UCO5QSoES5yn2Dw7YixDYT5Q   Aperture
+https://www.youtube.com/@academyofideas   Academy of Ideas
+https://www.youtube.com/@ThenNow   Then & Now
+https://www.youtube.com/channel/UCqos1tl0RntucGGtPXNxkkA   Eternalised
+https://www.youtube.com/channel/UCUyu6aCBNcyi9jsz_p1hHpA   The Living Philosophy
+https://www.youtube.com/channel/UC1KmNKYC1l0stjctkGswl6g   After Skool
+https://www.youtube.com/channel/UC7kIy8fZavEni8Gzl8NLjOQ   Alex O'Connor
+https://www.youtube.com/@bbcearth   BBC Earth
+https://www.youtube.com/channel/UCK2Dxvy9H1NojirvaxnEnqw   Terra Mater
+https://www.youtube.com/channel/UCcBp_9YPyma4c3HTadmRJ3Q   Nature on PBS
+https://www.youtube.com/channel/UCpVm7bg6pXKo1Pr6k5kxG9A   National Geographic
+https://www.youtube.com/@NaturalWorldFacts   Natural World Facts
+https://www.youtube.com/@CuriousArchive   Curious Archive
+https://www.youtube.com/channel/UCrc2iv2-G1FZ3VscM3zu2jg   Lindsay Nikole
+https://www.youtube.com/@journeytomicro   Journey to the Microcosmos
+https://www.youtube.com/@melodysheep   melodysheep
+https://www.youtube.com/@EpicSpaceman   Epic Spaceman
+https://www.youtube.com/@CoolWorldsLab   Cool Worlds
+https://www.youtube.com/channel/UCWvq4kcdNI1r1jZKFw9TiUA   ScienceClic English
+https://www.youtube.com/channel/UCjHz5SVHeMT0AViCYZvsGDA   NOVA PBS Official
+https://www.youtube.com/channel/UC176GAQozKKjhz62H8u9vQQ   Real Science
+https://www.youtube.com/channel/UCIZ5ZOeiXYbmKTl_85ghNPw   Physics Explained
+https://www.youtube.com/channel/UCGfFUc6eWxfbtjYeun6r9xg   FloatHeadPhysics
+https://www.youtube.com/channel/UCSju5G2aFaWMqn-_0YBtq5A   Stand-up Maths
+https://www.youtube.com/channel/UC52kszkc08-acFOuogFl5jw   Tibees
+https://www.youtube.com/channel/UCR2uRTQ53V_egXKFflMMaaw   Artem Kirsanov
+https://www.youtube.com/@Fireship   Fireship
+https://www.youtube.com/@aiexplained-official   AI Explained
+https://www.youtube.com/@BranchEducation   Branch Education
+https://www.youtube.com/@animagraffs   Animagraffs
+https://www.youtube.com/channel/UClZbmi9JzfnB2CEb0fG8iew   Primal Space
+https://www.youtube.com/@RealEngineering   Real Engineering
+https://www.youtube.com/channel/UCXAS_Ekkq0iFJ9dSUIkcAkw   The Efficient Engineer
+https://www.youtube.com/@EngineeringExplained   Engineering Explained
+https://www.youtube.com/channel/UC415bOPUcGSamy543abLmRA   Cleo Abram
+https://www.youtube.com/channel/UCftwRNsjfRo08xYE31tkiyw   WIRED
+https://www.youtube.com/channel/UCE4Gn00XZbpWvGUfIslT-tA   MagnatesMedia
+https://www.youtube.com/channel/UCkCGANrihzExmu9QiqZpPlQ   How Money Works
+https://www.youtube.com/channel/UCbzVRTkX3bzNZuBd9In4XyA   Modern MBA
+https://www.youtube.com/@PBoyle   Patrick Boyle
+https://www.youtube.com/@BenFelixCSI   Ben Felix
+https://www.youtube.com/channel/UCL8w_A8p8P1HWI3k6PR5Z6w   Two Cents
+

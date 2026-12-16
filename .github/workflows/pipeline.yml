@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "17 * * * *"            # hourly: keep your history and queue, publish the app
   workflow_dispatch: {}
+  push:                             # a channel added to the doc shows up right away
+    branches: [main]
+    paths: [channels.txt]
   repository_dispatch:              # your phone uploaded watch data -> quick retrain
     types: [watch-data]
 
@@ -45,7 +48,7 @@ jobs:
         name: Remember which phone uploads this run sees
         run: ls data/events 2>/dev/null > seen-events.txt || true
       - if: steps.ready.outputs.ok == 'true'
-        name: Pipeline (history, queue, recommendations -> site)
+        name: Pipeline (history, queue, videos of your channels -> site)
         env:
           VXP_PASSPHRASE: ${{ secrets.VXP_PASSPHRASE }}
         run: python code/pipeline.py --data data --site site

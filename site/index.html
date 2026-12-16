@@ -137,7 +137,7 @@
     <button data-go=""><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</button>
     <button data-go="queue"><svg viewBox="0 0 24 24"><path d="M3 10h11v2H3zm0-4h11v2H3zm0 8h7v2H3zm13-1v8l6-4z"/></svg>Queue<b id="qn"></b></button>
     <button data-go="history"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2 4.900l-1.400 1.400A9 9 0 1 0 13 3zm-1 5v5l4.300 2.500.7-1.200-3.500-2.100V8z"/></svg>History</button>
-    <p>Ratings: <a href="https://returnyoutubedislike.com" target="_blank" rel="noopener">Return YouTube Dislike</a></p></div>
+    <p><a href="https://github.com/atheendre130505/video-xp/edit/main/channels.txt" target="_blank" rel="noopener">Add or remove channels</a><br><br>Ratings: <a href="https://returnyoutubedislike.com" target="_blank" rel="noopener">Return YouTube Dislike</a></p></div>
   <div id="main">
     <div id="page"></div></div>
 </div>
@@ -235,86 +235,52 @@ function dropFromQueue(id) { if (queue.ids.includes(id)) saveQueue(queued().filt
 // the queued video after this one (the first, if this one isn't queued or is the last); never this one itself
 function nextInQueue(id) { const ids = queued(), i = ids.indexOf(id); return (i < 0 ? ids[0] : ids[i + 1] || ids.find(x => x !== id)) || null; }
 
-// ---------------- home: YouTube's recommendations, filtered on the spot ----------------
-// recs.json: what YouTube recommends right now next to 60 good videos (SEEDS, and some you watched), with likes and dislikes.
-// The cloud job fetches it fresh and replaces it on every run; nothing is collected. When you've been through it, the app asks
-// a public mirror / YouTube search live, a little at a time (the mirror refuses a home that asks often).
-// The filters, best rating first:
-//   - 10,000+ views (beyond that they don't matter), over 3 minutes, not adult, not watched or shown in the last 3 days
-//   - educational: the title names a subject (A_SUBJECT) and isn't a music video, trailer, gameplay, comedy, politics,
-//     motivation, random lecture ... (NOT_EDUCATIONAL)
-//   - 97%+ of its votes are likes
-// channels.txt = channels recommended in forums and the like: taken as educational, and ranked a little higher.
-const MIRROR = "https://yt.chocolatemoo53.com";
-const SEEDS = "jlFkxfkICO8 3QPsz4TWMpE ba-CB6wVuvQ ANhA94ZqnEQ G025oxyWv0E ctSBTjAWR2M C8YtdC8mxTU AYd7cRFGLwQ VYyxc1mmnrI cGEKU0BXtgg Qm4cAaAFhEs s6tLGo9yij0 rKhfFBbVtFg Jv79l1b-eoI IiyBo-qLDeM VQ9aElC-mUk ZF6O93noHRc 9_gaK2KmVcA ZihywtixUYo oRmbWj2ZITM C9pg2j2oGy0 F5-qkgfBeuU -uleG_Vecis H13yrUgQT4A 6DYgImG1CKo C9oWXIs2g3Y bQziPUFpjmc a8XoR0KY3e0 8IAGH6k17nw QZwneRb-zqA bvEHyeph1B4 sQ0LlNfr8ZI H9e_1DTm-VQ zZJi_78XUVg ZjKyQ7cUlO8 EFkyxzJtiv4 ONVpFtiD-fo -n9zbPmHvJE 0gHE9blt0mQ BCzpC_XSnRY Lm_AzK27mZY A4pR--qJTdU PZoaKzEXzi8 Q9RGT0ICHpY wdgULBpRoXk QO3JPTbscuE YoZLa-lGGH8 QPAloq5MCUA A0wNMvPU16o NdQ8RAfItX0 1I1vxu5qIUM _hJZEq61KeM 8HeRf5EidjA RgGWoxRBvsg uRDy4M5jI-g Gksxu-yeWcU J0aX8QMkFAI IBcB_dYtGUg gtonzm3XtjY SmZmBKc7Lrs VX8MQR78Ues lKIbT-4UFaE lNdrQ2wf6xs QEJpZjg8GuA lz3WR-F_pnM rkZzg7Vowao WUvTyaaNkzM xdDwCNUKwxs jn4HvRkBbfk UxHuWJTpWao LPZh9BOjkQs 1gdkBt9it84 Unl1jXFnzgo jLWpuLH3t6k sq0UPDbRoR0 4alV5LzHLE4 vyZMSZG2Dmk sSo2b4y5nnA 5UE3jz_O_EM IULhd1UuicA _tw51Eh9vcw ZgpXoEtaVcg 02o-gxQy130 FFxf_IsYm4Y 7rMdwqissE0 6MoBvV12C58 arj7oStGLkU ahHIifcFyqk -AyE1Wpgo3Q BTQFDzR7gU8 CpcB9GiOJz4 FDjeRloNgx0 3hxPwZ2YZ1c L7H0WXj1eCg 0NGBo3HUrn0 jSMZoLjB9JE GEthxTGBaE8 7ITtPPE-pXE STsI6IbPbGQ 0YzfXACnnuc skh9N2UH1Fo 0FH9cgRhQ-k AqZbO8Ojhmw iPj9D9LgK2A d6Pcp944sRI KTVPV-15GL0 a2TWBBxwhbU ItsMmqTOgKo Pnl7Mc2U7F0 HnA1QmZvSNs 1B3Xi5L6siI mqZDHb_eQlY Bbj_tmaKn6I 1xBrxWzKzDQ pYP1CFr_QLo fNeN7smw6dY RygikaUoRU4 S9InNdQhFwc AF8d72mA41M SmyPTnlqhlk UE7nd36EpRU nNIm5o7ijuc MoryhxcJE2c BKIkTKqWMfg 14V7q4gHKFo e1hMVlCMi1g Hn_iozUo9m4 uTyAI1LbdgA tmbZVmXyOXM DYq774z4dws rQL2VGhKHEQ qP07oyFTRXc Qe5WT22-AO8 NdJQdt3xkFQ 2pTGdH0A4Qs sL96mw1uCmA 62tIvfP9A2w vEMlvpMY7yw uCsD3ZGzMgE vjDvBP5IU-4 hVnJxZXzxX4 thOifuHs6eY argpSxB1NQE z-IR48Mb3W0 RCSSgxV9qNw l93JOUJZEoA CAs_aX95tVQ GoyGlyrYb9c jkAw87ZIwQA HRx_dZawN44 -ezNhTwfIGY u6kc7rEQXpI oQX9Lh65rAA 2AVymQ-SU3A 20BEJouWBgY RjbJwnUd3Pw LtFxnc2kw8Q k46r_pKW4LQ N3W3Dq1340M 7uiv6tKtoKg cE4oKzZs14A npYo7ee_fr0 _vvgzfQRdaE YI3tsmFsrOg pezlnN4X52g uIY0tKSg_XY rz4Dd1I_fX0 9XBxMk_plhA AeJ9q45PfD0 GMb7-6eg4Zo QTK_bC00ilg 8G9pnE0bnfE JX02QQXfb_o EPTQVXwCkbw UUoWA3sox3Y".split(" ");
-const NOT_EDUCATIONAL = /\b(?:official (?:music )?(?:video|audio|mv|trailer)|music video|lyrics?|full (?:movie|album|episode|match|course|concert)|soundtrack|trailer|teaser|react(?:s|ion|ing)?|prank\w*|vlogs?|haul|asmr|sleep\w*|bedtime|lo-?fi|gameplay|let'?s play|walkthrough|speedruns?|highlights|live (?:at|from|in|on|performance|session|stream)|concert|tiny desk|karaoke|remix|playlist|mix 20\d\d|stand-?up|roast|unboxing|giveaway|(?:morning|night) routine|get ready with me|grwm|podcast|livestream|motivation\w*|bloopers|audiobooks?|webinar|lectures?|lesson \d+|keynote|commencement|breaking news|press conference|q ?& ?a|subscribers?|earnings|stocks? to buy|get rich|passive income|horoscope|episode \d+|season \d+|s\d+ ?e\d+|trump|biden|election\w*|congress|senat\w*|snl|comed(?:y|ian)\w*|funn(?:y|iest)|hilarious|celebrit\w*|gossip|unfiltered|orchestra|market crash|gold price|crypto\w*|bitcoin|skincare|makeup|outfits?|weight loss|workout|dating|red flags|manifest\w*|law of attraction|prayer|sermon|caught on camera|try not to)\b/i;
-// a channel that isn't on the list must name a subject in the title
-const A_SUBJECT = /\b(?:how|why|what|explain\w*|explor\w*|understand\w*|histor\w*|stor(?:y|ies) (?:of|behind)|scien\w*|physic\w*|chemi\w*|biolog\w*|math\w*|geometr\w*|philosoph\w*|psycholog\w*|econom\w*|engineer\w*|architect\w*|design\w*|arts?|artists?|artworks?|paint\w*|sculpt\w*|draw\w*|photograph\w*|cinema\w*|film ?mak\w*|animat\w*|craft\w*|restor\w*|handmade|wood\w*|joinery|ceramic\w*|pottery|typograph\w*|literature|poe(?:m|t|try)\w*|novels?|writ(?:er|ing)\w*|languages?|linguist\w*|myth\w*|religio\w*|ancient|medieval|renaissance|roman|empires?|civili[sz]ation\w*|evolution\w*|species|dinosaur\w*|oceans?|space|universe|planets?|black holes?|quantum|relativity|brain|mind|medicine|diseases?|anatomy|algorithms?|comput\w*|neural|theor\w*|invent\w*|discover\w*|documentar\w*|biograph\w*|analysis|essay|masterpieces?|museum|techniques?|creativ\w*|composers?|nature|wildlife|climate|geograph\w*|geolog\w*|cultur\w*|society|work ethic)\b/i;
-const NOT_A_TEACHER = /(?:vevo|records|- topic)$|\b(?:motivation\w*|sleepy|movies|tv|fm|show|gaming|sports|news|fc|music group|saturday night live)\b/i;
-let CHANNELS = new Set();                              // channels.txt
-const channelsReady = fetch("channels.txt", { cache: "no-cache" }).then(r => r.ok ? r.text() : "").catch(() => "")
-  .then(t => { CHANNELS = new Set(t.split(/\r?\n/).map(x => x.trim()).filter(x => x && x[0] !== "#")); });
-const educational = v => CHANNELS.has(v.channel) || (A_SUBJECT.test(v.title) && !NOT_EDUCATIONAL.test(v.title) && !NOT_A_TEACHER.test(v.channel));
+// ---------------- home: videos of the channels in channels.txt, and of no others ----------------
+// videos.json: some newest and most viewed videos of about 80 of those channels, other ones on every run of the cloud job
+// (videos.py), with likes and dislikes. Shown, best rated first, is what these filters leave:
+//   - 10,000+ views (beyond that they don't matter), over 3 minutes, 97%+ of its votes are likes
+//   - not adult, no trailer, live stream, music video, news item or the like (NOT_FOR_HOME)
+//   - not watched, not shown in the last 3 days
+const NOT_FOR_HOME = /\b(?:official (?:music )?(?:video|audio|mv)|music video|lyrics?|trailer|teaser|live ?stream\w*|premiere|bloopers|giveaway|unboxing|asmr|reacts?|reaction|breaking news|press conference|earnings (?:call|season)|stocks? to buy|audiobook|webinar|lecture \d+|q ?& ?a|subscribers|channel update)\b/i;
 
 const PER_CHANNEL = 2, BATCH = 36;
 let offered = LS.get("offered", {});                   // id -> when it was shown
 for (const id in offered) if (offered[id] < now() - 3 * 86400) delete offered[id];
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const viewsOf = t => { const m = /([\d.,]+)\s*([KMB]?)/i.exec(String(t ?? "")); return m ? parseFloat(m[1].replace(/,/g, "")) * ({ K: 1e3, M: 1e6, B: 1e9 }[m[2].toUpperCase()] || 1) : 0; };
-
-async function recommendedFor(v) {                     // live: what YouTube recommends next to this video
+let vids = null, vidsAt = 0;                           // videos.json, loaded again after an hour
+async function cloudVideos() {
+  if (vids && now() - vidsAt < 3600) return vids;
   try {
-    const r = await ask(`${MIRROR}/api/v1/videos/${v.id}?fields=recommendedVideos`, 10000);
-    if (r.recommendedVideos?.length) return r.recommendedVideos.map(x => ({ id: x.videoId, title: x.title || "", channel: x.author || "", dur: x.lengthSeconds, views: x.viewCount || viewsOf(x.viewCountText) }));
-  } catch {}
-  try { return (await findOnYouTube(v.title)).rows; } catch { return []; }      // or what YouTube finds for its title: close enough
-}
-async function pool(items, n, f) {                     // n at a time, to go easy on the services
-  const out = []; let i = 0;
-  await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; out[k] = await f(items[k]); } }));
-  return out;
-}
-let recs = null, recsAt = 0;                           // recs.json, loaded again after an hour
-async function cloudRecs() {
-  if (recs && now() - recsAt < 3600) return recs;
-  try {
-    recs = (await getJson("recs.json")).rows.map(([id, title, channel, dur, likes, dislikes, views]) => {
-      if (!rated.has(id)) rated.set(id, scoreOf(likes, dislikes, views));
+    vids = (await getJson("videos.json")).rows.map(([id, title, channel, dur, likes, dislikes, views]) => {
+      rated.set(id, scoreOf(likes, dislikes, views));
       return { id, title: title || "", channel: channel || "", dur, views };
     });
-    recsAt = now();
-  } catch (e) { console.warn("recs.json", e.message); }
-  return recs || [];
+    vidsAt = now();
+  } catch (e) { console.warn("videos.json", e.message); if (!vids) throw e; }
+  return vids;
 }
-const fits = v => /^[\w-]{11}$/.test(v.id) && v.views >= MIN_VIEWS && v.dur > 180 && !adult(v) && educational(v) && !progress[v.id] && !offered[v.id] && !broken.has(v.id);
-function best(vs) {                                    // rated well enough, best first, not too many of one channel
-  const perCh = {}, worth = v => rated.get(v.id) + (CHANNELS.has(v.channel) ? 0.5 : 0);
-  return vs.filter(v => rated.get(v.id)).sort((a, b) => worth(b) - worth(a))
-    .filter(v => (perCh[v.channel] = (perCh[v.channel] || 0) + 1) <= PER_CHANNEL).slice(0, BATCH);
-}
+const fits = v => rated.get(v.id) && v.dur > 180 && !NOT_FOR_HOME.test(v.title) && !adult(v) && !progress[v.id] && !offered[v.id] && !broken.has(v.id);
 async function makeBatch() {
-  await channelsReady;
-  const all = await cloudRecs();
-  // a random part of them each time, so a batch isn't just the next step down the ranking
-  let out = best(shuffle(all.filter(fits)).slice(0, 110));
-  if (out.length < 12) {                               // been through them: live
-    const from = shuffle([...V.values(), ...all].filter(v => v.title && educational(v))).slice(0, 4);
-    if (!from.length) from.push({ id: SEEDS[Math.floor(Math.random() * SEEDS.length)], title: "art history documentary" });
-    const live = [...new Map((await pool(from, 2, recommendedFor)).flat().filter(fits).map(v => [v.id, v])).values()].slice(0, 60);
-    await pool(live, 10, v => ratingOf(v.id));
-    out = best([...out, ...live.filter(v => !out.some(x => x.id === v.id))]);
-  }
-  if (!out.length) throw new Error("no recommendations came through");
+  const all = await cloudVideos();
+  const draw = () => {                                 // a random part each time, best rated first, not too many of one channel
+    const perCh = {};
+    return shuffle(all.filter(fits)).slice(0, 110).sort((a, b) => rated.get(b.id) - rated.get(a.id))
+      .filter(v => (perCh[v.channel] = (perCh[v.channel] || 0) + 1) <= PER_CHANNEL).slice(0, BATCH);
+  };
+  let out = draw();
+  if (out.length < 12) { offered = {}; out = draw(); }  // been through them all: start over until the next run brings others
+  if (!out.length) throw new Error("no videos");
   return out.map(v => ({ id: v.id, title: v.title, channel: v.channel, dur: v.dur }));
 }
-// the next batch is prepared while you look at this one (and kept for the next time you open the app), so → is instant
+// the next batch is prepared while you look at this one, so → is instant
 const B = { list: [], i: 0 };
-let making = null, spare = LS.get("spare", null);
+let making = null, spare = null;
+localStorage.removeItem("spare");                       // from the version that used recommendations
 const make = () => making || (making = makeBatch().finally(() => { making = null; }));
-function prepare(wait) { setTimeout(() => { if (!spare && !making && document.visibilityState === "visible") make().then(b => { spare = b; LS.set("spare", b); }).catch(() => {}); }, wait); }
+function prepare(wait) { setTimeout(() => { if (!spare && !making && document.visibilityState === "visible") make().then(b => { spare = b; }).catch(() => {}); }, wait); }
 async function nextBatch() {
-  let b = spare && spare.filter(v => !progress[v.id] && !broken.has(v.id)); spare = null; LS.set("spare", null);
-  if (!b || !b.length) { b = await make(); spare = null; LS.set("spare", null); }
+  let b = spare && spare.filter(v => !progress[v.id] && !broken.has(v.id)); spare = null;
+  if (!b || !b.length) { b = await make(); spare = null; }
   for (const v of b) { V.set(v.id, v); offered[v.id] = now(); }
   LS.set("offered", offered);
   B.list.push(b); prepare(3000);
@@ -324,7 +290,7 @@ async function turn(by) {                              // the two arrows
   if (view() !== "" || drawing || B.i + by < 0) return;
   if (B.i + by >= B.list.length) {
     drawing = true; $("#main").scrollTop = 0; put(GHOSTS);
-    try { await nextBatch(); } catch (e) { console.error(e); toast("YouTube’s recommendations aren’t answering, try again"); drawing = false; render(); return; }
+    try { await nextBatch(); } catch (e) { console.error(e); toast("Couldn’t load more videos, try again"); drawing = false; render(); return; }
     drawing = false;
   }
   B.i += by; $("#main").scrollTop = 0; render();
@@ -434,7 +400,7 @@ const card = v => `<div class="card">${thumb(v)}${addBtn(v)}
     <div class="t" data-play="${esc(v.id)}" title="${esc(v.title)}">${esc(v.title)}</div></div>`;
 const cards = vs => `<div class="cards">${vs.map(card).join("")}</div>`;
 const GHOSTS = `<div class="cards">${`<div class="card ph"><div class="pic"></div><u></u></div>`.repeat(12)}</div>`;
-const FAILED = `<div class="head"><h1 style="font-size:17px;font-weight:500">YouTube’s recommendations aren’t answering right now.</h1><button class="btn" data-again>Try again</button></div>`;
+const FAILED = `<div class="head"><h1 style="font-size:17px;font-weight:500">The videos couldn’t be loaded.</h1><button class="btn" data-again>Try again</button></div>`;
 const more = n => n > shown ? `<div class="ends"><button class="btn" data-more>Show more</button></div>` : "";
 
 function homeHtml() {

@@ -1,7 +1,11 @@
 # MEtube
 
-A YouTube-style home page that shows only educational, well-made videos. It takes YouTube's own current recommendations, filters
-them hard, and shows what's left. No videos are stored, no autoplay, no topics to pick.
+A YouTube-style home page with videos from a fixed list of channels and no others: your subscriptions, channels seriously
+recommended in forums, and whatever you add. No recommendations, no autoplay, no topics.
+
+## Adding a channel
+Paste its link on a new line in **[channels.txt](https://github.com/atheendre130505/video-xp/edit/main/channels.txt)** (also linked in the app's menu) and
+commit. Links to the channel or to any of its videos work. Delete a line to remove a channel. It takes about 15 minutes.
 
 **Open it:** https://atheendre130505.github.io/video-xp/
 - **Laptop:** the "MEtube" Desktop shortcut (or `start.bat`) opens it as its own app window in Brave (no YouTube ads),
@@ -10,21 +14,16 @@ them hard, and shows what's left. No videos are stored, no autoplay, no topics t
   so every update arrives the next time it's opened.
 
 ## Browsing
-- **Home:** the cloud job asks YouTube what it recommends next to 60 good videos (a built-in set of artful ones, and some you
-  watched), about 1,000 videos, replaced on every run. The app takes a random part of them per batch and shows what these filters
-  leave. When you've been through them all, it asks for more live.
-  - 10,000+ views (beyond that, views don't matter) and longer than 3 minutes
-  - at least **97%** of its votes are likes (`MIN_APPROVAL`)
-  - educational: its channel is in `site/channels.txt`, or its title names a subject (`A_SUBJECT`) and isn't a music video, trailer,
-    gameplay, comedy, politics, motivation, random lecture and so on (`NOT_EDUCATIONAL`); all in `site/index.html`
-- Best rated first (likes per view break near-ties), at most 2 per channel. **→** brings a new batch (prepared in advance, so it's
-  instant), **←** goes back (also the arrow keys, and the buttons under the videos). Watched videos, and those shown in the last
-  3 days, don't come up again. Unfinished videos come first, under "Continue watching". Under each video: just its title.
-- **`site/channels.txt`** is the list of trusted channels: those recommended by two or more people in "favourite YouTube channels"
-  threads on Hacker News, published lists, and earlier picks. Add or delete lines freely.
+- **Home:** on every run the cloud job takes about 80 channels of the list (the ones you just added, 20 of your subscriptions, the
+  others in turn) and from each up to 4 of its newest and 7 of its most viewed videos. Shown is what these filters leave:
+  - 10,000+ views (beyond that, views don't matter), longer than 3 minutes, at least **97%** of its votes are likes (`MIN_APPROVAL`)
+  - no trailers, live streams, music videos, news and the like (`NOT_FOR_HOME` in `site/index.html`)
+- Best rated first, at most 2 per channel. **→** brings other ones (prepared in advance, so it's instant), **←** goes back (also the arrow keys,
+  and the buttons under the videos). Watched videos, and those shown in the last 3 days, don't come up again. Unfinished videos
+  come first, under "Continue watching". Under each video: just its title.
 - **Search** (Enter) shows YouTube's own results with 10,000+ views, those rated 97%+ first, without Shorts and live streams.
-- Search, and more recommendations once the prepared ones run out, go through public services (Invidious and Piped instances, see
-  `SOURCES` and `MIRROR`), because YouTube has no keyless way for a web page to ask. They refuse a home that asks too often.
+- Search covers all of YouTube, not just the list. It goes through public services (Invidious and Piped instances, see `SOURCES`),
+  because YouTube has no keyless way for a web page to ask.
 - **Adult content is off** and there's no switch: titles, channels and searches with adult words are left out of home,
   search, queue and history (the list is `ADULT` in `site/index.html`), and YouTube doesn't play videos it marks 18+ on other
   sites. An adult video with an innocent title that YouTube hasn't marked can't be recognised.
@@ -52,9 +51,9 @@ them hard, and shows what's left. No videos are stored, no autoplay, no topics t
   label appears and your tap reaches YouTube's Skip button. Brave blocks YouTube's own ads altogether.
 
 ## The cloud job (GitHub Actions, hourly)
-Reads what your devices watched and your queue from the relay, keeps them in the encrypted database, fetches YouTube's current
-recommendations (`recommend.py`) with their ratings, and publishes the app with `recs.json` and `state.json` (your history and
-queue). Recommendations aren't kept from run to run. Ratings come from
+Reads what your devices watched and your queue from the relay, keeps them in the encrypted database, picks videos of
+the channels in `channels.txt` (`videos.py`) with their ratings, and publishes the app with `videos.json` and `state.json` (your
+history and queue). The videos aren't kept from run to run. It also runs when `channels.txt` changes. Ratings come from
 [Return YouTube Dislike](https://returnyoutubedislike.com) (dislikes are that project's estimates).
 
 ## Devices stay in step (no setup)
@@ -65,5 +64,5 @@ relay hourly. The relay allows 250 messages a day from one home, so positions ar
 ## Privacy
 The relay and `state.json` hold what you watched, when and how far, and your queue (no name, no account). They are not
 encrypted: someone who found the address in the page could read them. The full database lives encrypted (AES-256-GCM) on the
-`data` branch. `subscriptions.txt` is public. The services that pass on search and recommendations see
-the words you search for, the starting videos and your IP address.
+`data` branch. `subscriptions.txt` is public. The services that pass on search see the words you
+search for and your IP address.
