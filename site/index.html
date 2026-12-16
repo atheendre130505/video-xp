@@ -235,16 +235,17 @@ function dropFromQueue(id) { if (queue.ids.includes(id)) saveQueue(queued().filt
 // the queued video after this one (the first, if this one isn't queued or is the last); never this one itself
 function nextInQueue(id) { const ids = queued(), i = ids.indexOf(id); return (i < 0 ? ids[0] : ids[i + 1] || ids.find(x => x !== id)) || null; }
 
-// ---------------- home: YouTube's recommendations, fetched when you ask and filtered on the spot ----------------
-// Nothing is stored: a batch starts from 9 videos (SEEDS, what came through the filters before, and up to 2 you watched),
-// takes the 12 videos YouTube recommends next to each, about 100, and shows what the filters leave, best rating first:
+// ---------------- home: YouTube's recommendations, filtered on the spot ----------------
+// recs.json: what YouTube recommends right now next to 60 good videos (SEEDS, and some you watched), with likes and dislikes.
+// The cloud job fetches it fresh and replaces it on every run; nothing is collected. When you've been through it, the app asks
+// a public mirror / YouTube search live, a little at a time (the mirror refuses a home that asks often).
+// The filters, best rating first:
 //   - 10,000+ views (beyond that they don't matter), over 3 minutes, not adult, not watched or shown in the last 3 days
 //   - educational: the title names a subject (A_SUBJECT) and isn't a music video, trailer, gameplay, comedy, politics,
 //     motivation, random lecture ... (NOT_EDUCATIONAL)
 //   - 97%+ of its votes are likes
 // channels.txt = channels recommended in forums and the like: taken as educational, and ranked a little higher.
-// YouTube has no keyless way to ask this from a web page, so a public mirror passes it on (it sees the 9 videos, not you).
-const MIRRORS = ["https://yt.chocolatemoo53.com", "https://invidious.f5.si"];
+const MIRROR = "https://yt.chocolatemoo53.com";
 const SEEDS = "jlFkxfkICO8 3QPsz4TWMpE ba-CB6wVuvQ ANhA94ZqnEQ G025oxyWv0E ctSBTjAWR2M C8YtdC8mxTU AYd7cRFGLwQ VYyxc1mmnrI cGEKU0BXtgg Qm4cAaAFhEs s6tLGo9yij0 rKhfFBbVtFg Jv79l1b-eoI IiyBo-qLDeM VQ9aElC-mUk ZF6O93noHRc 9_gaK2KmVcA ZihywtixUYo oRmbWj2ZITM C9pg2j2oGy0 F5-qkgfBeuU -uleG_Vecis H13yrUgQT4A 6DYgImG1CKo C9oWXIs2g3Y bQziPUFpjmc a8XoR0KY3e0 8IAGH6k17nw QZwneRb-zqA bvEHyeph1B4 sQ0LlNfr8ZI H9e_1DTm-VQ zZJi_78XUVg ZjKyQ7cUlO8 EFkyxzJtiv4 ONVpFtiD-fo -n9zbPmHvJE 0gHE9blt0mQ BCzpC_XSnRY Lm_AzK27mZY A4pR--qJTdU PZoaKzEXzi8 Q9RGT0ICHpY wdgULBpRoXk QO3JPTbscuE YoZLa-lGGH8 QPAloq5MCUA A0wNMvPU16o NdQ8RAfItX0 1I1vxu5qIUM _hJZEq61KeM 8HeRf5EidjA RgGWoxRBvsg uRDy4M5jI-g Gksxu-yeWcU J0aX8QMkFAI IBcB_dYtGUg gtonzm3XtjY SmZmBKc7Lrs VX8MQR78Ues lKIbT-4UFaE lNdrQ2wf6xs QEJpZjg8GuA lz3WR-F_pnM rkZzg7Vowao WUvTyaaNkzM xdDwCNUKwxs jn4HvRkBbfk UxHuWJTpWao LPZh9BOjkQs 1gdkBt9it84 Unl1jXFnzgo jLWpuLH3t6k sq0UPDbRoR0 4alV5LzHLE4 vyZMSZG2Dmk sSo2b4y5nnA 5UE3jz_O_EM IULhd1UuicA _tw51Eh9vcw ZgpXoEtaVcg 02o-gxQy130 FFxf_IsYm4Y 7rMdwqissE0 6MoBvV12C58 arj7oStGLkU ahHIifcFyqk -AyE1Wpgo3Q BTQFDzR7gU8 CpcB9GiOJz4 FDjeRloNgx0 3hxPwZ2YZ1c L7H0WXj1eCg 0NGBo3HUrn0 jSMZoLjB9JE GEthxTGBaE8 7ITtPPE-pXE STsI6IbPbGQ 0YzfXACnnuc skh9N2UH1Fo 0FH9cgRhQ-k AqZbO8Ojhmw iPj9D9LgK2A d6Pcp944sRI KTVPV-15GL0 a2TWBBxwhbU ItsMmqTOgKo Pnl7Mc2U7F0 HnA1QmZvSNs 1B3Xi5L6siI mqZDHb_eQlY Bbj_tmaKn6I 1xBrxWzKzDQ pYP1CFr_QLo fNeN7smw6dY RygikaUoRU4 S9InNdQhFwc AF8d72mA41M SmyPTnlqhlk UE7nd36EpRU nNIm5o7ijuc MoryhxcJE2c BKIkTKqWMfg 14V7q4gHKFo e1hMVlCMi1g Hn_iozUo9m4 uTyAI1LbdgA tmbZVmXyOXM DYq774z4dws rQL2VGhKHEQ qP07oyFTRXc Qe5WT22-AO8 NdJQdt3xkFQ 2pTGdH0A4Qs sL96mw1uCmA 62tIvfP9A2w vEMlvpMY7yw uCsD3ZGzMgE vjDvBP5IU-4 hVnJxZXzxX4 thOifuHs6eY argpSxB1NQE z-IR48Mb3W0 RCSSgxV9qNw l93JOUJZEoA CAs_aX95tVQ GoyGlyrYb9c jkAw87ZIwQA HRx_dZawN44 -ezNhTwfIGY u6kc7rEQXpI oQX9Lh65rAA 2AVymQ-SU3A 20BEJouWBgY RjbJwnUd3Pw LtFxnc2kw8Q k46r_pKW4LQ N3W3Dq1340M 7uiv6tKtoKg cE4oKzZs14A npYo7ee_fr0 _vvgzfQRdaE YI3tsmFsrOg pezlnN4X52g uIY0tKSg_XY rz4Dd1I_fX0 9XBxMk_plhA AeJ9q45PfD0 GMb7-6eg4Zo QTK_bC00ilg 8G9pnE0bnfE JX02QQXfb_o EPTQVXwCkbw UUoWA3sox3Y".split(" ");
 const NOT_EDUCATIONAL = /\b(?:official (?:music )?(?:video|audio|mv|trailer)|music video|lyrics?|full (?:movie|album|episode|match|course|concert)|soundtrack|trailer|teaser|react(?:s|ion|ing)?|prank\w*|vlogs?|haul|asmr|sleep\w*|bedtime|lo-?fi|gameplay|let'?s play|walkthrough|speedruns?|highlights|live (?:at|from|in|on|performance|session|stream)|concert|tiny desk|karaoke|remix|playlist|mix 20\d\d|stand-?up|roast|unboxing|giveaway|(?:morning|night) routine|get ready with me|grwm|podcast|livestream|motivation\w*|bloopers|audiobooks?|webinar|lectures?|lesson \d+|keynote|commencement|breaking news|press conference|q ?& ?a|subscribers?|earnings|stocks? to buy|get rich|passive income|horoscope|episode \d+|season \d+|s\d+ ?e\d+|trump|biden|election\w*|congress|senat\w*|snl|comed(?:y|ian)\w*|funn(?:y|iest)|hilarious|celebrit\w*|gossip|unfiltered|orchestra|market crash|gold price|crypto\w*|bitcoin|skincare|makeup|outfits?|weight loss|workout|dating|red flags|manifest\w*|law of attraction|prayer|sermon|caught on camera|try not to)\b/i;
 // a channel that isn't on the list must name a subject in the title
@@ -255,48 +256,56 @@ const channelsReady = fetch("channels.txt", { cache: "no-cache" }).then(r => r.o
   .then(t => { CHANNELS = new Set(t.split(/\r?\n/).map(x => x.trim()).filter(x => x && x[0] !== "#")); });
 const educational = v => CHANNELS.has(v.channel) || (A_SUBJECT.test(v.title) && !NOT_EDUCATIONAL.test(v.title) && !NOT_A_TEACHER.test(v.channel));
 
-const PER_CHANNEL = 2, SEEDS_PER_BATCH = 9, MAX_RATED = 80;      // the rating service allows 100 lookups a minute
+const PER_CHANNEL = 2, BATCH = 36;
 let offered = LS.get("offered", {});                   // id -> when it was shown
 for (const id in offered) if (offered[id] < now() - 3 * 86400) delete offered[id];
-let good = LS.get("good", []);                         // ids that came through the filters lately: starting points too
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const viewsOf = t => { const m = /([\d.,]+)\s*([KMB]?)/i.exec(String(t ?? "")); return m ? parseFloat(m[1].replace(/,/g, "")) * ({ K: 1e3, M: 1e6, B: 1e9 }[m[2].toUpperCase()] || 1) : 0; };
 
-async function recommendedFor(id) {                    // what YouTube recommends next to this video
-  for (const m of MIRRORS) {
-    try {
-      const r = await ask(`${m}/api/v1/videos/${id}?fields=recommendedVideos`, 12000);
-      if (r.recommendedVideos?.length) return r.recommendedVideos.map(x => ({ id: x.videoId, title: x.title || "", channel: x.author || "", dur: x.lengthSeconds, views: x.viewCount || viewsOf(x.viewCountText) }));
-    } catch (e) { console.warn("recommendations", m, e.message); }
-  }
-  // mirrors down: what YouTube finds for that video's title comes close
+async function recommendedFor(v) {                     // live: what YouTube recommends next to this video
   try {
-    const o = await getJson(`https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=${id}`);
-    return (await findOnYouTube(o.title)).rows;
-  } catch { return []; }
+    const r = await ask(`${MIRROR}/api/v1/videos/${v.id}?fields=recommendedVideos`, 10000);
+    if (r.recommendedVideos?.length) return r.recommendedVideos.map(x => ({ id: x.videoId, title: x.title || "", channel: x.author || "", dur: x.lengthSeconds, views: x.viewCount || viewsOf(x.viewCountText) }));
+  } catch {}
+  try { return (await findOnYouTube(v.title)).rows; } catch { return []; }      // or what YouTube finds for its title: close enough
 }
 async function pool(items, n, f) {                     // n at a time, to go easy on the services
   const out = []; let i = 0;
   await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; out[k] = await f(items[k]); } }));
   return out;
 }
+let recs = null, recsAt = 0;                           // recs.json, loaded again after an hour
+async function cloudRecs() {
+  if (recs && now() - recsAt < 3600) return recs;
+  try {
+    recs = (await getJson("recs.json")).rows.map(([id, title, channel, dur, likes, dislikes, views]) => {
+      if (!rated.has(id)) rated.set(id, scoreOf(likes, dislikes, views));
+      return { id, title: title || "", channel: channel || "", dur, views };
+    });
+    recsAt = now();
+  } catch (e) { console.warn("recs.json", e.message); }
+  return recs || [];
+}
+const fits = v => /^[\w-]{11}$/.test(v.id) && v.views >= MIN_VIEWS && v.dur > 180 && !adult(v) && educational(v) && !progress[v.id] && !offered[v.id] && !broken.has(v.id);
+function best(vs) {                                    // rated well enough, best first, not too many of one channel
+  const perCh = {}, worth = v => rated.get(v.id) + (CHANNELS.has(v.channel) ? 0.5 : 0);
+  return vs.filter(v => rated.get(v.id)).sort((a, b) => worth(b) - worth(a))
+    .filter(v => (perCh[v.channel] = (perCh[v.channel] || 0) + 1) <= PER_CHANNEL).slice(0, BATCH);
+}
 async function makeBatch() {
   await channelsReady;
-  const watched = shuffle(history_().slice(0, 40).filter(([id, p]) => p.d && p.pos > p.d / 2 && educational({ title: p.t || "", channel: p.c || "" })).map(([id]) => id)).slice(0, 2);
-  const from = [...new Set([...watched, ...shuffle(good).slice(0, 3), ...shuffle(SEEDS)])].slice(0, SEEDS_PER_BATCH);
-  const found = new Map();
-  for (const v of (await pool(from, 5, recommendedFor)).flat())
-    if (/^[\w-]{11}$/.test(v.id) && !found.has(v.id) && v.views >= MIN_VIEWS && v.dur > 180 && !adult(v) && educational(v) &&
-        !progress[v.id] && !offered[v.id] && !broken.has(v.id)) found.set(v.id, v);
-  const todo = shuffle([...found.values()]).slice(0, MAX_RATED);
-  const score = await pool(todo, 12, v => ratingOf(v.id));
-  const perCh = {}, out = [];
-  for (const [v, x] of todo.map((v, i) => [v, score[i] && score[i] + (CHANNELS.has(v.channel) ? 0.5 : 0)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]))
-    if ((perCh[v.channel] = (perCh[v.channel] || 0) + 1) <= PER_CHANNEL) out.push({ id: v.id, title: v.title, channel: v.channel, dur: v.dur });
-  console.log(`recommendations: ${found.size} of about ${from.length * 12} fit, ${out.length} rated ${MIN_APPROVAL * 100}%+`);
+  const all = await cloudRecs();
+  // a random part of them each time, so a batch isn't just the next step down the ranking
+  let out = best(shuffle(all.filter(fits)).slice(0, 110));
+  if (out.length < 12) {                               // been through them: live
+    const from = shuffle([...V.values(), ...all].filter(v => v.title && educational(v))).slice(0, 4);
+    if (!from.length) from.push({ id: SEEDS[Math.floor(Math.random() * SEEDS.length)], title: "art history documentary" });
+    const live = [...new Map((await pool(from, 2, recommendedFor)).flat().filter(fits).map(v => [v.id, v])).values()].slice(0, 60);
+    await pool(live, 10, v => ratingOf(v.id));
+    out = best([...out, ...live.filter(v => !out.some(x => x.id === v.id))]);
+  }
   if (!out.length) throw new Error("no recommendations came through");
-  good = [...new Set([...out.slice(0, 10).map(v => v.id), ...good])].slice(0, 120); LS.set("good", good);
-  return out;
+  return out.map(v => ({ id: v.id, title: v.title, channel: v.channel, dur: v.dur }));
 }
 // the next batch is prepared while you look at this one (and kept for the next time you open the app), so → is instant
 const B = { list: [], i: 0 };
@@ -308,7 +317,7 @@ async function nextBatch() {
   if (!b || !b.length) { b = await make(); spare = null; LS.set("spare", null); }
   for (const v of b) { V.set(v.id, v); offered[v.id] = now(); }
   LS.set("offered", offered);
-  B.list.push(b); prepare(45000);                      // later: stays within the rating service's limit
+  B.list.push(b); prepare(3000);
 }
 let drawing = false;
 async function turn(by) {                              // the two arrows
@@ -331,14 +340,16 @@ const rated = new Map(LS.get("rated", []));            // id -> score, so nothin
 let ratedT;
 // 0 = below the bar or unknown. Likes against dislikes (as estimated by returnyoutubedislike.com) count most, likes per view
 // second, the number of views not at all.
+function scoreOf(likes, dislikes, views) {
+  const approval = (likes + 0.97 * 20) / (likes + dislikes + 20), per1000 = 1000 * likes / Math.max(views, 1);
+  return likes && views >= MIN_VIEWS && approval >= MIN_APPROVAL ? 100 * approval + Math.min(per1000, 60) / 60 : 0;
+}
 async function ratingOf(id) {
   if (rated.has(id)) return rated.get(id);
   try {
     const d = await ask(`https://returnyoutubedislikeapi.com/votes?videoId=${id}`, 5000);
-    const approval = (d.likes + 0.97 * 20) / (d.likes + d.dislikes + 20), per1000 = 1000 * d.likes / Math.max(d.viewCount, 1);
-    const score = d.likes && d.viewCount >= MIN_VIEWS && approval >= MIN_APPROVAL ? 100 * approval + Math.min(per1000, 60) / 60 : 0;
-    rated.set(id, score); clearTimeout(ratedT); ratedT = setTimeout(() => LS.set("rated", [...rated].slice(-3000)), 1000);
-    return score;
+    rated.set(id, scoreOf(d.likes, d.dislikes, d.viewCount)); clearTimeout(ratedT); ratedT = setTimeout(() => LS.set("rated", [...rated].slice(-3000)), 1000);
+    return rated.get(id);
   } catch { return 0; }
 }
 const piped = base => async (q, next) => {
@@ -558,7 +569,16 @@ function play(v) {
   bodyIs("stopped", "loading");                          // black until it actually plays
   const load = () => player.loadVideoById({ videoId: v.id, startSeconds: at });
   if (playerReady) load(); else pendingLoad = load;      // still starting up: load it when ready
+  clearTimeout(stuckT);
+  stuckT = setTimeout(() => {
+    if (S.cur !== v || S.applied === v.id || !playing() || adPlaying()) return;
+    console.warn("video didn't start:", v.id, "player", playerReady ? "ready" : "not loaded", player?.getPlayerState?.());
+    $("#after .in").innerHTML = `<div class="t">${playerReady ? "This video isn’t starting" : "YouTube’s player didn’t load"}</div><div class="hint" style="margin-bottom:14px">${playerReady ? "YouTube isn’t sending it. Try again, or pick another one." : "Something in the browser is blocking youtube.com: check Brave’s shield icon or an ad-blocker extension for this site."}</div>
+      <button class="btn pri" data-again>Try again</button><button class="btn" data-home>Back</button>`;
+    bodyIs("stopped", "after");
+  }, 15000);
 }
+let stuckT;
 function showAfter(next) {                             // the video ended: what's next in your queue, waiting for you
   const v = next && video(next);
   $("#after .in").innerHTML = v ? `<div class="hint">Next in your queue</div>${img(v.id)}<div class="t">${esc(v.title)}</div>
@@ -568,7 +588,7 @@ function showAfter(next) {                             // the video ended: what'
 }
 $("#after").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.next) start(video(b.dataset.next)); else if ("again" in b.dataset) start(S.cur); else closePlayer();
+  if (b.dataset.next) start(video(b.dataset.next)); else if ("again" in b.dataset) { if (playerReady) { S.applied = null; play(S.cur); } else location.reload(); } else closePlayer();
 });
 
 let playerReady = false, pendingLoad = null;
@@ -902,7 +922,7 @@ document.addEventListener("pointermove", e => { if (e.pointerType !== "touch" &&
 // ---------------- start: the home page opens, nothing plays ----------------
 if (playing() || location.hash.includes("=")) setView("", "replace");
 renderPrefs(); renderPP();
-for (const k of ["seen", "ratings", "stats", "cloud", "recentCh", "recentIds", "recentT", "comeback", "myNow", "lastLocal", "pref", "lib", "library"]) localStorage.removeItem(k);      // left over from earlier versions
+for (const k of ["seen", "ratings", "stats", "cloud", "recentCh", "recentIds", "recentT", "comeback", "myNow", "lastLocal", "pref", "lib", "library", "good"]) localStorage.removeItem(k);      // left over from earlier versions
 // no app install / offline cache: drop the helper and cache an earlier version left on this device, so updates arrive at once
 if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});

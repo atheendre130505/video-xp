@@ -1,6 +1,6 @@
 # MEtube
 
-A YouTube-style home page that shows only educational, well-made videos. It takes YouTube's own recommendations live, filters
+A YouTube-style home page that shows only educational, well-made videos. It takes YouTube's own current recommendations, filters
 them hard, and shows what's left. No videos are stored, no autoplay, no topics to pick.
 
 **Open it:** https://atheendre130505.github.io/video-xp/
@@ -10,8 +10,9 @@ them hard, and shows what's left. No videos are stored, no autoplay, no topics t
   so every update arrives the next time it's opened.
 
 ## Browsing
-- **Home:** each batch starts from 9 videos (a built-in set of artful ones, what came through before, and up to 2 you
-  watched), takes the 12 videos YouTube recommends next to each, about 100, and shows what these filters leave:
+- **Home:** the cloud job asks YouTube what it recommends next to 60 good videos (a built-in set of artful ones, and some you
+  watched), about 1,000 videos, replaced on every run. The app takes a random part of them per batch and shows what these filters
+  leave. When you've been through them all, it asks for more live.
   - 10,000+ views (beyond that, views don't matter) and longer than 3 minutes
   - at least **97%** of its votes are likes (`MIN_APPROVAL`)
   - educational: its channel is in `site/channels.txt`, or its title names a subject (`A_SUBJECT`) and isn't a music video, trailer,
@@ -22,8 +23,8 @@ them hard, and shows what's left. No videos are stored, no autoplay, no topics t
 - **`site/channels.txt`** is the list of trusted channels: those recommended by two or more people in "favourite YouTube channels"
   threads on Hacker News, published lists, and earlier picks. Add or delete lines freely.
 - **Search** (Enter) shows YouTube's own results with 10,000+ views, those rated 97%+ first, without Shorts and live streams.
-- YouTube has no keyless way for a web page to ask for recommendations or search, so public services pass it on (Invidious and
-  Piped instances, see `MIRRORS` and `SOURCES`). If the recommendations don't answer, what YouTube search finds for the same videos is used.
+- Search, and more recommendations once the prepared ones run out, go through public services (Invidious and Piped instances, see
+  `SOURCES` and `MIRROR`), because YouTube has no keyless way for a web page to ask. They refuse a home that asks too often.
 - **Adult content is off** and there's no switch: titles, channels and searches with adult words are left out of home,
   search, queue and history (the list is `ADULT` in `site/index.html`), and YouTube doesn't play videos it marks 18+ on other
   sites. An adult video with an innocent title that YouTube hasn't marked can't be recognised.
@@ -51,9 +52,10 @@ them hard, and shows what's left. No videos are stored, no autoplay, no topics t
   label appears and your tap reaches YouTube's Skip button. Brave blocks YouTube's own ads altogether.
 
 ## The cloud job (GitHub Actions, hourly)
-Reads what your devices watched and your queue from the relay, keeps them in the encrypted database, and publishes the app with
-`state.json` (your history and queue). It collects no videos. Ratings come from
-[Return YouTube Dislike](https://returnyoutubedislike.com) (dislikes are that project's estimates), looked up by the app.
+Reads what your devices watched and your queue from the relay, keeps them in the encrypted database, fetches YouTube's current
+recommendations (`recommend.py`) with their ratings, and publishes the app with `recs.json` and `state.json` (your history and
+queue). Recommendations aren't kept from run to run. Ratings come from
+[Return YouTube Dislike](https://returnyoutubedislike.com) (dislikes are that project's estimates).
 
 ## Devices stay in step (no setup)
 Every device announces what it is playing and where to a shared relay (ntfy.sh) and listens live for the others. Only one
