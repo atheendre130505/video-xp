@@ -2,7 +2,7 @@ name: video-xp
 
 on:
   schedule:
-    - cron: "17 * * * *"            # hourly: read your devices' activity, rate, publish (big crawl every 6 h)
+    - cron: "17 * * * *"            # hourly: keep your history and queue, publish the app
   workflow_dispatch: {}
   repository_dispatch:              # your phone uploaded watch data -> quick retrain
     types: [watch-data]
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -45,11 +45,10 @@ jobs:
         name: Remember which phone uploads this run sees
         run: ls data/events 2>/dev/null > seen-events.txt || true
       - if: steps.ready.outputs.ok == 'true'
-        name: Pipeline (what you watched -> crawl -> rate -> library)
+        name: Pipeline (history + queue -> site)
         env:
           VXP_PASSPHRASE: ${{ secrets.VXP_PASSPHRASE }}
-          VXP_FULL: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
-        run: python code/pipeline.py --data data --site site ${{ github.event_name == 'repository_dispatch' && '--quick' || '' }}
+        run: python code/pipeline.py --data data --site site
       - if: steps.ready.outputs.ok == 'true'
         name: Save encrypted database (data branch keeps one commit, so it doesn't grow)
         run: |

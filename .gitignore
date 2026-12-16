@@ -9,14 +9,7 @@ watch-history.*
 .venv/
 __pycache__/
 .claude/
-site/feed.json
-site/library.json
-site/lib/
-site/useful/
-site/useless/
 site/state.json
-site/catalog.*
-site/pca.bin
 
 # local shortcut (contains a local path)
 Video XP.url

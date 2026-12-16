@@ -1,8 +1,109 @@
-# The barrier: only channels on this list can be "Useful" (the home page). Everything else is "Useless", whatever its views.
-# One channel name per line, exactly as YouTube shows it. Delete a line to drop a channel, add one to let it in.
-# Channels in essentials.txt are crawled completely; they still need a line here. Being here is not enough on its own:
-# each video must also be in English, have 10,000+ views, not be a lecture / trailer / news item, and be rated well.
+# Channels the home page trusts: their videos count as educational whatever the title says, and rank a little higher.
+# One channel name per line, exactly as YouTube shows it. Every video still needs 10,000+ views and 97%+ likes.
 
+# --- recommended by 2 or more people in 30 'favourite YouTube channels' threads on Hacker News (2014-2025)
+Primitive Technology
+Applied Science
+This Old Tony
+Clickspring
+frank howarth
+Matthias Wandel
+The Coding Train
+Computerphile
+Sabine Hossenfelder
+Scott Manley
+The Great War
+jimmydiresta
+styropyro
+PBS Idea Channel
+CrashCourse
+SciShow
+MinuteEarth
+The Thought Emporium
+People Make Games
+Simone Giertz
+engineerguy
+BPS.space
+Cody'sLab
+AlphaPhoenix
+Breaking Taps
+Stuff Made Here
+Inheritance Machining
+DIY Perks
+Mathologer
+Sixty Symbols
+Physics Girl
+Chris Hadfield
+Art of the Problem
+Townsends
+Chinese Cooking Demystified
+FarmCraft101
+my mechanics
+Essential Craftsman
+The Post Apocalyptic Inventor
+British Pathé
+Summoning Salt
+Binging with Babish
+Marshall McGee
+EEVblog
+
+# --- from published lists of video essayists and documentary channels
+The Take
+Innuendo Studios
+Noclip - Video Game Documentaries
+Atrocity Guide
+Wisecrack
+DuCinema
+Scene It
+Dodford
+Verge Science
+Arvin Ash
+
+# --- art, film and ideas channels whose videos came out best rated when searching for artists and craft
+Make art not content.
+Make art not content
+Unsolicited advice
+Creative Minds
+The House of Tabula
+Tale Foundry
+Jared Henderson
+Horses
+Answer in Progress
+Entertain The Elk
+Jamie Windsor
+Proko
+Shanspeare
+oliSUNvia
+Bliss Foster
+BlessedArch
+Educreators
+Artforum
+MUBI
+Adam Walker - Close Reading Poetry
+vlogbrothers
+Inspiraggio
+The Canipa Effect
+Renegade Cut
+FL4
+Cinemabreak
+Awaken Wonder
+Behind the Masterpiece
+The Art of Aaron Blaise
+Tatiana Hopper
+JakeZeeman
+Alex William
+
+# --- good ones YouTube recommended while testing
+Tom Stanton
+Cinema Therapy
+Engineezy
+Boxlapse
+Chubbyemu
+Dr Ben Miles
+The Art Of Storytelling
+Professor Graeme Yorston
+
+# ===== picked by hand earlier =====
 # --- art, craft, design, architecture
 Great Art Explained
 Art History Explained
@@ -230,17 +331,9 @@ MagnatesMedia
 How Money Works
 Modern MBA
 Economics Explained
-Bloomberg Originals
-CNBC
 The Plain Bagel
 Patrick Boyle
 Ben Felix
 Two Cents
 Newsthink
 Jack Chapple
-
-# --- long conversations (featured)
-PowerfulJRE
-Lex Fridman
-Nikhil Kamath
-Raj Shamani

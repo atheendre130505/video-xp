@@ -69,11 +69,7 @@
   #nav button:hover { background:var(--chip); } #nav button.on { background:var(--chip); font-weight:500; } #nav b { margin-left:auto; font-weight:400; color:var(--dim); }
   #nav a { color:inherit; } #nav p { color:var(--dim); font-size:12.5px; border-top:1px solid #303030; margin:12px 0; padding:14px 12px; }
   #main { overflow:auto; padding:0 24px 40px; min-width:0; }
-  #bar { position:sticky; top:0; z-index:3; background:var(--bg); display:flex; align-items:center; gap:10px; padding:10px 0 12px; }
-  #chips { flex:1; min-width:0; display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; } #chips::-webkit-scrollbar { display:none; }
-  #chips button { flex:none; height:32px; padding:0 12px; border-radius:8px; background:var(--chip); font-weight:500; } #chips button:hover { background:var(--hover); }
-  #chips button.on { background:#f1f1f1; color:#0f0f0f; } #chips small { font-size:12px; opacity:.6; margin-left:5px; font-weight:400; }
-  #bar[hidden] + #page > .cards { margin-top:16px; }
+  #arrows { display:flex; gap:10px; justify-content:flex-end; } #page > .cards:first-child, #page > h2:first-child { margin-top:16px; }
   .arrow { flex:none; width:40px; height:40px; border-radius:50%; background:var(--chip); display:grid; place-items:center; } .arrow:hover { background:var(--hover); }
   .arrow.go { background:#f1f1f1; color:#0f0f0f; } .arrow.go:hover { background:#d0d0d0; }
   button:disabled { opacity:.3; cursor:default; }
@@ -110,7 +106,7 @@
     #home { grid-template:52px 1fr calc(52px + env(safe-area-inset-bottom)) / 1fr; } #top { padding:0 12px; gap:12px; }
     #search button { width:46px; }
     #nav { grid-row:3; display:flex; padding:0; border-top:1px solid #272727; overflow:hidden; } #nav button { flex:1; height:52px; border-radius:0; gap:2px; font-size:10.5px; } #nav button.on { background:none; }
-    #main { padding:0 12px 24px; } #bar { gap:8px; padding:8px 0; }
+    #main { padding:0 12px 24px; } #arrows { gap:6px; } .arrow { width:36px; height:36px; }
     .cards { grid-template-columns:1fr; gap:22px; } .cards.one { margin:0 -12px 24px; padding:0 12px; } .card .pic { border-radius:0; margin:0 -12px; width:calc(100% + 24px); } .add { right:0; } .li { gap:12px; } .li .pic { flex-basis:150px; width:150px; border-radius:8px; }
     .li .t { font-size:14.5px; line-height:20px; } .li.q { flex-wrap:wrap; } .li.q .acts { width:100%; justify-content:flex-end; margin-top:-12px; }
   }
@@ -134,16 +130,15 @@
   <div id="top">
     <button id="brand" data-go="" title="Home">MEtube</button>
     <div id="search"><input id="q" type="search" enterkeyhint="search" placeholder="Search YouTube" autocomplete="off" aria-label="Search YouTube"><button id="find" title="Search" aria-label="Search"><svg viewBox="0 0 24 24"><path d="M15.500 14h-.8l-.3-.3A6.500 6.500 0 1 0 13.700 14.400l.3.3v.8l5 5 1.500-1.500-5-5zm-6 0a4.500 4.500 0 1 1 0-9 4.500 4.500 0 0 1 0 9z"/></svg></button></div>
-    <div class="gap"></div></div>
+    <div class="gap"><div id="arrows">
+      <button class="arrow" id="prevBatch" title="Back to the previous videos (←)" aria-label="Previous videos"><svg viewBox="0 0 24 24"><path d="M20 11H7.800l5.600-5.600L12 4l-8 8 8 8 1.400-1.400L7.800 13H20z"/></svg></button>
+      <button class="arrow go" id="nextBatch" title="New videos (→)" aria-label="New videos"><svg viewBox="0 0 24 24"><path d="M4 13h12.200l-5.600 5.600L12 20l8-8-8-8-1.400 1.400 5.600 5.600H4z"/></svg></button></div></div></div>
   <div id="nav">
     <button data-go=""><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</button>
     <button data-go="queue"><svg viewBox="0 0 24 24"><path d="M3 10h11v2H3zm0-4h11v2H3zm0 8h7v2H3zm13-1v8l6-4z"/></svg>Queue<b id="qn"></b></button>
     <button data-go="history"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2 4.900l-1.400 1.400A9 9 0 1 0 13 3zm-1 5v5l4.300 2.500.7-1.200-3.500-2.100V8z"/></svg>History</button>
-    <p><span id="count"></span><br><br>Ratings: <a href="https://returnyoutubedislike.com" target="_blank" rel="noopener">Return YouTube Dislike</a></p></div>
+    <p>Ratings: <a href="https://returnyoutubedislike.com" target="_blank" rel="noopener">Return YouTube Dislike</a></p></div>
   <div id="main">
-    <div id="bar"><div id="chips"></div>
-      <button class="arrow" id="prevBatch" title="Back to the previous videos (←)" aria-label="Previous videos"><svg viewBox="0 0 24 24"><path d="M20 11H7.800l5.600-5.600L12 4l-8 8 8 8 1.400-1.400L7.800 13H20z"/></svg></button>
-      <button class="arrow go" id="nextBatch" title="New videos (→)" aria-label="New videos"><svg viewBox="0 0 24 24"><path d="M4 13h12.200l-5.600 5.600L12 20l8-8-8-8-1.400 1.400 5.600 5.600H4z"/></svg></button></div>
     <div id="page"></div></div>
 </div>
 <div id="toast"></div>
@@ -180,26 +175,11 @@ function saveProgressMap() {
 const ADULT = /\b(?:(?<!same[- ])sex(?![- ]*(?:chromosome|determin|ratio|linked|cell|hormone))|sexy|sexier|sexiest|sexting|sexolog\w*|sexuality|sexual(?:ly)?(?! (?:selection|dimorphism|reproduction|conflict))|s[*3@]x\w*|p[o0*]rn\w*|nudes?|nudity|nudis[mt]\w*|naked(?! (?:science|eye|mole|singularit|economics|statistics))|erotic\w*|eroticism|nsfw|xxx+|x[- ]?rated|unrated|18 ?plus|adults? only|adult (?:film|movie|video|content|toy|star|entertainment|scene|joke)s?|age[- ]restrict\w*|uncensored(?! (?:history|truth|story))|explicit (?:music |lyrics? )?videos?|onlyfans|hentai|ecchi|stripp(?:er|ers|ing)|strip ?(?:tease|club|pole|poker)s?|pole danc\w*|lap ?danc\w*|twerk\w*|orgasm\w*|masturbat\w*|fetish\w*|kama ?sutra|boob\w*|tits|titties|topless|cleavage|lingerie|bikinis?(?! atoll)|prostitut\w*|brothels?|call ?girls?|escort (?:girl|service|agenc)\w*|milfs?|horny|penis\w*|vagina\w*|clitor\w*|genital\w*|(?:sexual )?intercourse|foreplay|blow ?jobs?|hand ?jobs?|dildos?|vibrators?|bdsm|playboy|pussy|threesomes?|nofap|chudai|(?:hot|bed(?:room)?|kissing|love ?making|intimate) scenes?|hot (?:girl|aunty|bhabhi|model|dance|video|romance)s?|graphic (?:content|footage|video)|menage a trois)\b|\b18\+|[(\[]explicit|(?<!सें)सेक्स|पोर्न|अश्लील|कामुक/i;
 const adult = v => ADULT.test(`${v.title || ""} | ${v.channel || ""}`);
 
-// ---------------- library: every video is either useful or useless (the cloud decides, see pipeline.py) ----------------
-// library.json = the counts and the files; useful/<n>.json = the useful ones, best rating first; useless/<n>.json = the rest.
-const V = new Map();                                   // id -> video, everything loaded so far
-let LIB = LS.get("library", null);                     // last known counts, shown at once while the new ones load
-const L = { useful: { rows: [], files: 0 }, useless: { rows: [], files: 0 } };       // what's loaded of each list, in order
+const V = new Map();                                   // id -> video, everything seen since the app was opened
 async function getJson(file) {
   const r = await fetch(file, { cache: "no-cache" });
   if (!r.ok) throw new Error(`${file} ${r.status}`);
   return r.json();
-}
-let libReady = null;
-const loadLibrary = () => libReady || (libReady = getJson("library.json").then(x => { LIB = x; LS.set("library", x); }).catch(e => { libReady = null; throw e; }));
-async function loadMore(name) {                        // the next file of a list; false = that was all
-  await loadLibrary();
-  const l = L[name], file = LIB[name].files[l.files];
-  if (!file) return false;
-  const rows = (await getJson(file)).map(([id, title, channel, dur]) => ({ id, title: title || "", channel: channel || "", dur }));
-  l.files++;
-  for (const v of rows) { l.rows.push(v); V.set(v.id, v); }
-  return true;
 }
 // what we know about a video, wherever it came from (library, queue, history)
 let meta = LS.get("meta", {});                         // id -> {t, c, d} of queued videos
@@ -255,51 +235,110 @@ function dropFromQueue(id) { if (queue.ids.includes(id)) saveQueue(queued().filt
 // the queued video after this one (the first, if this one isn't queued or is the last); never this one itself
 function nextInQueue(id) { const ids = queued(), i = ids.indexOf(id); return (i < 0 ? ids[0] : ids[i + 1] || ids.find(x => x !== id)) || null; }
 
-// ---------------- what the home page shows: the best rated first ----------------
-// → is the next batch down the ranking, ← goes back through the ones you've had. Left out: what you've watched, what
-// you were shown in the last 3 days, and more than 2 videos of one channel per batch. At the end it starts over.
-const BATCH = 24, batches = {};                        // "useful" / "useless" -> { list: [batch, ...], i }
+// ---------------- home: YouTube's recommendations, fetched when you ask and filtered on the spot ----------------
+// Nothing is stored: a batch starts from 9 videos (SEEDS, what came through the filters before, and up to 2 you watched),
+// takes the 12 videos YouTube recommends next to each, about 100, and shows what the filters leave, best rating first:
+//   - 10,000+ views (beyond that they don't matter), over 3 minutes, not adult, not watched or shown in the last 3 days
+//   - educational: the title names a subject (A_SUBJECT) and isn't a music video, trailer, gameplay, comedy, politics,
+//     motivation, random lecture ... (NOT_EDUCATIONAL)
+//   - 97%+ of its votes are likes
+// channels.txt = channels recommended in forums and the like: taken as educational, and ranked a little higher.
+// YouTube has no keyless way to ask this from a web page, so a public mirror passes it on (it sees the 9 videos, not you).
+const MIRRORS = ["https://yt.chocolatemoo53.com", "https://invidious.f5.si"];
+const SEEDS = "jlFkxfkICO8 3QPsz4TWMpE ba-CB6wVuvQ ANhA94ZqnEQ G025oxyWv0E ctSBTjAWR2M C8YtdC8mxTU AYd7cRFGLwQ VYyxc1mmnrI cGEKU0BXtgg Qm4cAaAFhEs s6tLGo9yij0 rKhfFBbVtFg Jv79l1b-eoI IiyBo-qLDeM VQ9aElC-mUk ZF6O93noHRc 9_gaK2KmVcA ZihywtixUYo oRmbWj2ZITM C9pg2j2oGy0 F5-qkgfBeuU -uleG_Vecis H13yrUgQT4A 6DYgImG1CKo C9oWXIs2g3Y bQziPUFpjmc a8XoR0KY3e0 8IAGH6k17nw QZwneRb-zqA bvEHyeph1B4 sQ0LlNfr8ZI H9e_1DTm-VQ zZJi_78XUVg ZjKyQ7cUlO8 EFkyxzJtiv4 ONVpFtiD-fo -n9zbPmHvJE 0gHE9blt0mQ BCzpC_XSnRY Lm_AzK27mZY A4pR--qJTdU PZoaKzEXzi8 Q9RGT0ICHpY wdgULBpRoXk QO3JPTbscuE YoZLa-lGGH8 QPAloq5MCUA A0wNMvPU16o NdQ8RAfItX0 1I1vxu5qIUM _hJZEq61KeM 8HeRf5EidjA RgGWoxRBvsg uRDy4M5jI-g Gksxu-yeWcU J0aX8QMkFAI IBcB_dYtGUg gtonzm3XtjY SmZmBKc7Lrs VX8MQR78Ues lKIbT-4UFaE lNdrQ2wf6xs QEJpZjg8GuA lz3WR-F_pnM rkZzg7Vowao WUvTyaaNkzM xdDwCNUKwxs jn4HvRkBbfk UxHuWJTpWao LPZh9BOjkQs 1gdkBt9it84 Unl1jXFnzgo jLWpuLH3t6k sq0UPDbRoR0 4alV5LzHLE4 vyZMSZG2Dmk sSo2b4y5nnA 5UE3jz_O_EM IULhd1UuicA _tw51Eh9vcw ZgpXoEtaVcg 02o-gxQy130 FFxf_IsYm4Y 7rMdwqissE0 6MoBvV12C58 arj7oStGLkU ahHIifcFyqk -AyE1Wpgo3Q BTQFDzR7gU8 CpcB9GiOJz4 FDjeRloNgx0 3hxPwZ2YZ1c L7H0WXj1eCg 0NGBo3HUrn0 jSMZoLjB9JE GEthxTGBaE8 7ITtPPE-pXE STsI6IbPbGQ 0YzfXACnnuc skh9N2UH1Fo 0FH9cgRhQ-k AqZbO8Ojhmw iPj9D9LgK2A d6Pcp944sRI KTVPV-15GL0 a2TWBBxwhbU ItsMmqTOgKo Pnl7Mc2U7F0 HnA1QmZvSNs 1B3Xi5L6siI mqZDHb_eQlY Bbj_tmaKn6I 1xBrxWzKzDQ pYP1CFr_QLo fNeN7smw6dY RygikaUoRU4 S9InNdQhFwc AF8d72mA41M SmyPTnlqhlk UE7nd36EpRU nNIm5o7ijuc MoryhxcJE2c BKIkTKqWMfg 14V7q4gHKFo e1hMVlCMi1g Hn_iozUo9m4 uTyAI1LbdgA tmbZVmXyOXM DYq774z4dws rQL2VGhKHEQ qP07oyFTRXc Qe5WT22-AO8 NdJQdt3xkFQ 2pTGdH0A4Qs sL96mw1uCmA 62tIvfP9A2w vEMlvpMY7yw uCsD3ZGzMgE vjDvBP5IU-4 hVnJxZXzxX4 thOifuHs6eY argpSxB1NQE z-IR48Mb3W0 RCSSgxV9qNw l93JOUJZEoA CAs_aX95tVQ GoyGlyrYb9c jkAw87ZIwQA HRx_dZawN44 -ezNhTwfIGY u6kc7rEQXpI oQX9Lh65rAA 2AVymQ-SU3A 20BEJouWBgY RjbJwnUd3Pw LtFxnc2kw8Q k46r_pKW4LQ N3W3Dq1340M 7uiv6tKtoKg cE4oKzZs14A npYo7ee_fr0 _vvgzfQRdaE YI3tsmFsrOg pezlnN4X52g uIY0tKSg_XY rz4Dd1I_fX0 9XBxMk_plhA AeJ9q45PfD0 GMb7-6eg4Zo QTK_bC00ilg 8G9pnE0bnfE JX02QQXfb_o EPTQVXwCkbw UUoWA3sox3Y".split(" ");
+const NOT_EDUCATIONAL = /\b(?:official (?:music )?(?:video|audio|mv|trailer)|music video|lyrics?|full (?:movie|album|episode|match|course|concert)|soundtrack|trailer|teaser|react(?:s|ion|ing)?|prank\w*|vlogs?|haul|asmr|sleep\w*|bedtime|lo-?fi|gameplay|let'?s play|walkthrough|speedruns?|highlights|live (?:at|from|in|on|performance|session|stream)|concert|tiny desk|karaoke|remix|playlist|mix 20\d\d|stand-?up|roast|unboxing|giveaway|(?:morning|night) routine|get ready with me|grwm|podcast|livestream|motivation\w*|bloopers|audiobooks?|webinar|lectures?|lesson \d+|keynote|commencement|breaking news|press conference|q ?& ?a|subscribers?|earnings|stocks? to buy|get rich|passive income|horoscope|episode \d+|season \d+|s\d+ ?e\d+|trump|biden|election\w*|congress|senat\w*|snl|comed(?:y|ian)\w*|funn(?:y|iest)|hilarious|celebrit\w*|gossip|unfiltered|orchestra|market crash|gold price|crypto\w*|bitcoin|skincare|makeup|outfits?|weight loss|workout|dating|red flags|manifest\w*|law of attraction|prayer|sermon|caught on camera|try not to)\b/i;
+// a channel that isn't on the list must name a subject in the title
+const A_SUBJECT = /\b(?:how|why|what|explain\w*|explor\w*|understand\w*|histor\w*|stor(?:y|ies) (?:of|behind)|scien\w*|physic\w*|chemi\w*|biolog\w*|math\w*|geometr\w*|philosoph\w*|psycholog\w*|econom\w*|engineer\w*|architect\w*|design\w*|arts?|artists?|artworks?|paint\w*|sculpt\w*|draw\w*|photograph\w*|cinema\w*|film ?mak\w*|animat\w*|craft\w*|restor\w*|handmade|wood\w*|joinery|ceramic\w*|pottery|typograph\w*|literature|poe(?:m|t|try)\w*|novels?|writ(?:er|ing)\w*|languages?|linguist\w*|myth\w*|religio\w*|ancient|medieval|renaissance|roman|empires?|civili[sz]ation\w*|evolution\w*|species|dinosaur\w*|oceans?|space|universe|planets?|black holes?|quantum|relativity|brain|mind|medicine|diseases?|anatomy|algorithms?|comput\w*|neural|theor\w*|invent\w*|discover\w*|documentar\w*|biograph\w*|analysis|essay|masterpieces?|museum|techniques?|creativ\w*|composers?|nature|wildlife|climate|geograph\w*|geolog\w*|cultur\w*|society|work ethic)\b/i;
+const NOT_A_TEACHER = /(?:vevo|records|- topic)$|\b(?:motivation\w*|sleepy|movies|tv|fm|show|gaming|sports|news|fc|music group|saturday night live)\b/i;
+let CHANNELS = new Set();                              // channels.txt
+const channelsReady = fetch("channels.txt", { cache: "no-cache" }).then(r => r.ok ? r.text() : "").catch(() => "")
+  .then(t => { CHANNELS = new Set(t.split(/\r?\n/).map(x => x.trim()).filter(x => x && x[0] !== "#")); });
+const educational = v => CHANNELS.has(v.channel) || (A_SUBJECT.test(v.title) && !NOT_EDUCATIONAL.test(v.title) && !NOT_A_TEACHER.test(v.channel));
+
+const PER_CHANNEL = 2, SEEDS_PER_BATCH = 9, MAX_RATED = 80;      // the rating service allows 100 lookups a minute
 let offered = LS.get("offered", {});                   // id -> when it was shown
 for (const id in offered) if (offered[id] < now() - 3 * 86400) delete offered[id];
-async function drawBatch(name) {
-  const out = [], l = L[name];
-  const pick = () => {
-    const perCh = {};
-    for (const v of out) perCh[v.channel] = (perCh[v.channel] || 0) + 1;
-    for (const v of l.rows) {
-      if (out.length >= BATCH) return;
-      if (offered[v.id] || progress[v.id] || broken.has(v.id) || adult(v) || (perCh[v.channel] || 0) >= 2) continue;
-      perCh[v.channel] = (perCh[v.channel] || 0) + 1; out.push(v); offered[v.id] = now();
-    }
-  };
-  pick();
-  while (out.length < BATCH && await loadMore(name)) pick();
-  if (out.length < BATCH / 2) { for (const v of l.rows) if (!out.includes(v)) delete offered[v.id]; pick(); }       // been through them all
-  LS.set("offered", offered);
+let good = LS.get("good", []);                         // ids that came through the filters lately: starting points too
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const viewsOf = t => { const m = /([\d.,]+)\s*([KMB]?)/i.exec(String(t ?? "")); return m ? parseFloat(m[1].replace(/,/g, "")) * ({ K: 1e3, M: 1e6, B: 1e9 }[m[2].toUpperCase()] || 1) : 0; };
+
+async function recommendedFor(id) {                    // what YouTube recommends next to this video
+  for (const m of MIRRORS) {
+    try {
+      const r = await ask(`${m}/api/v1/videos/${id}?fields=recommendedVideos`, 12000);
+      if (r.recommendedVideos?.length) return r.recommendedVideos.map(x => ({ id: x.videoId, title: x.title || "", channel: x.author || "", dur: x.lengthSeconds, views: x.viewCount || viewsOf(x.viewCountText) }));
+    } catch (e) { console.warn("recommendations", m, e.message); }
+  }
+  // mirrors down: what YouTube finds for that video's title comes close
+  try {
+    const o = await getJson(`https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=${id}`);
+    return (await findOnYouTube(o.title)).rows;
+  } catch { return []; }
+}
+async function pool(items, n, f) {                     // n at a time, to go easy on the services
+  const out = []; let i = 0;
+  await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; out[k] = await f(items[k]); } }));
   return out;
+}
+async function makeBatch() {
+  await channelsReady;
+  const watched = shuffle(history_().slice(0, 40).filter(([id, p]) => p.d && p.pos > p.d / 2 && educational({ title: p.t || "", channel: p.c || "" })).map(([id]) => id)).slice(0, 2);
+  const from = [...new Set([...watched, ...shuffle(good).slice(0, 3), ...shuffle(SEEDS)])].slice(0, SEEDS_PER_BATCH);
+  const found = new Map();
+  for (const v of (await pool(from, 5, recommendedFor)).flat())
+    if (/^[\w-]{11}$/.test(v.id) && !found.has(v.id) && v.views >= MIN_VIEWS && v.dur > 180 && !adult(v) && educational(v) &&
+        !progress[v.id] && !offered[v.id] && !broken.has(v.id)) found.set(v.id, v);
+  const todo = shuffle([...found.values()]).slice(0, MAX_RATED);
+  const score = await pool(todo, 12, v => ratingOf(v.id));
+  const perCh = {}, out = [];
+  for (const [v, x] of todo.map((v, i) => [v, score[i] && score[i] + (CHANNELS.has(v.channel) ? 0.5 : 0)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]))
+    if ((perCh[v.channel] = (perCh[v.channel] || 0) + 1) <= PER_CHANNEL) out.push({ id: v.id, title: v.title, channel: v.channel, dur: v.dur });
+  console.log(`recommendations: ${found.size} of about ${from.length * 12} fit, ${out.length} rated ${MIN_APPROVAL * 100}%+`);
+  if (!out.length) throw new Error("no recommendations came through");
+  good = [...new Set([...out.slice(0, 10).map(v => v.id), ...good])].slice(0, 120); LS.set("good", good);
+  return out;
+}
+// the next batch is prepared while you look at this one (and kept for the next time you open the app), so → is instant
+const B = { list: [], i: 0 };
+let making = null, spare = LS.get("spare", null);
+const make = () => making || (making = makeBatch().finally(() => { making = null; }));
+function prepare(wait) { setTimeout(() => { if (!spare && !making && document.visibilityState === "visible") make().then(b => { spare = b; LS.set("spare", b); }).catch(() => {}); }, wait); }
+async function nextBatch() {
+  let b = spare && spare.filter(v => !progress[v.id] && !broken.has(v.id)); spare = null; LS.set("spare", null);
+  if (!b || !b.length) { b = await make(); spare = null; LS.set("spare", null); }
+  for (const v of b) { V.set(v.id, v); offered[v.id] = now(); }
+  LS.set("offered", offered);
+  B.list.push(b); prepare(45000);                      // later: stays within the rating service's limit
 }
 let drawing = false;
 async function turn(by) {                              // the two arrows
-  const name = listOf(view()), b = batches[name];
-  if (!b || drawing || b.i + by < 0) return;
-  if (b.i + by >= b.list.length) {
-    drawing = true;
-    try { b.list.push(await drawBatch(name)); } catch { toast("Couldn’t load more, check your connection"); return; } finally { drawing = false; }
+  if (view() !== "" || drawing || B.i + by < 0) return;
+  if (B.i + by >= B.list.length) {
+    drawing = true; $("#main").scrollTop = 0; put(GHOSTS);
+    try { await nextBatch(); } catch (e) { console.error(e); toast("YouTube’s recommendations aren’t answering, try again"); drawing = false; render(); return; }
+    drawing = false;
   }
-  b.i += by; $("#main").scrollTop = 0; render();
+  B.i += by; $("#main").scrollTop = 0; render();
 }
 
 // ---------------- search: YouTube's own results ----------------
 // YouTube doesn't let a web page search it directly without an API key, so this asks public services that pass the search on
 // and answer with YouTube's results (they see the words you search for, nothing else). If one is down the next is tried,
-// the one that worked last first; if none answers, your library is searched instead. Shorts, live streams and
-// videos under 10,000 views are left out, and the exceptionally rated ones come first (same bar as in pipeline.py).
-const MIN_VIEWS = 10000, MIN_APPROVAL = 0.985, MIN_LIKES = 12;
-async function ratingOf(id) {                          // score if it passes the bar, else 0
+// the one that worked last first; Shorts, live streams and
+// videos under 10,000 views are left out, and those rated 97%+ come first.
+const MIN_VIEWS = 10000, MIN_APPROVAL = 0.97;
+const rated = new Map(LS.get("rated", []));            // id -> score, so nothing is looked up twice
+let ratedT;
+// 0 = below the bar or unknown. Likes against dislikes (as estimated by returnyoutubedislike.com) count most, likes per view
+// second, the number of views not at all.
+async function ratingOf(id) {
+  if (rated.has(id)) return rated.get(id);
   try {
-    const d = await ask(`https://returnyoutubedislikeapi.com/votes?videoId=${id}`, 3000);
-    const approval = (d.likes + 0.97 * 50) / (d.likes + d.dislikes + 50), per1000 = 1000 * d.likes / Math.max(d.viewCount, 1);
-    return approval >= MIN_APPROVAL && per1000 >= MIN_LIKES ? 100 * approval + Math.min(per1000, 60) / 60 : 0;
+    const d = await ask(`https://returnyoutubedislikeapi.com/votes?videoId=${id}`, 5000);
+    const approval = (d.likes + 0.97 * 20) / (d.likes + d.dislikes + 20), per1000 = 1000 * d.likes / Math.max(d.viewCount, 1);
+    const score = d.likes && d.viewCount >= MIN_VIEWS && approval >= MIN_APPROVAL ? 100 * approval + Math.min(per1000, 60) / 60 : 0;
+    rated.set(id, score); clearTimeout(ratedT); ratedT = setTimeout(() => LS.set("rated", [...rated].slice(-3000)), 1000);
+    return score;
   } catch { return 0; }
 }
 const piped = base => async (q, next) => {
@@ -316,17 +355,21 @@ async function ask(url, ms = 6000) {
   try { const r = await fetch(url, { signal: stop.signal, referrerPolicy: "no-referrer" }); if (!r.ok) throw new Error(`search ${r.status}`); return await r.json(); }
   finally { clearTimeout(t); }
 }
+async function findOnYouTube(q) {                      // first page from whichever source answers
+  const best = LS.get("via", "f5");
+  for (const name of Object.keys(SOURCES).sort((a, b) => (b === best) - (a === best))) {
+    try { const r = await SOURCES[name](q, null); if (r.rows.length) { LS.set("via", name); return { ...r, via: name }; } }
+    catch (e) { console.warn("search source", name, e.message); }
+  }
+  throw new Error("no search source answered");
+}
 let Y = { q: null, rows: [], next: null, via: null, busy: false, failed: false };       // the current search
 async function ytSearch(q, moreOf) {
   const y = moreOf || (Y = { q, rows: [], next: null, via: null, busy: false, failed: false });
   if (y.busy) return;
   y.busy = true;
-  const best = LS.get("via", "f5"), names = moreOf ? [y.via] : Object.keys(SOURCES).sort((a, b) => (b === best) - (a === best));
   let got = null;
-  for (const name of names) {
-    try { got = await SOURCES[name](q, y.next); if (!got.rows.length && !moreOf) { got = null; continue; } y.via = name; LS.set("via", name); break; }
-    catch (e) { console.warn("search source", name, e); got = null; }
-  }
+  try { got = moreOf ? await SOURCES[y.via](q, y.next) : await findOnYouTube(q); if (!moreOf) y.via = got.via; } catch (e) { console.warn(e); }
   if (got) {
     const fresh = [], have = new Set(y.rows.map(v => v.id));
     for (const r of got.rows) {
@@ -352,11 +395,7 @@ async function searchHtml(q) {
     if (!Y.rows.length) return `<h1>Nothing with 10,000 views or more</h1>` + (Y.next ? `<button class="btn" data-ytmore ${Y.busy ? "disabled" : ""}>${Y.busy ? "Loading…" : "Look further"}</button>` : "");
     return cards(Y.rows.filter(v => !broken.has(v.id))) + (Y.next ? `<div class="ends"><button class="btn" data-ytmore ${Y.busy ? "disabled" : ""}>${Y.busy ? "Loading…" : "Show more"}</button></div>` : "");
   }
-  const head = `<div class="head"><h1 style="font-size:17px;font-weight:500">YouTube search isn’t answering right now. From your library:</h1><button class="btn" data-retry>Try again</button></div>`;
-  try { while (await loadMore("useful")); } catch { return head + FAILED; }
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const hits = L.useful.rows.filter(v => !broken.has(v.id) && !adult(v) && words.every(x => `${v.title} ${v.channel}`.toLowerCase().includes(x)));
-  return head + (hits.length ? cards(hits.slice(0, shown)) + more(hits.length) : `<p class="hint">Nothing found there either.</p>`);
+  return `<div class="head"><h1 style="font-size:17px;font-weight:500">YouTube search isn’t answering right now.</h1><button class="btn" data-retry>Try again</button></div>`;
 }
 
 // ---------------- screens: home, search, queue, history, the player (the browser's Back button works) ----------------
@@ -370,9 +409,9 @@ const I = { plus: svg("M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"), tick: svg("M9 16.200
 
 const PAGE = 60;
 let shown = PAGE;
-const view = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; } };       // "" | "useless" | "play" | "queue" | "history" | "s/<search>"
+const view = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; } };       // "" | "play" | "queue" | "history" | "s/<search>"
 const playing = () => view() === "play";
-const listOf = w => w === "" ? "useful" : w === "useless" ? w : null;
+
 
 const inQueue = id => queue.ids.includes(id);
 function thumb(v) {
@@ -384,15 +423,13 @@ const card = v => `<div class="card">${thumb(v)}${addBtn(v)}
     <div class="t" data-play="${esc(v.id)}" title="${esc(v.title)}">${esc(v.title)}</div></div>`;
 const cards = vs => `<div class="cards">${vs.map(card).join("")}</div>`;
 const GHOSTS = `<div class="cards">${`<div class="card ph"><div class="pic"></div><u></u></div>`.repeat(12)}</div>`;
-const FAILED = `<p class="hint">Couldn’t load the videos. Check your connection and reload.</p>`;
+const FAILED = `<div class="head"><h1 style="font-size:17px;font-weight:500">YouTube’s recommendations aren’t answering right now.</h1><button class="btn" data-again>Try again</button></div>`;
 const more = n => n > shown ? `<div class="ends"><button class="btn" data-more>Show more</button></div>` : "";
 
-function batchHtml(name) {
-  const b = batches[name];
-  const open = name === "useful" && b.i === 0 ? history_().filter(([id, p]) => !p.x && p.pos > 5 && !atEnd(p) && p.ts > now() - 30 * 86400 && !broken.has(id)).map(([id]) => known(id)).filter(Boolean).slice(0, IS_PHONE ? 2 : 4) : [];
-  return (open.length ? `<h2>Continue watching</h2><div class="cards one">${open.map(card).join("")}</div><h2>More videos</h2>` : "") + cards(b.list[b.i]) +
-    (b.list[b.i].length ? "" : `<p class="hint">Nothing here yet: the ratings are still being collected. Look again in a few hours.</p>`) +
-    `<div class="ends"><button class="btn" data-turn="-1" ${b.i ? "" : "disabled"}>← Back</button><button class="btn pri" data-turn="1">New videos →</button></div>`;
+function homeHtml() {
+  const open = B.i === 0 ? history_().filter(([id, p]) => !p.x && p.pos > 5 && !atEnd(p) && p.ts > now() - 30 * 86400 && !broken.has(id)).map(([id]) => known(id)).filter(Boolean).slice(0, IS_PHONE ? 2 : 4) : [];
+  return (open.length ? `<h2>Continue watching</h2><div class="cards one">${open.map(card).join("")}</div><h2>More videos</h2>` : "") + cards(B.list[B.i]) +
+    `<div class="ends"><button class="btn" data-turn="-1" ${B.i ? "" : "disabled"}>← Back</button><button class="btn pri" data-turn="1">New videos →</button></div>`;
 }
 function queueHtml() {
   const vs = queued().map(video);
@@ -417,18 +454,14 @@ function historyHtml() {
 }
 let pageHtml = null;
 function put(html) { if (html !== pageHtml) { pageHtml = html; $("#page").innerHTML = html; } }       // unchanged: leave it alone (no flicker)
-function frame() {                                     // everything around the page: menu, chips, arrows
-  const w = view(), name = listOf(w), b = batches[name];
+function frame() {                                     // everything around the page: menu, arrows
+  const w = view();
   $("#qn").textContent = queued().length || ""; $("#next").hidden = !nextInQueue(S.cur?.id);
-  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x.dataset.go === w || (x.dataset.go === "" && name != null)));
-  $("#bar").hidden = name == null; $("#prevBatch").disabled = !b || !b.i;
-  if (!LIB) return;
-  $("#count").textContent = `${num(LIB.useful.count)} useful videos, best rated first.${LIB.waiting ? ` ${num(LIB.waiting)} more are waiting for a rating.` : ""}`;
-  const html = [["", "Useful", "useful"], ["useless", "Useless", "useless"]].map(([go, label, n]) => `<button data-go="${go}" class="${name === n ? "on" : ""}">${label}<small>${num(LIB[n].count)}</small></button>`).join("");
-  if ($("#chips")._h !== html) { $("#chips")._h = html; $("#chips").innerHTML = html; }
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x.dataset.go === w));
+  $("#arrows").hidden = w !== ""; $("#prevBatch").disabled = !B.i;
 }
 async function render() {
-  const w = view(), name = listOf(w);
+  const w = view();
   document.body.classList.toggle("home", !playing());
   frame();
   if (playing()) return;
@@ -436,15 +469,15 @@ async function render() {
   if (w === "history") { put(historyHtml()); return; }
   const here = () => view() === w;                      // still on this screen when a download ends
   if (w.startsWith("s/")) { const html = await searchHtml(w.slice(2)); if (here()) put(html); return; }
-  if (!name) { go(""); return; }
-  if (!batches[name]) {
+  if (w !== "") { go(""); return; }
+  if (!B.list.length) {
     put(GHOSTS);
     if (drawing) return;                                // already on its way
     drawing = true;
-    try { batches[name] = { list: [await drawBatch(name)], i: 0 }; } catch (e) { console.error(e); if (here()) put(FAILED); return; } finally { drawing = false; }
+    try { await nextBatch(); } catch (e) { console.error(e); if (here()) put(FAILED); return; } finally { drawing = false; }
     render(); return;                                   // you may have moved on meanwhile: draw whatever is on screen now
   }
-  put(batchHtml(name)); frame();
+  if (!drawing) put(homeHtml());
 }
 let wasPlaying = false, lastView = "", from = "";                     // from = the screen the player was opened on
 const setView = (to, how) => history[how + "State"](null, "", to ? "#" + encodeURIComponent(to) : location.pathname);
@@ -484,6 +517,7 @@ $("#home").addEventListener("click", e => {
   else if (d.go != null) go(d.go);
   else if ("more" in d) { shown += PAGE; render(); }
   else if ("ytmore" in d) { ytSearch(Y.q, Y); render(); }
+  else if ("again" in d) render();
   else if ("retry" in d) { Y.q = null; render(); }
   else if ("clear" in d && confirm("Empty the whole queue?")) { saveQueue([]); render(); }
 });
@@ -868,13 +902,13 @@ document.addEventListener("pointermove", e => { if (e.pointerType !== "touch" &&
 // ---------------- start: the home page opens, nothing plays ----------------
 if (playing() || location.hash.includes("=")) setView("", "replace");
 renderPrefs(); renderPP();
-for (const k of ["seen", "ratings", "stats", "cloud", "recentCh", "recentIds", "recentT", "comeback", "myNow", "lastLocal", "pref", "lib"]) localStorage.removeItem(k);      // left over from earlier versions
+for (const k of ["seen", "ratings", "stats", "cloud", "recentCh", "recentIds", "recentT", "comeback", "myNow", "lastLocal", "pref", "lib", "library"]) localStorage.removeItem(k);      // left over from earlier versions
 // no app install / offline cache: drop the helper and cache an earlier version left on this device, so updates arrive at once
 if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
 $("#q").value = view().startsWith("s/") ? view().slice(2) : "";
 lastView = view(); render(); warmUp(); listen();
-loadLibrary().then(frame).catch(e => console.error(e)); nameQueue();
+nameQueue();
 pull().then(() => { sync(); sendQueue(); });
 </script>
 </body>
