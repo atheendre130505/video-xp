@@ -143,7 +143,7 @@
 </div>
 <div id="toast"></div>
 
-<script src="https://www.youtube.com/iframe_api"></script>
+<script src="https://www.youtube.com/iframe_api" onerror="window.ytBlocked = true"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -540,6 +540,44 @@ $("#q").addEventListener("keydown", e => { if (e.key === "Enter") search(); });
 $("#find").onclick = search;
 
 // ---------------- playback: only what you pick; nothing ever starts by itself ----------------
+// YouTube's control script lives on www.youtube.com, the player itself on www.youtube-nocookie.com. Blockers often stop only
+// the first. Then this stands in for the script: it talks to the player the same way (messages to and from its frame) and
+// has the parts of YT.Player used here.
+class MiniPlayer {
+  constructor(el, { host, playerVars, events }) {
+    this.on = events; this.info = {}; this.modules = {}; this.ready = false;
+    const f = this.frame = document.createElement("iframe");
+    f.id = el; f.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture"; f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.src = `${host}/embed/?${new URLSearchParams({ ...playerVars, enablejsapi: 1, origin: location.origin, widgetid: 1 })}`;
+    addEventListener("message", e => { if (e.source === f.contentWindow) { try { this.got(JSON.parse(e.data)); } catch {} } });
+    const hello = setInterval(() => { if (this.ready) clearInterval(hello); else this.post({ event: "listening" }); }, 250);
+    document.getElementById(el).replaceWith(f);
+  }
+  post(m) { this.frame.contentWindow?.postMessage(JSON.stringify({ id: 1, channel: "widget", ...m }), "*"); }
+  cmd(func, ...args) { this.post({ event: "command", func, args }); }
+  got({ event, info }) {
+    if (event === "initialDelivery" || event === "infoDelivery") {
+      const was = this.info.playerState; Object.assign(this.info, info); if (info.currentTime != null) this.at = Date.now();
+      if (info.playerState != null && info.playerState !== was) this.on.onStateChange({ data: info.playerState });
+    } else if (event === "apiInfoDelivery") { for (const k in info) this.modules[k] = { ...this.modules[k], ...info[k] }; }
+    else if (event === "onError") this.on.onError({ data: +info });
+    if (!this.ready && (event === "onReady" || event === "initialDelivery")) {
+      this.ready = true; for (const x of ["onStateChange", "onError", "onApiChange"]) this.cmd("addEventListener", x);
+      this.on.onReady();
+    }
+  }
+  loadVideoById(v) { this.info.playerState = -1; this.info.currentTime = v.startSeconds || 0; this.info.duration = 0; this.info.videoData = {}; this.cmd("loadVideoById", v); }
+  playVideo() { this.cmd("playVideo"); } pauseVideo() { this.cmd("pauseVideo"); } unMute() { this.cmd("unMute"); }
+  seekTo(t, ahead) { this.info.currentTime = t; this.at = Date.now(); this.cmd("seekTo", t, ahead); }
+  setPlaybackRate(r) { this.cmd("setPlaybackRate", r); } getPlaybackRate() { return this.info.playbackRate || 1; }
+  loadModule(m) { this.cmd("loadModule", m); } setOption(m, k, v) { (this.modules[m] ||= {})[k] = v; this.cmd("setOption", m, k, v); } getOption(m, k) { return this.modules[m]?.[k]; }
+  getPlayerState() { return this.info.playerState ?? -1; } getDuration() { return this.info.duration || 0; } getVideoData() { return this.info.videoData || {}; }
+  getCurrentTime() { return (this.info.currentTime || 0) + (this.info.playerState === 1 && this.at ? Math.min(2, (Date.now() - this.at) / 1000) * this.getPlaybackRate() : 0); }
+}
+const standIn = () => { if (window.YT?.Player) return; console.warn("www.youtube.com is blocked in this browser: using the stand-in controls");
+  window.YT = { loaded: 1, Player: MiniPlayer, PlayerState: { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 } }; };
+if (window.ytBlocked) standIn(); else setTimeout(standIn, 6000);       // blocked outright, or it never arrives
+
 let player = null, ytReady = false;
 window.onYouTubeIframeAPIReady = () => { ytReady = true; };
 // the API may finish loading before this script runs (cached), and then the callback above never fires
@@ -573,7 +611,7 @@ function play(v) {
   stuckT = setTimeout(() => {
     if (S.cur !== v || S.applied === v.id || !playing() || adPlaying()) return;
     console.warn("video didn't start:", v.id, "player", playerReady ? "ready" : "not loaded", player?.getPlayerState?.());
-    $("#after .in").innerHTML = `<div class="t">${playerReady ? "This video isn’t starting" : "YouTube’s player didn’t load"}</div><div class="hint" style="margin-bottom:14px">${playerReady ? "YouTube isn’t sending it. Try again, or pick another one." : "Something in the browser is blocking youtube.com: check Brave’s shield icon or an ad-blocker extension for this site."}</div>
+    $("#after .in").innerHTML = `<div class="t">${playerReady ? "This video isn’t starting" : "YouTube’s player didn’t load"}</div><div class="hint" style="margin-bottom:14px">${playerReady ? "YouTube isn’t sending it. Try again, or pick another one." : "Something in the browser is blocking YouTube: check Brave’s shield icon or an ad-blocker extension for this site."}</div>
       <button class="btn pri" data-again>Try again</button><button class="btn" data-home>Back</button>`;
     bodyIs("stopped", "after");
   }, 15000);
