@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS events (video_id TEXT, topic TEXT, watched REAL, dura
                                    pos REAL, soft INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS history (video_id TEXT, title TEXT, channel TEXT, channel_url TEXT, ts TEXT,
                                     PRIMARY KEY (video_id, ts));
-CREATE TABLE IF NOT EXISTS emb (id TEXT PRIMARY KEY, vec BLOB);          -- title|channel embedding (float32)
+CREATE TABLE IF NOT EXISTS ratings (id TEXT PRIMARY KEY, likes INTEGER, dislikes INTEGER, views INTEGER, ts REAL);   -- returnyoutubedislike.com
 CREATE TABLE IF NOT EXISTS searches (topic TEXT, query TEXT, ts REAL, PRIMARY KEY (topic, query));
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT);
 """
@@ -56,6 +56,7 @@ def init():
     with conn() as c:
         c.executescript(SCHEMA)
         _cleanup(c)
+        c.execute("DROP TABLE IF EXISTS emb")          # topic sorting of earlier versions
         ecols = {r["name"] for r in c.execute("PRAGMA table_info(events)")}
         for col, typ in (("pos", "REAL"), ("soft", "INTEGER DEFAULT 0")):
             if col not in ecols:
@@ -76,7 +77,6 @@ def _cleanup(c):
     for col in [r["name"] for r in c.execute("PRAGMA table_info(videos)")]:
         if col not in KEEP_COLS:
             c.execute(f"ALTER TABLE videos DROP COLUMN {col}")
-    c.execute("DELETE FROM emb WHERE id NOT LIKE 'h:%' AND id NOT IN (SELECT id FROM videos)")
 
 
 def vacuum():

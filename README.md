@@ -1,7 +1,7 @@
 # MEtube
 
-A YouTube-style home page over a library of educational and artistic videos, without YouTube's clickbait, autoplay or
-recommender. Nothing is learned from what you watch.
+A YouTube-style home page with only exceptionally rated, educational and artful videos. No clickbait, no autoplay, no
+recommender: nothing is learned from what you watch.
 
 **Open it:** https://atheendre130505.github.io/video-xp/
 - **Laptop:** the "MEtube" Desktop shortcut (or `start.bat`) opens it as its own app window in Brave (no YouTube ads),
@@ -10,16 +10,20 @@ recommender. Nothing is learned from what you watch.
   so every update arrives the next time it's opened.
 
 ## Browsing
-- **Home** shows 24 random videos from all domains mixed. **→** brings a new batch, **←** goes back through the ones you've
-  had (also the arrow keys, and the buttons under the videos). Unfinished videos come first, under "Continue watching".
-- A batch holds a few videos from the featured channels (`subscriptions.txt`, "| featured"), a few from the last 30 days, and
-  the rest spread over the domains, at most one per channel. No video comes up twice until you've been through them all,
-  and watched ones don't come up again. Shouting titles and sleep / ambience videos are kept off this page.
-- Under each video: its title and topic. No channel, views or upload date.
-- The chips on top narrow it to one domain (with its number of videos), if you want that.
-- **Search** (Enter) shows YouTube's own results, 20 at a time, without Shorts and live streams. YouTube has no keyless
-  search for web pages, so the words go through public services (two Invidious, one Piped instance, see `SOURCES` in
-  `site/index.html`); if one is down the next is used, and if none answers the library is searched instead.
+- Every video is either **Useful** or **Useless**; Home shows the useful ones.
+- Useful means all of: its maker is in `approved.txt` (picked by hand: educational, well made, no AI narration, news or lecture
+  dumps); it isn't a lecture, trailer or news item; it has 10,000+ views (beyond that, views don't matter); and it is
+  exceptionally rated: at least 98.5% of its votes are likes and 12+ likes per 1,000 views.
+- They are ranked by that rating, best first, 24 at a time. **→** brings the next batch, **←** goes back (also the arrow keys,
+  and the buttons under the videos). At most 2 videos of one channel per batch; watched videos, and those shown in the last
+  3 days, are left out. Unfinished videos come first, under "Continue watching".
+- Under each video: just its title.
+- **Useless** holds the rest, if you want to look.
+- To change what gets in, edit `approved.txt` (who) and `essentials.txt` (whose channels are crawled), or `MIN_APPROVAL`,
+  `MIN_LIKES`, `MIN_VIEWS` in `pipeline.py`.
+- **Search** (Enter) shows YouTube's own results with 10,000+ views, the exceptionally rated ones first, without Shorts and live
+  streams. YouTube has no keyless search for web pages, so the words go through public services (two Invidious, one Piped
+  instance, see `SOURCES` in `site/index.html`); if one is down the next is used, and if none answers the useful videos are searched.
 - **Adult content is off** and there's no switch: titles, channels and searches with adult words are left out of the library,
   search, queue and history (the list is `ADULT` in `site/index.html`), and YouTube doesn't play videos it marks 18+ on other
   sites. An adult video with an innocent title that YouTube hasn't marked can't be recognised.
@@ -47,18 +51,17 @@ recommender. Nothing is learned from what you watch.
   label appears and your tap reaches YouTube's Skip button. Brave blocks YouTube's own ads altogether.
 
 ## The cloud job (GitHub Actions, hourly; new videos at most every 6 h)
-1. **Find videos** (yt-dlp page listings, no API key): channels in `subscriptions.txt` and `essentials.txt`, and topic
-   searches. School / exam videos, trailers and product promos are dropped.
-2. **Sort them into domains:** videos from topic searches and listed channels already have one. Every other video gets the
-   domain of the 20 most similar ones, compared by a small language model (all-MiniLM-L6-v2) on title + channel. If that vote
-   isn't clear it stays under "Not sorted yet".
-3. **Publish** `library.json` (domains and counts), `mix.json` (a fresh random mix for the home page), `lib/<n>.json` (one per
-   domain) and `state.json` (your history and queue).
+1. **Find videos** (yt-dlp page listings, no API key): the channels in `essentials.txt`, the approved ones in
+   `subscriptions.txt`, and the other approved ones in turn.
+2. **Rate them:** likes and (estimated) dislikes from [Return YouTube Dislike](https://returnyoutubedislike.com), 1,500 videos a
+   run, again after 60 days. A video isn't listed until it has a rating.
+3. **Publish** `library.json` (counts), `useful/<n>.json` (best rated first), `useless/<n>.json` and `state.json` (your history
+   and queue).
 
 ## Devices stay in step (no setup)
 Every device announces what it is playing and where to a shared relay (ntfy.sh) and listens live for the others. Only one
 video plays at a time: when another device starts, this one pauses. If both try at once, the laptop wins. The cloud reads the
-relay hourly.
+relay hourly. The relay allows 250 messages a day from one home, so positions are sent on pause and every 10 minutes.
 
 ## Privacy
 The relay and `state.json` hold what you watched, when and how far, and your queue (no name, no account). They are not

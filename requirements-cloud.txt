@@ -1,5 +1,3 @@
-# GitHub Actions (torch is installed separately from the CPU index)
-numpy
-sentence-transformers
+# GitHub Actions
 cryptography
 yt-dlp

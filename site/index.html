@@ -67,7 +67,7 @@
   #nav { padding:12px; overflow:auto; }
   #nav button { display:flex; align-items:center; gap:22px; width:100%; height:42px; padding:0 12px; border-radius:10px; text-align:left; }
   #nav button:hover { background:var(--chip); } #nav button.on { background:var(--chip); font-weight:500; } #nav b { margin-left:auto; font-weight:400; color:var(--dim); }
-  #nav p { color:var(--dim); font-size:12.5px; border-top:1px solid #303030; margin:12px 0; padding:14px 12px; }
+  #nav a { color:inherit; } #nav p { color:var(--dim); font-size:12.5px; border-top:1px solid #303030; margin:12px 0; padding:14px 12px; }
   #main { overflow:auto; padding:0 24px 40px; min-width:0; }
   #bar { position:sticky; top:0; z-index:3; background:var(--bg); display:flex; align-items:center; gap:10px; padding:10px 0 12px; }
   #chips { flex:1; min-width:0; display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; } #chips::-webkit-scrollbar { display:none; }
@@ -139,7 +139,7 @@
     <button data-go=""><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</button>
     <button data-go="queue"><svg viewBox="0 0 24 24"><path d="M3 10h11v2H3zm0-4h11v2H3zm0 8h7v2H3zm13-1v8l6-4z"/></svg>Queue<b id="qn"></b></button>
     <button data-go="history"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2 4.900l-1.400 1.400A9 9 0 1 0 13 3zm-1 5v5l4.300 2.500.7-1.200-3.500-2.100V8z"/></svg>History</button>
-    <p id="count"></p></div>
+    <p><span id="count"></span><br><br>Ratings: <a href="https://returnyoutubedislike.com" target="_blank" rel="noopener">Return YouTube Dislike</a></p></div>
   <div id="main">
     <div id="bar"><div id="chips"></div>
       <button class="arrow" id="prevBatch" title="Back to the previous videos (←)" aria-label="Previous videos"><svg viewBox="0 0 24 24"><path d="M20 11H7.800l5.600-5.600L12 4l-8 8 8 8 1.400-1.400L7.800 13H20z"/></svg></button>
@@ -180,39 +180,34 @@ function saveProgressMap() {
 const ADULT = /\b(?:(?<!same[- ])sex(?![- ]*(?:chromosome|determin|ratio|linked|cell|hormone))|sexy|sexier|sexiest|sexting|sexolog\w*|sexuality|sexual(?:ly)?(?! (?:selection|dimorphism|reproduction|conflict))|s[*3@]x\w*|p[o0*]rn\w*|nudes?|nudity|nudis[mt]\w*|naked(?! (?:science|eye|mole|singularit|economics|statistics))|erotic\w*|eroticism|nsfw|xxx+|x[- ]?rated|unrated|18 ?plus|adults? only|adult (?:film|movie|video|content|toy|star|entertainment|scene|joke)s?|age[- ]restrict\w*|uncensored(?! (?:history|truth|story))|explicit (?:music |lyrics? )?videos?|onlyfans|hentai|ecchi|stripp(?:er|ers|ing)|strip ?(?:tease|club|pole|poker)s?|pole danc\w*|lap ?danc\w*|twerk\w*|orgasm\w*|masturbat\w*|fetish\w*|kama ?sutra|boob\w*|tits|titties|topless|cleavage|lingerie|bikinis?(?! atoll)|prostitut\w*|brothels?|call ?girls?|escort (?:girl|service|agenc)\w*|milfs?|horny|penis\w*|vagina\w*|clitor\w*|genital\w*|(?:sexual )?intercourse|foreplay|blow ?jobs?|hand ?jobs?|dildos?|vibrators?|bdsm|playboy|pussy|threesomes?|nofap|chudai|(?:hot|bed(?:room)?|kissing|love ?making|intimate) scenes?|hot (?:girl|aunty|bhabhi|model|dance|video|romance)s?|graphic (?:content|footage|video)|menage a trois)\b|\b18\+|[(\[]explicit|(?<!सें)सेक्स|पोर्न|अश्लील|कामुक/i;
 const adult = v => ADULT.test(`${v.title || ""} | ${v.channel || ""}`);
 
-// ---------------- library: library.json = domains + counts, mix.json = a random mix, lib/<n>.json = one domain ----------------
+// ---------------- library: every video is either useful or useless (the cloud decides, see pipeline.py) ----------------
+// library.json = the counts and the files; useful/<n>.json = the useful ones, best rating first; useless/<n>.json = the rest.
 const V = new Map();                                   // id -> video, everything loaded so far
-let LIB = LS.get("lib", null);                         // last known domains + counts, shown at once while the new ones load
-let mix = [];
-const UNSORTED = "Not sorted yet";
-const domRows = {}, domLoad = {};                      // domain name -> its videos / the pending download
+let LIB = LS.get("library", null);                     // last known counts, shown at once while the new ones load
+const L = { useful: { rows: [], files: 0 }, useless: { rows: [], files: 0 } };       // what's loaded of each list, in order
 async function getJson(file) {
   const r = await fetch(file, { cache: "no-cache" });
   if (!r.ok) throw new Error(`${file} ${r.status}`);
   return r.json();
 }
-const toVideo = ([id, title, channel, dur, views, age, ok], topic) => ({ id, title: title || "", channel: channel || "", dur, views, age, ok, topic });
-async function loadLibrary() {
-  const [lib, m] = await Promise.all([getJson("library.json"), getJson("mix.json")]);
-  LIB = lib; LS.set("lib", LIB);
-  mix = m.map(r => toVideo(r, r[7]));
-  for (const v of mix) if (!V.has(v.id)) V.set(v.id, v);
+let libReady = null;
+const loadLibrary = () => libReady || (libReady = getJson("library.json").then(x => { LIB = x; LS.set("library", x); }).catch(e => { libReady = null; throw e; }));
+async function loadMore(name) {                        // the next file of a list; false = that was all
+  await loadLibrary();
+  const l = L[name], file = LIB[name].files[l.files];
+  if (!file) return false;
+  const rows = (await getJson(file)).map(([id, title, channel, dur]) => ({ id, title: title || "", channel: channel || "", dur }));
+  l.files++;
+  for (const v of rows) { l.rows.push(v); V.set(v.id, v); }
+  return true;
 }
-function loadDomain(d) {
-  return domLoad[d.name] || (domLoad[d.name] = getJson(d.file).then(rows => {
-    domRows[d.name] = rows.map(r => toVideo(r, d.name));
-    for (const v of domRows[d.name]) V.set(v.id, v);
-  }).catch(e => { delete domLoad[d.name]; throw e; }));
-}
-const loadAll = () => Promise.all(LIB.domains.map(loadDomain));
-const allLoaded = () => LIB.domains.every(d => domRows[d.name]);
 // what we know about a video, wherever it came from (library, queue, history)
-let meta = LS.get("meta", {});                         // id -> {t, c, d, g} of queued videos
+let meta = LS.get("meta", {});                         // id -> {t, c, d} of queued videos
 function known(id) {
   const m = [meta[id], progress[id]].find(x => x && x.t);
-  return V.get(id) || (m ? { id, title: m.t, channel: m.c || "", dur: m.d, topic: m.g || "" } : null);
+  return V.get(id) || (m ? { id, title: m.t, channel: m.c || "", dur: m.d } : null);
 }
-const video = id => known(id) || { id, title: "Title not known", channel: "", dur: 0, topic: "" };
+const video = id => known(id) || { id, title: "Title not known", channel: "", dur: 0 };
 
 // ---------------- your queue: yours to fill, order and empty; the same on all devices (newest edit wins) ----------------
 const QUEUE_MAX = 250;                                 // must fit in one 4 KB relay message
@@ -222,7 +217,7 @@ function saveQueue(ids, remoteTs) {
   queue = remoteTs ? { ts: remoteTs, ids, sent: true } : { ts: now(), ids, sent: false };
   LS.set("queue", queue);
   const m = {};
-  for (const id of ids) { const v = known(id); if (v) m[id] = { t: v.title, c: v.channel, d: v.dur, g: v.topic }; }
+  for (const id of ids) { const v = known(id); if (v) m[id] = { t: v.title, c: v.channel, d: v.dur }; }
   meta = m; LS.set("meta", meta);
   if (!remoteTs) { clearTimeout(queueT); queueT = setTimeout(sendQueue, 1200); }
 }
@@ -239,10 +234,9 @@ function takeQueue(q) {                                // the queue as another d
 }
 async function nameQueue() {                           // it arrives as video ids only: look the titles up
   const unknown = () => queued().filter(id => !known(id));
-  if (!LIB || !unknown().length) return;
-  try { await loadAll(); } catch {}
-  await Promise.all(unknown().map(async id => {        // found by searching YouTube, not in the library
-    try { const o = await getJson(`https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=${id}`); V.set(id, { id, title: o.title, channel: o.author_name || "", dur: 0, topic: "" }); } catch {}
+  if (!unknown().length) return;
+  await Promise.all(unknown().map(async id => {
+    try { const o = await getJson(`https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=${id}`); V.set(id, { id, title: o.title, channel: o.author_name || "", dur: 0 }); } catch {}
   }));
   const { ts, sent } = queue; saveQueue(queue.ids, ts); queue.sent = sent; LS.set("queue", queue); refresh();
 }
@@ -261,43 +255,36 @@ function dropFromQueue(id) { if (queue.ids.includes(id)) saveQueue(queued().filt
 // the queued video after this one (the first, if this one isn't queued or is the last); never this one itself
 function nextInQueue(id) { const ids = queued(), i = ids.indexOf(id); return (i < 0 ? ids[0] : ids[i + 1] || ids.find(x => x !== id)) || null; }
 
-// ---------------- what the home page shows: random batches, nothing learned from you ----------------
-// → makes a new batch, ← goes back through the ones you've had. A batch never repeats a video you've been shown since
-// opening the app or have already watched. On the mixed page: a few from the featured channels, a few new uploads, and the
-// rest spread over all domains, at most one per channel.
-const BATCH = 24, batches = {};                        // "" or a domain -> { list: [batch, ...], i }
-let offered = new Set();
-const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-function drawBatch(key) {
-  const out = [], ids = new Set(), perCh = {};
-  const take = (from, n, cap) => { for (const v of from) { if (n <= 0 || out.length >= BATCH) return; if (ids.has(v.id) || (perCh[v.channel] || 0) >= cap) continue;
-    ids.add(v.id); perCh[v.channel] = (perCh[v.channel] || 0) + 1; out.push(v); n--; } };
-  const source = key ? domRows[key] : allLoaded() ? LIB.domains.filter(d => d.name !== UNSORTED).flatMap(d => domRows[d.name]) : mix;
-  const unseen = source.filter(v => !adult(v) && (key || v.ok) && !broken.has(v.id) && !progress[v.id]);
-  const pool = shuffle(unseen.filter(v => !offered.has(v.id)));
-  if (!key) {
-    const featured = new Set(LIB.featured || []);
-    take(pool.filter(v => featured.has(v.channel)), 3, 1);
-    take(pool.filter(v => v.age != null && v.age <= 30), 4, 1);
-    const by = {}; for (const v of pool) (by[v.topic] ||= []).push(v);
-    for (let k = 0; out.length < BATCH && k < 4; k++) for (const t of shuffle(Object.keys(by))) take(by[t].slice(k * 5, k * 5 + 5), 1, 1);
-  }
-  take(pool, BATCH, 2); take(pool, BATCH, BATCH);
-  if (out.length < BATCH) { for (const v of unseen) offered.delete(v.id); take(shuffle(unseen), BATCH, BATCH); }      // been through them all: start over
-  for (const v of out) offered.add(v.id);
-  return shuffle(out);
+// ---------------- what the home page shows: the best rated first ----------------
+// → is the next batch down the ranking, ← goes back through the ones you've had. Left out: what you've watched, what
+// you were shown in the last 3 days, and more than 2 videos of one channel per batch. At the end it starts over.
+const BATCH = 24, batches = {};                        // "useful" / "useless" -> { list: [batch, ...], i }
+let offered = LS.get("offered", {});                   // id -> when it was shown
+for (const id in offered) if (offered[id] < now() - 3 * 86400) delete offered[id];
+async function drawBatch(name) {
+  const out = [], l = L[name];
+  const pick = () => {
+    const perCh = {};
+    for (const v of out) perCh[v.channel] = (perCh[v.channel] || 0) + 1;
+    for (const v of l.rows) {
+      if (out.length >= BATCH) return;
+      if (offered[v.id] || progress[v.id] || broken.has(v.id) || adult(v) || (perCh[v.channel] || 0) >= 2) continue;
+      perCh[v.channel] = (perCh[v.channel] || 0) + 1; out.push(v); offered[v.id] = now();
+    }
+  };
+  pick();
+  while (out.length < BATCH && await loadMore(name)) pick();
+  if (out.length < BATCH / 2) { for (const v of l.rows) if (!out.includes(v)) delete offered[v.id]; pick(); }       // been through them all
+  LS.set("offered", offered);
+  return out;
 }
 let drawing = false;
 async function turn(by) {                              // the two arrows
-  const key = domainOf(view());
-  if (key == null || !batches[key] || drawing) return;
-  const b = batches[key];
-  if (b.i + by < 0) return;
+  const name = listOf(view()), b = batches[name];
+  if (!b || drawing || b.i + by < 0) return;
   if (b.i + by >= b.list.length) {
-    if (!key && !allLoaded() && mix.filter(v => !offered.has(v.id) && !progress[v.id]).length < BATCH * 6) {          // the small mix is running out: use everything
-      drawing = true; try { await loadAll(); } catch {} drawing = false;
-    }
-    b.list.push(drawBatch(key));
+    drawing = true;
+    try { b.list.push(await drawBatch(name)); } catch { toast("Couldn’t load more, check your connection"); return; } finally { drawing = false; }
   }
   b.i += by; $("#main").scrollTop = 0; render();
 }
@@ -305,19 +292,27 @@ async function turn(by) {                              // the two arrows
 // ---------------- search: YouTube's own results ----------------
 // YouTube doesn't let a web page search it directly without an API key, so this asks public services that pass the search on
 // and answer with YouTube's results (they see the words you search for, nothing else). If one is down the next is tried,
-// the one that worked last first; if none answers, your library is searched instead. Shorts and live streams are left out.
-
+// the one that worked last first; if none answers, your library is searched instead. Shorts, live streams and
+// videos under 10,000 views are left out, and the exceptionally rated ones come first (same bar as in pipeline.py).
+const MIN_VIEWS = 10000, MIN_APPROVAL = 0.985, MIN_LIKES = 12;
+async function ratingOf(id) {                          // score if it passes the bar, else 0
+  try {
+    const d = await ask(`https://returnyoutubedislikeapi.com/votes?videoId=${id}`, 3000);
+    const approval = (d.likes + 0.97 * 50) / (d.likes + d.dislikes + 50), per1000 = 1000 * d.likes / Math.max(d.viewCount, 1);
+    return approval >= MIN_APPROVAL && per1000 >= MIN_LIKES ? 100 * approval + Math.min(per1000, 60) / 60 : 0;
+  } catch { return 0; }
+}
 const piped = base => async (q, next) => {
   const r = await ask(`${base}/${next ? "nextpage/" : ""}search?q=${encodeURIComponent(q)}&filter=videos${next ? "&nextpage=" + encodeURIComponent(next) : ""}`);
-  return { next: r.nextpage || null, rows: r.items.filter(x => x.type === "stream" && !x.isShort).map(x => ({ id: String(x.url).split("v=")[1], title: x.title, channel: x.uploaderName, dur: x.duration })) };
+  return { next: r.nextpage || null, rows: r.items.filter(x => x.type === "stream" && !x.isShort).map(x => ({ id: String(x.url).split("v=")[1], title: x.title, channel: x.uploaderName, dur: x.duration, views: x.views })) };
 };
 const invidious = base => async (q, next) => {
   const page = next || 1, r = await ask(`${base}/api/v1/search?q=${encodeURIComponent(q)}&type=video&page=${page}`);
-  return { next: r.length ? page + 1 : null, rows: r.filter(x => x.type === "video" && !x.liveNow && !x.isUpcoming).map(x => ({ id: x.videoId, title: x.title, channel: x.author, dur: x.lengthSeconds })) };
+  return { next: r.length ? page + 1 : null, rows: r.filter(x => x.type === "video" && !x.liveNow && !x.isUpcoming).map(x => ({ id: x.videoId, title: x.title, channel: x.author, dur: x.lengthSeconds, views: x.viewCount })) };
 };
 const SOURCES = { f5: invidious("https://invidious.f5.si"), coffee: piped("https://api.piped.private.coffee"), choc: invidious("https://yt.chocolatemoo53.com") };
-async function ask(url) {
-  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 6000);
+async function ask(url, ms = 6000) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms);
   try { const r = await fetch(url, { signal: stop.signal, referrerPolicy: "no-referrer" }); if (!r.ok) throw new Error(`search ${r.status}`); return await r.json(); }
   finally { clearTimeout(t); }
 }
@@ -332,37 +327,35 @@ async function ytSearch(q, moreOf) {
     try { got = await SOURCES[name](q, y.next); if (!got.rows.length && !moreOf) { got = null; continue; } y.via = name; LS.set("via", name); break; }
     catch (e) { console.warn("search source", name, e); got = null; }
   }
-  y.busy = false;
   if (got) {
-    const have = new Set(y.rows.map(v => v.id));
+    const fresh = [], have = new Set(y.rows.map(v => v.id));
     for (const r of got.rows) {
-      if (!/^[\w-]{11}$/.test(r.id) || have.has(r.id) || !(r.dur > 60) || adult(r)) continue;
+      if (!/^[\w-]{11}$/.test(r.id) || have.has(r.id) || !(r.dur > 60) || !(r.views >= MIN_VIEWS) || adult(r)) continue;
       have.add(r.id);
-      const v = { ...r, title: r.title || "", channel: r.channel || "", topic: V.get(r.id)?.topic || "" };
+      const v = { id: r.id, title: r.title || "", channel: r.channel || "", dur: r.dur };
       if (!V.has(v.id)) V.set(v.id, v);
-      y.rows.push(v);
+      fresh.push(v);
     }
+    const score = await Promise.all(fresh.map(v => ratingOf(v.id)));
+    y.rows.push(...fresh.map((v, i) => [v, score[i]]).sort((a, b) => b[1] - a[1]).map(x => x[0]));       // equal scores keep YouTube's order
+    y.searched = true;
     y.next = got.next;
   } else if (moreOf) toast("Couldn’t get more results, try again"); else y.failed = true;
+  y.busy = false;
   if (Y === y && view() === "s/" + q) render();
 }
 async function searchHtml(q) {
   if (ADULT.test(q)) return `<h1>Adult content is off</h1><p class="hint">This search isn’t run. Try other words.</p>`;
   if (Y.q !== q) ytSearch(q);
   if (!Y.failed) {
-    if (!Y.rows.length) return GHOSTS;
+    if (!Y.searched) return GHOSTS;
+    if (!Y.rows.length) return `<h1>Nothing with 10,000 views or more</h1>` + (Y.next ? `<button class="btn" data-ytmore ${Y.busy ? "disabled" : ""}>${Y.busy ? "Loading…" : "Look further"}</button>` : "");
     return cards(Y.rows.filter(v => !broken.has(v.id))) + (Y.next ? `<div class="ends"><button class="btn" data-ytmore ${Y.busy ? "disabled" : ""}>${Y.busy ? "Loading…" : "Show more"}</button></div>` : "");
   }
   const head = `<div class="head"><h1 style="font-size:17px;font-weight:500">YouTube search isn’t answering right now. From your library:</h1><button class="btn" data-retry>Try again</button></div>`;
-  if (!LIB) return head;
-  try { await loadAll(); } catch { return head + FAILED; }
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean), inTitle = [], rest = [];
-  for (const d of LIB.domains) for (const v of domRows[d.name]) {
-    if (broken.has(v.id) || adult(v)) continue;
-    const t = v.title.toLowerCase(), all = `${t} ${v.channel.toLowerCase()}`;
-    if (words.every(x => all.includes(x))) (words.every(x => t.includes(x)) ? inTitle : rest).push(v);
-  }
-  const by = (a, b) => (b.views || 0) - (a.views || 0), hits = [...inTitle.sort(by), ...rest.sort(by)];
+  try { while (await loadMore("useful")); } catch { return head + FAILED; }
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits = L.useful.rows.filter(v => !broken.has(v.id) && !adult(v) && words.every(x => `${v.title} ${v.channel}`.toLowerCase().includes(x)));
   return head + (hits.length ? cards(hits.slice(0, shown)) + more(hits.length) : `<p class="hint">Nothing found there either.</p>`);
 }
 
@@ -377,29 +370,28 @@ const I = { plus: svg("M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"), tick: svg("M9 16.200
 
 const PAGE = 60;
 let shown = PAGE;
-const view = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; } };       // "" | "play" | "queue" | "history" | "d/<domain>" | "s/<search>"
+const view = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; } };       // "" | "useless" | "play" | "queue" | "history" | "s/<search>"
 const playing = () => view() === "play";
-const domainOf = w => w === "" ? "" : w.startsWith("d/") ? w.slice(2) : null;                                // "" = all domains mixed
+const listOf = w => w === "" ? "useful" : w === "useless" ? w : null;
 
 const inQueue = id => queue.ids.includes(id);
 function thumb(v) {
   const p = progress[v.id], done = p && v.dur ? Math.min(100, 100 * p.pos / v.dur) : 0;
   return `<button class="pic" data-play="${esc(v.id)}" aria-label="Play ${esc(v.title)}">${img(v.id)}${v.dur ? `<span class="len">${clock(v.dur)}</span>` : ""}${done ? `<span class="bar"><i style="width:${done}%"></i></span>` : ""}</button>`;
 }
-// under a video: its title and topic, nothing else (no channel, views or date)
-const topic = v => v.topic && v.topic !== UNSORTED ? `<div class="m">${esc(v.topic)}</div>` : "";
 const addBtn = v => `<button class="add ${inQueue(v.id) ? "in" : ""}" data-add="${esc(v.id)}" title="${inQueue(v.id) ? "Remove from queue" : "Add to queue"}" aria-label="Queue">${inQueue(v.id) ? I.tick : I.plus}</button>`;
 const card = v => `<div class="card">${thumb(v)}${addBtn(v)}
-    <div class="t" data-play="${esc(v.id)}" title="${esc(v.title)}">${esc(v.title)}</div>${topic(v)}</div>`;
+    <div class="t" data-play="${esc(v.id)}" title="${esc(v.title)}">${esc(v.title)}</div></div>`;
 const cards = vs => `<div class="cards">${vs.map(card).join("")}</div>`;
-const GHOSTS = `<div class="cards">${`<div class="card ph"><div class="pic"></div><u></u><u style="width:120px"></u></div>`.repeat(12)}</div>`;
+const GHOSTS = `<div class="cards">${`<div class="card ph"><div class="pic"></div><u></u></div>`.repeat(12)}</div>`;
 const FAILED = `<p class="hint">Couldn’t load the videos. Check your connection and reload.</p>`;
 const more = n => n > shown ? `<div class="ends"><button class="btn" data-more>Show more</button></div>` : "";
 
-function batchHtml(key) {
-  const b = batches[key] || (batches[key] = { list: [drawBatch(key)], i: 0 });
-  const open = key === "" && b.i === 0 ? history_().filter(([id, p]) => !p.x && p.pos > 5 && !atEnd(p) && p.ts > now() - 30 * 86400 && !broken.has(id)).map(([id]) => known(id)).filter(Boolean).slice(0, IS_PHONE ? 2 : 4) : [];
+function batchHtml(name) {
+  const b = batches[name];
+  const open = name === "useful" && b.i === 0 ? history_().filter(([id, p]) => !p.x && p.pos > 5 && !atEnd(p) && p.ts > now() - 30 * 86400 && !broken.has(id)).map(([id]) => known(id)).filter(Boolean).slice(0, IS_PHONE ? 2 : 4) : [];
   return (open.length ? `<h2>Continue watching</h2><div class="cards one">${open.map(card).join("")}</div><h2>More videos</h2>` : "") + cards(b.list[b.i]) +
+    (b.list[b.i].length ? "" : `<p class="hint">Nothing here yet: the ratings are still being collected. Look again in a few hours.</p>`) +
     `<div class="ends"><button class="btn" data-turn="-1" ${b.i ? "" : "disabled"}>← Back</button><button class="btn pri" data-turn="1">New videos →</button></div>`;
 }
 function queueHtml() {
@@ -407,7 +399,7 @@ function queueHtml() {
   if (!vs.length) return `<h1>Queue</h1><p class="hint">Nothing here yet. Press + on any video to line it up.</p>`;
   return `<div class="head"><h1>Queue <span class="hint" style="font-size:14px;font-weight:400">${vs.length} video${vs.length > 1 ? "s" : ""} • ${clock(vs.reduce((s, v) => s + (v.dur || 0), 0))}</span></h1>
       <button class="btn pri" data-play="${esc(vs[0].id)}">▶ Play</button><button class="btn" data-clear>Clear</button></div>
-    ${vs.map((v, i) => `<div class="li q">${thumb(v)}<div class="x"><div class="t" data-play="${esc(v.id)}">${esc(v.title)}</div>${topic(v)}</div>
+    ${vs.map((v, i) => `<div class="li q">${thumb(v)}<div class="x"><div class="t" data-play="${esc(v.id)}">${esc(v.title)}</div></div>
       <div class="acts"><button data-up="${esc(v.id)}" aria-label="Move up" ${i ? "" : "disabled"}>↑</button><button data-down="${esc(v.id)}" aria-label="Move down" ${i < vs.length - 1 ? "" : "disabled"}>↓</button><button data-add="${esc(v.id)}" aria-label="Remove">✕</button></div></div>`).join("")}`;
 }
 function historyHtml() {
@@ -419,25 +411,24 @@ function historyHtml() {
   for (const [id, p] of all.slice(0, shown)) {
     const v = video(id), d = name(p.ts);
     if (d !== last) { html += `<h2>${d}</h2>`; last = d; }
-    html += `<div class="li">${thumb(v)}<div class="x"><div class="t" data-play="${esc(id)}">${esc(v.title)}</div>${topic(v)}<div class="m">${atEnd(p) ? "Watched to the end" : `Watched to ${clock(p.pos)}`}</div></div></div>`;
+    html += `<div class="li">${thumb(v)}<div class="x"><div class="t" data-play="${esc(id)}">${esc(v.title)}</div><div class="m">${atEnd(p) ? "Watched to the end" : `Watched to ${clock(p.pos)}`}</div></div></div>`;
   }
   return html + more(all.length);
 }
 let pageHtml = null;
 function put(html) { if (html !== pageHtml) { pageHtml = html; $("#page").innerHTML = html; } }       // unchanged: leave it alone (no flicker)
 function frame() {                                     // everything around the page: menu, chips, arrows
-  const w = view(), key = domainOf(w), b = key != null && batches[key];
+  const w = view(), name = listOf(w), b = batches[name];
   $("#qn").textContent = queued().length || ""; $("#next").hidden = !nextInQueue(S.cur?.id);
-  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x.dataset.go === w || (x.dataset.go === "" && key != null)));
-  $("#bar").hidden = key == null; $("#prevBatch").disabled = !b || !b.i;
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x.dataset.go === w || (x.dataset.go === "" && name != null)));
+  $("#bar").hidden = name == null; $("#prevBatch").disabled = !b || !b.i;
   if (!LIB) return;
-  $("#count").textContent = `${num(LIB.total)} videos in ${LIB.domains.filter(d => d.name !== UNSORTED).length} domains`;
-  const un = d => d.name === UNSORTED, chips = [...LIB.domains].sort((a, b) => un(a) - un(b) || b.count - a.count);
-  const html = `<button data-go="" class="${key === "" ? "on" : ""}">All</button>` + chips.map(d => `<button data-go="d/${esc(d.name)}" class="${key === d.name ? "on" : ""}">${esc(d.name)}<small>${num(d.count)}</small></button>`).join("");
+  $("#count").textContent = `${num(LIB.useful.count)} useful videos, best rated first.${LIB.waiting ? ` ${num(LIB.waiting)} more are waiting for a rating.` : ""}`;
+  const html = [["", "Useful", "useful"], ["useless", "Useless", "useless"]].map(([go, label, n]) => `<button data-go="${go}" class="${name === n ? "on" : ""}">${label}<small>${num(LIB[n].count)}</small></button>`).join("");
   if ($("#chips")._h !== html) { $("#chips")._h = html; $("#chips").innerHTML = html; }
 }
 async function render() {
-  const w = view(), key = domainOf(w);
+  const w = view(), name = listOf(w);
   document.body.classList.toggle("home", !playing());
   frame();
   if (playing()) return;
@@ -445,13 +436,15 @@ async function render() {
   if (w === "history") { put(historyHtml()); return; }
   const here = () => view() === w;                      // still on this screen when a download ends
   if (w.startsWith("s/")) { const html = await searchHtml(w.slice(2)); if (here()) put(html); return; }
-  if (!LIB || (key === "" && !mix.length)) { put(GHOSTS); return; }
-  if (key) {
-    const d = LIB.domains.find(x => x.name === key);
-    if (!d) { go(""); return; }
-    if (!domRows[key]) { put(GHOSTS); try { await loadDomain(d); } catch { if (here()) put(FAILED); return; } if (!here()) return; }
-  } else if (key == null) { go(""); return; }
-  put(batchHtml(key)); frame();
+  if (!name) { go(""); return; }
+  if (!batches[name]) {
+    put(GHOSTS);
+    if (drawing) return;                                // already on its way
+    drawing = true;
+    try { batches[name] = { list: [await drawBatch(name)], i: 0 }; } catch (e) { console.error(e); if (here()) put(FAILED); return; } finally { drawing = false; }
+    render(); return;                                   // you may have moved on meanwhile: draw whatever is on screen now
+  }
+  put(batchHtml(name)); frame();
 }
 let wasPlaying = false, lastView = "", from = "";                     // from = the screen the player was opened on
 const setView = (to, how) => history[how + "State"](null, "", to ? "#" + encodeURIComponent(to) : location.pathname);
@@ -473,7 +466,7 @@ function closePlayer() { if (playing()) setView(from, "replace"); changed(); }
 function leavePlayer() {                               // stop, remember the spot
   autoPaused = false; clearTimeout(idle); document.body.classList.remove("btns");
   if (player && player.pauseVideo) player.pauseVideo();
-  saveProgress(true); announce("paused");
+  if (S.cur && !following) { saveProgress(); clearTimeout(annT); annLast = { key: "paused:" + S.cur.id, at: Date.now() }; announce("paused"); }
   document.title = "MEtube";
   if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
 }
@@ -621,7 +614,7 @@ setInterval(() => {
     if (player.getPlaybackRate && player.getPlaybackRate() !== SPEED) player.setPlaybackRate(SPEED);
     const rate = player.getPlaybackRate() || 1; S.secs += 1; S.watched += rate;
     if (S.secs % 15 === 0) saveProgress();
-    if (S.secs % 180 === 0) announce("playing"); }
+    if (S.secs % 600 === 0) announce("playing"); }
 }, 1000);
 
 // ---------------- what you watched: stored here, synced to the cloud ----------------
@@ -633,17 +626,16 @@ function saveProgress(final = false) {
   const at = pos(); if (!at) return;
   const old = progress[v.id], p = old && !atEnd(old) ? Math.max(at, old.pos || 0) : at;      // watching it again: from the new spot
   const ts = now(), d = v.dur || dur();
-  progress[v.id] = { pos: p, ts, t: v.title, c: v.channel, d, g: v.topic, r: atEnd(old) ? ts : old?.r }; saveProgressMap();
+  progress[v.id] = { pos: p, ts, t: v.title, c: v.channel, d, r: atEnd(old) ? ts : old?.r }; saveProgressMap();
   LS.set("outbox", [...LS.get("outbox", []).filter(x => x.id !== v.id),
-                    { id: v.id, liked: null, watched: Math.round(S.watched), pos: p, duration: d, ts, t: v.title, c: v.channel, g: v.topic }]);
+                    { id: v.id, liked: null, watched: Math.round(S.watched), pos: p, duration: d, ts, t: v.title, c: v.channel }]);
   if (final) syncSoon();
 }
 // leaving (another tab, another app, screen off): pause, remember the position, sync it right away so another
 // device can pick up from here. Coming back: carry on, but only if it was us who paused it.
 let autoPaused = false;
 function away() {
-  if (playingHere()) { following = true; player.pauseVideo(); autoPaused = true; }
-  if (playing()) { saveProgress(); announce("paused", true); }
+  if (playingHere()) { following = true; player.pauseVideo(); autoPaused = true; saveProgress(); announce("paused", true); }
   sendQueue(true);
 }
 function returned() {
@@ -681,10 +673,12 @@ async function sync() {
   } catch (e) { console.warn("sync failed, will retry", e); }
   finally { syncing = false; }
 }
-setInterval(() => { sync(); sendQueue(); }, 60000);
+// The relay takes 250 messages a day from one home, so: while a video plays, its position goes along with "still playing"
+// every 10 minutes (and at once on pause / leaving); what's left over is only retried when nothing plays.
+setInterval(() => { if (!playingHere()) { sync(); sendQueue(); } }, 300000);
 
 function applyEvent(e) {                               // another device watched something (liked: only sent by earlier versions)
-  if (e.id && !e.undo) mergeProgress(e.id, { pos: e.pos, ts: e.ts, t: e.t, c: e.c, d: e.duration, g: e.g, x: e.liked != null ? 1 : 0 });
+  if (e.id && !e.undo) mergeProgress(e.id, { pos: e.pos, ts: e.ts, t: e.t, c: e.c, d: e.duration, x: e.liked != null ? 1 : 0 });
 }
 
 // ---------------- one video at a time, on all your devices ----------------
@@ -695,7 +689,7 @@ const KIND = IS_PHONE ? "phone" : "laptop";
 let following = false;                                 // paused because another device is playing
 function nowInfo(state) {
   const v = S.cur;
-  return v && { id: v.id, pos: pos(), state, ts: now(), t: v.title, c: v.channel, d: v.dur || dur(), g: v.topic };
+  return v && { id: v.id, pos: pos(), state, ts: now(), t: v.title, c: v.channel, d: v.dur || dur() };
 }
 async function announce(state, leaving = false) {
   const n = nowInfo(state); if (!n) return;
@@ -747,8 +741,9 @@ function listen() {                                    // live link: messages ar
 function refresh() { if (!playing()) render(); else frame(); }
 
 // on open / return: catch up with your other devices. Returns true if one of them is playing right now.
+let lastAsk = 0;
 async function pull() {
-  fetch(RELAY, { method: "POST", body: JSON.stringify({ dev: DEV, kind: KIND, ask: 1 }) }).catch(() => {});   // answers come over the live link
+  if (now() - lastAsk > 600) { lastAsk = now(); fetch(RELAY, { method: "POST", body: JSON.stringify({ dev: DEV, kind: KIND, ask: 1 }) }).catch(() => {}); }   // answers come over the live link
   const [st, txt] = await Promise.all([
     getJson("state.json").catch(() => null),
     fetch(`${RELAY}/json?poll=1&since=12h`, { cache: "no-store" }).then(r => r.ok ? r.text() : "").catch(() => "")]);
@@ -767,14 +762,14 @@ async function pull() {
     } catch {}
   }
   saveProgressMap(); catchUp(); refresh();
-  return Object.entries(latest).some(([dev, n]) => dev !== DEV && n.state === "playing" && now() - n.ts < 200);
+  return Object.entries(latest).some(([dev, n]) => dev !== DEV && n.state === "playing" && now() - n.ts < 660);
 }
 function mergeProgress(id, p) {
   const v = V.get(id), old = progress[id];
   if (!p.ts || (old?.r && p.ts < old.r) || (old && p.ts <= old.ts && !((p.pos || 0) > (old.pos || 0)))) return;
   const newer = !old || p.ts > old.ts, again = old && newer && atEnd(old);        // watched to the end before, now again
   progress[id] = { pos: again ? p.pos || 0 : Math.max(p.pos || 0, old?.pos || 0), ts: Math.max(p.ts, old?.ts || 0), t: p.t || old?.t || v?.title, c: p.c || old?.c || v?.channel,
-                   d: p.d || old?.d || v?.dur, g: p.g || old?.g || v?.topic, x: (newer ? p.x : old.x) ? 1 : 0,
+                   d: p.d || old?.d || v?.dur, x: (newer ? p.x : old.x) ? 1 : 0,
                    r: again ? p.ts : old?.r };       // r = when you started it over: older reports don't count any more
 }
 
@@ -873,13 +868,13 @@ document.addEventListener("pointermove", e => { if (e.pointerType !== "touch" &&
 // ---------------- start: the home page opens, nothing plays ----------------
 if (playing() || location.hash.includes("=")) setView("", "replace");
 renderPrefs(); renderPP();
-for (const k of ["seen", "ratings", "stats", "cloud", "recentCh", "recentIds", "recentT", "comeback", "myNow", "lastLocal", "pref"]) localStorage.removeItem(k);      // left over from the recommender
+for (const k of ["seen", "ratings", "stats", "cloud", "recentCh", "recentIds", "recentT", "comeback", "myNow", "lastLocal", "pref", "lib"]) localStorage.removeItem(k);      // left over from earlier versions
 // no app install / offline cache: drop the helper and cache an earlier version left on this device, so updates arrive at once
 if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
 $("#q").value = view().startsWith("s/") ? view().slice(2) : "";
 lastView = view(); render(); warmUp(); listen();
-loadLibrary().then(() => { render(); nameQueue(); }).catch(e => { console.error(e); put(FAILED); });
+loadLibrary().then(frame).catch(e => console.error(e)); nameQueue();
 pull().then(() => { sync(); sendQueue(); });
 </script>
 </body>

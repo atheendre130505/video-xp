@@ -1,10 +1,8 @@
 """Finds candidate videos on YouTube with yt-dlp page listings. No API key, no per-video requests.
 
 One request returns a whole page of videos (title, length, channel, views):
-    - every channel in subscriptions.txt (whole catalogue the first time, newest uploads afterwards)
-    - the "must watch" channels in essentials.txt
-    - searches across the categories below
-    - more like whatever you keep watching (similar search + that channel's uploads)
+    - the channels in essentials.txt
+    - the approved ones of subscriptions.txt, and other approved channels (pipeline.crawl decides which)
 """
 import re, time, logging
 from pathlib import Path
@@ -124,20 +122,6 @@ def _store(entries, topic, source, channel=None, channel_url=None):
     return len(rows)
 
 
-def search(query, topic, n=20, source="seed"):
-    res = _flat(f"ytsearch{n}:{query}", n)
-    return _store(res.get("entries") or [], topic, source) if res else 0
-
-
-def channel_uploads(url, topic, n=15, source="expand"):
-    url = url.rstrip("/")
-    res = _flat(url + "/videos", n)
-    if not res:
-        return 0
-    return _store(res.get("entries") or [], topic, source, channel=res.get("channel") or res.get("uploader"),
-                  channel_url=url)
-
-
 def _sub_lines():
     """(channel URL, pinned topic or None, featured?) per line of subscriptions.txt:
     "@handle", "@handle | Topic", "@handle | featured", "@handle | featured, Topic"."""
@@ -156,21 +140,6 @@ def _sub_lines():
 def subscriptions():
     """Channel URLs from subscriptions.txt."""
     return [u for u, _, _ in _sub_lines()]
-
-
-def pinned_topics():
-    """channel display name -> topic, for subscriptions pinned with "| Topic" (names learned when crawled)."""
-    out = {}
-    for url, topic, _ in _sub_lines():
-        name = db.kv_get("subname:" + url.rstrip("/")) if topic in CATEGORIES else None
-        if name:
-            out[name] = topic
-    return out
-
-
-def featured_channels():
-    """display names of channels marked "featured" in subscriptions.txt (names learned when crawled)."""
-    return {n for url, _, feat in _sub_lines() if feat for n in [db.kv_get("subname:" + url.rstrip("/"))] if n}
 
 
 def essentials():

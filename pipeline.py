@@ -1,4 +1,4 @@
-"""Cloud pipeline (GitHub Actions): what you watched in -> crawl -> sort into domains -> library out. No API keys.
+"""Cloud pipeline (GitHub Actions): what you watched in -> crawl -> rate -> library out. No API keys.
 
     python pipeline.py --data DATA_DIR --site SITE_DIR [--quick]
 
@@ -6,34 +6,42 @@ DATA_DIR is a checkout of the repo's `data` branch:
     videoxp.db.enc      the whole database, encrypted (crypto_box) with VXP_PASSPHRASE
 Your devices post what you watched (video id, position) and your queue to a keyless relay (RELAY);
 each run reads what's new there. The relay keeps messages 12 hours and the workflow runs hourly.
+
+A video is either useful or useless. Useful = all of these, everything else is useless:
+    1. its maker is in approved.txt (picked by hand: educational, well made; no AI narration, news, lecture dumps)
+    2. it isn't a lecture, trailer, news item or the like (NOT_FOR_HOME)
+    3. at least MIN_VIEWS views; beyond that the view count plays no part
+    4. an exceptional rating: MIN_APPROVAL of its votes are likes and MIN_LIKES likes per 1000 views
+Ratings come from returnyoutubedislike.com (likes, and dislikes as that project estimates them).
+
 SITE_DIR receives the GitHub Pages site:
     index.html          the app
-    library.json        how many videos there are, in total and per domain
-    mix.json            a random mix over all domains: what the home page starts from
-    lib/<n>.json        every video of one domain, most viewed first (loaded when needed)
+    library.json        how many videos there are, and the files they are in
+    useful/<n>.json     the useful ones, best rating first, CHUNK per file
+    useless/<n>.json    the rest, most viewed first
     state.json          your history and queue (read by all devices)
-
-There is no recommender: nothing is learned from what you watch.
 --quick: skip the big crawl (it runs at most every FULL_CRAWL_HOURS).
 """
-import argparse, glob, json, logging, os, random, re, shutil, sys, tempfile, time
-from collections import defaultdict
+import argparse, glob, json, logging, os, re, shutil, sys, tempfile, time
 from pathlib import Path
 
 ROOT = Path(__file__).parent
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
 log = logging.getLogger("pipeline")
 
-SOURCE_ONLY_TOPICS = {"Personal Growth"}
-KNN = 20                  # topic sorting: how many similar known videos vote
-KNN_MIN_SHARE = 0.65      # … the winning topic needs this share of the vote
-KNN_MIN_SIM = 0.45        # … and at least one really similar known video; otherwise the video stays unsorted
-UNSORTED = "_unsorted"
-MIX_PER_DOMAIN = 16       # home page mix: random videos per domain …
-MIX_FEATURED = 40         # … + from the featured channels (subscriptions.txt "| featured")
-MIX_NEW = 80              # … + uploads of the last 30 days
+MIN_VIEWS = 10_000
+MIN_APPROVAL = 0.985      # likes / (likes + dislikes); the middle approved video has 0.982
+MIN_LIKES = 12            # likes per 1000 views: keeps out adverts and passively watched videos; the middle approved one has 24
+RATE_PER_RUN = 1500       # rating lookups per run (3000 when started by hand): the service allows 100 a minute, 10,000 a day
+RATE_AGAIN_DAYS = 60      # ratings are looked up again after this long
+CHUNK = 400
+# not for the home page even from an approved maker
+NOT_FOR_HOME = re.compile(r"\b(lectures?|lesson \d+|full course|crash course|webinar|seminar|symposium|panel discussion|keynote|commencement|"
+                          r"q ?& ?a|ama|live ?stream\w*|\(?live\)?$|premiere|trailer|teaser|announcement|behind the scenes|bloopers|audiobook|"
+                          r"podcast clips?|channel update|update video|merch|giveaway|earnings|stocks? to buy|breaking news|news update|"
+                          r"press conference|town hall|sleep|asmr|10 hours?|patreon|subscribers?)\b", re.I)
 HISTORY_MAX = 1000        # watched videos published to your devices
-SEARCHES_PER_RUN = 29     # category searches per full run (one per topic); their queries rotate
+APPROVED_PER_RUN = 40     # other approved channels listed per run, longest ago first
 CRAWL_MINUTES = 25        # crawling stops after this long
 RELAY = "https://ntfy.sh/vxp-6a706fa3aaeeab939c2b3a5e"     # same as in site/index.html
 FULL_CRAWL_HOURS = 6
@@ -69,6 +77,7 @@ def main():
             db.kv_set("last_full_crawl", time.time())
     except Exception:
         log.exception("crawl failed; continuing with the videos we have")
+    rate(3000 if os.environ.get("VXP_FULL") else RATE_PER_RUN)
     export_site(site)
 
     db.vacuum()
@@ -140,8 +149,12 @@ def crawl(quick):
     deadline = time.time() + CRAWL_MINUTES * 60
     go = lambda: not fetcher.blocked and time.time() < deadline
 
+    ok = approved()
     n = 0
     for url in fetcher.subscriptions():
+        name = db.kv_get("subname:" + url.rstrip("/"))        # known once the channel has been listed
+        if name and name not in ok:
+            continue
         if not go():
             break
         n += fetcher.crawl_channel(url)
@@ -156,82 +169,122 @@ def crawl(quick):
         time.sleep(1)
     log.info("essentials: %d videos listed", n)
 
-    cats = list(fetcher.CATEGORIES)
-    start = int(db.kv_get("cat_rotate", 0))
-    for i in range(SEARCHES_PER_RUN):
+    # approved channels that are in neither list (first found by a topic search, in earlier versions)
+    last = {r["query"]: r["ts"] for r in db.q("SELECT query, ts FROM searches WHERE topic='expand'")}
+    urls = {}
+    for r in db.q("SELECT channel, channel_url FROM videos WHERE source IN ('seed', 'expand') AND channel_url IS NOT NULL GROUP BY channel"):
+        if r["channel"] in ok:
+            urls[r["channel_url"].rstrip("/")] = r["channel"]
+    n = 0
+    for url in sorted(urls, key=lambda u: last.get(u, 0))[:APPROVED_PER_RUN]:
         if not go():
             break
-        cat = cats[(start + i) % len(cats)]
-        qs = fetcher.CATEGORIES[cat]
-        qi = int(db.kv_get("cat_q:" + cat, 0))
-        fetcher.search(qs[qi % len(qs)], cat)
-        db.kv_set("cat_q:" + cat, qi + 1)
-    db.kv_set("cat_rotate", (start + SEARCHES_PER_RUN) % len(cats))
+        n += fetcher.crawl_channel(url, None, "expand", latest=100, popular=150)
+        time.sleep(1)
+    log.info("other approved channels: %d videos listed", n)
     if fetcher.blocked:
         log.warning("YouTube refused listings from this server this run; using the videos we have")
 
 
+# ---------------- useful or useless ----------------
+def approved():
+    return {x.strip() for x in (ROOT / "approved.txt").read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")}
+
+
+def candidate(r, ok):
+    """Gates 1 and 2: an approved maker, and not a lecture / trailer / news item / school lesson / shouting title."""
+    import fetcher
+    t = r["title"]
+    return r["channel"] in ok and not (NOT_FOR_HOME.search(t) or fetcher.CURRICULUM.search(t) or fetcher.clickbait(t) or fetcher.promo(r))
+
+
+def rate(budget):
+    """Look up likes / dislikes of approved makers' videos: never rated first, every channel getting its turn."""
+    import urllib.error, urllib.request
+    from concurrent.futures import ThreadPoolExecutor
+    import db
+    ok = approved()
+    old = time.time() - RATE_AGAIN_DAYS * 86400
+    todo = [r["id"] for r in db.q("""
+        SELECT v.id, v.channel, v.title, v.duration, r.ts, ROW_NUMBER() OVER (PARTITION BY v.channel, r.ts IS NULL ORDER BY v.views DESC) AS turn
+        FROM videos v LEFT JOIN ratings r ON r.id = v.id
+        WHERE v.embeddable=1 AND v.title IS NOT NULL AND v.views >= ? AND (r.ts IS NULL OR r.ts < ?)
+          AND v.source NOT IN ('hist_channel', 'channel', 'watched')
+        ORDER BY r.ts IS NOT NULL, turn""", (MIN_VIEWS, old)) if candidate(r, ok)]
+    stop = []
+
+    def one(i_vid):
+        i, vid = i_vid
+        time.sleep(max(0, t0 + i * 0.62 - time.time()))       # 100 a minute at most
+        if stop:
+            return
+        try:
+            req = urllib.request.Request(f"https://returnyoutubedislikeapi.com/votes?videoId={vid}", headers={"User-Agent": "Mozilla/5.0"})
+            d = json.loads(urllib.request.urlopen(req, timeout=15).read())
+            return vid, int(d.get("likes") or 0), int(d.get("dislikes") or 0), int(d.get("viewCount") or 0), time.time()
+        except urllib.error.HTTPError as ex:
+            if ex.code == 429:
+                stop.append(1)                                # over the limit: carry on next run
+            elif ex.code in (400, 404):
+                return vid, 0, 0, 0, time.time()
+        except Exception:
+            pass
+
+    t0 = time.time()
+    with ThreadPoolExecutor(6) as ex:
+        got = [r for r in ex.map(one, enumerate(todo[:budget])) if r]
+    with db.conn() as c:
+        c.executemany("INSERT OR REPLACE INTO ratings VALUES (?,?,?,?,?)", got)
+    log.info("rated %d videos%s, %d still waiting", len(got), " (limit reached)" if stop else "", len(todo) - len(got))
+
+
+def rating(likes, dislikes, views):
+    """(passes the bar?, score to rank by). Approval counts most, likes per view second; the number of views not at all."""
+    approval = (likes + 0.97 * 50) / (likes + dislikes + 50)  # few votes: pulled toward ordinary
+    per_1000 = 1000 * likes / views
+    return approval >= MIN_APPROVAL and per_1000 >= MIN_LIKES, 100 * approval + min(per_1000, 60) / 60
+
+
 # ---------------- what the app downloads ----------------
 def export_site(site):
-    import numpy as np
-    import db, embed, fetcher
-    rows = db.q("""SELECT id, topic, source, title, channel, channel_url, duration, views, upload_date FROM videos
-                   WHERE embeddable=1 AND enriched != -1 AND title IS NOT NULL
-                   AND source NOT IN ('hist_channel', 'channel', 'watched')   -- from your old YouTube history / your searches: not library
-                   AND id NOT IN (SELECT video_id FROM history)""")
-    n_all = len(rows)
-    rows = [r for r in rows if not fetcher.promo(r) and not fetcher.CURRICULUM.search(r["title"] or "")]   # no promos / school lessons
-    log.info("left out %d promo / trailer videos", n_all - len(rows))
-    adult, n_all = adult_filter(), len(rows)
-    rows = [r for r in rows if not adult(r)]
-    log.info("left out %d adult videos", n_all - len(rows))
-    emb = embed.embeddings([(r["id"], embed.text_of(r)) for r in rows])
-    E = np.stack([emb[r["id"]] for r in rows]).astype(np.float32)
+    import db, fetcher
+    rows = db.q("""SELECT v.id, v.title, v.channel, v.duration, v.views, v.upload_date, r.likes, r.dislikes, r.views AS rviews
+                   FROM videos v LEFT JOIN ratings r ON r.id = v.id
+                   WHERE v.embeddable=1 AND v.enriched != -1 AND v.title IS NOT NULL AND v.views >= ?
+                   AND v.source NOT IN ('hist_channel', 'channel', 'watched')   -- your old YouTube history / your searches: not library
+                   AND v.id NOT IN (SELECT video_id FROM history)""", (MIN_VIEWS,))
+    n_all, adult = len(rows), adult_filter()
+    rows = [r for r in rows if not fetcher.promo(r) and not adult(r)]
+    log.info("%d videos with %d+ views, %d of them left out (adult or promo)", n_all, MIN_VIEWS, n_all - len(rows))
 
-    # must-watch channels: topic as listed in essentials.txt now (so relabelling a channel there applies to its old videos)
-    ess = {url.rstrip("/"): topic for url, topic in fetcher.essentials()}
+    ok = approved()
+    useful, useless, waiting = [], [], 0
     for r in rows:
-        if r["source"] == "essential" and (r["channel_url"] or "").rstrip("/") in ess:
-            r["topic"] = ess[r["channel_url"].rstrip("/")]
-    # subscriptions pinned to a topic in subscriptions.txt ("@handle | Personal Growth")
-    pinned = fetcher.pinned_topics()
-    for r in rows:
-        if r["channel"] in pinned:
-            r["topic"] = pinned[r["channel"]]
-    # one topic per video. Videos from topic searches / must-watch channels / pinned subscriptions keep theirs.
-    # Every other video is sorted by its 20 most similar videos whose topic is known (similarity-weighted vote).
-    # If the vote is split or nothing similar is known, the video stays under "Not sorted yet":
-    # better that than the wrong topic.
-    cats = list(fetcher.CATEGORIES)
-    En = E / (np.linalg.norm(E, axis=1, keepdims=True) + 1e-9)
-    lab = [i for i, r in enumerate(rows) if r["topic"] in fetcher.CATEGORIES and r["topic"] not in SOURCE_ONLY_TOPICS]
-    unl = [i for i, r in enumerate(rows) if r["topic"] not in fetcher.CATEGORIES]
-    lab_cat = np.array([cats.index(rows[i]["topic"]) for i in lab])
-    L = En[lab]
-    k = min(KNN, len(lab))
-    featured_names = fetcher.featured_channels()           # featured podcasts/talks: never dropped, best guess wins
-    for s0 in range(0, len(unl), 2000):
-        chunk = unl[s0:s0 + 2000]
-        S_ = En[chunk] @ L.T
-        top = np.argpartition(-S_, k - 1, axis=1)[:, :k]
-        for j, i in enumerate(chunk):
-            nb = top[j]
-            sims = S_[j, nb]
-            votes = np.zeros(len(cats))
-            np.add.at(votes, lab_cat[nb], np.maximum(sims, 0))
-            best = int(votes.argmax())
-            share = votes[best] / (votes.sum() or 1)
-            sure = share >= KNN_MIN_SHARE and sims.max() >= KNN_MIN_SIM
-            rows[i]["topic"] = cats[best] if sure or rows[i]["channel"] in featured_names else UNSORTED
-    n_un = sum(r["topic"] == UNSORTED for r in rows)
-    log.info("topics: %d known, %d sorted by vote, %d left unsorted",
-             len(lab), len(unl) - n_un, n_un)
+        if not candidate(r, ok):
+            useless.append(r)
+        elif not r["likes"]:
+            waiting += 1                                      # not rated yet, or its likes are hidden
+        else:
+            passes, r["score"] = rating(r["likes"], r["dislikes"], max(r["views"], r["rviews"] or 0))
+            (useful if passes else useless).append(r)
+    useful.sort(key=lambda r: -r["score"])
+    useless.sort(key=lambda r: -r["views"])
 
     site.mkdir(parents=True, exist_ok=True)
     for name in ("index.html", "icon.png"):
         shutil.copy(ROOT / "site" / name, site / name)
     gen = int(time.time())
-    export_library(site, gen, cats, rows, featured_names)
+    dump = lambda name, x: (site / name).write_text(json.dumps(x, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    lib = {"generated": gen, "waiting": waiting, "cols": ["id", "title", "channel", "duration"]}
+    for name, rr in (("useful", useful), ("useless", useless)):
+        (site / name).mkdir(exist_ok=True)
+        files = []
+        for i in range(0, len(rr), CHUNK):
+            files.append(f"{name}/{i // CHUNK}.json")
+            dump(files[-1], [[r["id"], r["title"], r["channel"], r["duration"]] for r in rr[i:i + CHUNK]])
+        lib[name] = {"count": len(rr), "files": files}
+    dump("library.json", lib)
+    log.info("useful %d (from %d makers), useless %d, waiting for a rating %d", len(useful), len({r["channel"] for r in useful}), len(useless), waiting)
 
     # state for all your devices: everything you watched (newest first) and your queue
     hist = {}
@@ -256,47 +309,6 @@ def adult_filter():
         raise RuntimeError("const ADULT not found in site/index.html: refusing to publish an unfiltered library")
     rx = re.compile(m.group(1), re.I)
     return lambda r: bool(rx.search(f"{r['title'] or ''} | {r['channel'] or ''}"))
-
-
-def age_days(d):
-    """Age from the (approximate) upload date, or None."""
-    try:
-        return max(0, int((time.time() - time.mktime(time.strptime(str(d), "%Y%m%d"))) // 86400))
-    except ValueError:
-        return None
-
-
-def export_library(site, gen, cats, rows, featured):
-    """Everything you can watch: one file per domain, the counts, and a random mix for the home page."""
-    import fetcher
-    lib = site / "lib"
-    lib.mkdir(parents=True, exist_ok=True)
-    # home = 0 keeps shouting titles and sleep / ambience videos off the home page (search still finds them)
-    pack = lambda r: [r["id"], r["title"], r["channel"], r["duration"], r["views"], age_days(r["upload_date"]),
-                      0 if fetcher.clickbait(r["title"]) or fetcher.filler(r) else 1]
-    groups = defaultdict(list)
-    for r in sorted(rows, key=lambda r: -(r["views"] or 0)):
-        groups[r["topic"]].append(pack(r))
-    dump = lambda name, x: (site / name).write_text(json.dumps(x, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
-    domains, mix, rest = [], [], []
-    for n, (key, name) in enumerate([(c, c) for c in cats if groups[c]] + [(UNSORTED, "Not sorted yet")]):
-        if not groups[key]:
-            continue
-        dump(f"lib/{n}.json", groups[key])
-        domains.append({"name": name, "count": len(groups[key]), "file": f"lib/{n}.json"})
-        if key != UNSORTED:
-            good = [v + [name] for v in groups[key] if v[6]]
-            random.shuffle(good)
-            mix += good[:MIX_PER_DOMAIN]
-            rest += good[MIX_PER_DOMAIN:]
-    random.shuffle(rest)
-    mix += [v for v in rest if v[2] in featured][:MIX_FEATURED]
-    mix += [v for v in rest if v[2] not in featured and v[5] is not None and v[5] <= 30][:MIX_NEW]
-    total = sum(d["count"] for d in domains)
-    cols = ["id", "title", "channel", "duration", "views", "age", "home"]
-    dump("library.json", {"generated": gen, "total": total, "cols": cols, "featured": sorted(featured), "domains": domains})
-    dump("mix.json", mix)
-    log.info("library: %d videos, mix of %d | %s", total, len(mix), ", ".join(f"{d['name']} {d['count']}" for d in domains))
 
 
 if __name__ == "__main__":

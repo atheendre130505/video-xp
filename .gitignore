@@ -12,6 +12,8 @@ __pycache__/
 site/feed.json
 site/library.json
 site/lib/
+site/useful/
+site/useless/
 site/state.json
 site/catalog.*
 site/pca.bin

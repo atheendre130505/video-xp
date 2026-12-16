@@ -1,0 +1,246 @@
+# The barrier: only channels on this list can be "Useful" (the home page). Everything else is "Useless", whatever its views.
+# One channel name per line, exactly as YouTube shows it. Delete a line to drop a channel, add one to let it in.
+# Channels in essentials.txt are crawled completely; they still need a line here. Being here is not enough on its own:
+# each video must also be in English, have 10,000+ views, not be a lecture / trailer / news item, and be rated well.
+
+# --- art, craft, design, architecture
+Great Art Explained
+Art History Explained
+HENI Talks
+The Museum of Modern Art
+The Met
+The Art Assignment
+The National Gallery
+Tate
+Victoria and Albert Museum
+Louisiana Channel
+Art21
+NOWNESS
+Aeon Video
+Great Big Story
+The New Yorker
+Solar Sands
+Shawn Grenier | The Canvas
+Baumgartner Restoration
+Perspective
+Craft in America
+ProcessX
+Process Maestro
+How It's Made
+Inside Japanese Factories
+Dylan Iwakuni
+Shoyan Japanese Carpenter
+Nokogiri Japan | Japanese Master Carpenter
+H Carpenter
+ISHITANI FURNITURE
+Woodworking Studio
+AKHIRA-traditional woodworking-
+YASUHIRO TV
+SUIGENKYO
+Sashimono Studio
+theo jansen
+Beau Miles
+The B1M
+Stewart Hicks
+The Aesthetic City
+NEVER TOO SMALL
+Not Just Bikes
+Architectural Digest
+
+# --- film, stories, games
+Every Frame a Painting
+Nerdwriter1
+Lessons from the Screenplay
+Thomas Flight
+Like Stories of Old
+Now You See It
+kaptainkristian
+CinemaTyler
+StudioBinder
+In Depth Cine
+Patrick (H) Willems
+Accented Cinema
+FilmSpeak
+Spikima Movies
+Karsten Runquist
+Broey Deschanel
+Skip Intro
+Captain Disillusion
+Folding Ideas
+Lindsay Ellis
+ContraPoints
+Great Books Explained
+Overly Sarcastic Productions
+Jacob Geller
+Game Maker's Toolkit
+Design Doc
+/noclip
+Razbuten
+NeverKnowsBest
+NakeyJakey
+Ahoy
+Masahiro Sakurai on Creating Games
+
+# --- music
+Polyphonic
+Listening In
+Middle 8
+Volksgeist
+Adam Neely
+12tone
+David Bennett
+David Bennett Music Theory
+Rick Beato
+8-bit Music Theory
+Nahre Sol
+
+# --- history, humanities, language, belief
+LEMMiNO
+fern
+Kaz Rowe
+hochelaga
+BobbyBroccoli
+Defunctland
+Historically
+History Time
+Kings and Generals
+Epic History
+Fall of Civilizations
+OverSimplified
+Extra History
+History Matters
+Historia Civilis
+toldinstone
+Stefan Milo
+Ancient Americas
+Ken Burns
+American Experience | PBS
+American Masters PBS
+PBS America
+PBS Documentaries
+FRONTLINE PBS | Official
+DW Documentary
+60 Minutes
+CBS Sunday Morning
+BBC Ideas
+Vox
+Johnny Harris
+CGP Grey
+Tom Scott
+RealLifeLore
+Atlas Pro
+Wendover Productions
+Half as Interesting
+PolyMatter
+CaspianReport
+NativLang
+Langfocus
+RobWords
+ReligionForBreakfast
+Let's Talk Religion
+UsefulCharts
+Tasting History with Max Miller
+Ethan Chlebowski
+Adam Ragusea
+Insider Food
+Anthony Bourdain Parts Unknown
+YesChef
+
+# --- ideas
+Pursuit of Wonder
+exurb1a
+Einzelgänger
+Sisyphus 55
+Aperture
+Academy of Ideas
+Then & Now
+Eternalised
+The Living Philosophy
+The School of Life
+After Skool
+Alex O'Connor
+TED
+TED-Ed
+Practical Psychology
+Better Than Yesterday
+Joseph Everett - WIL
+
+# --- nature and space
+BBC Earth
+Terra Mater
+Nature on PBS
+National Geographic
+PBS Eons
+Natural World Facts
+Curious Archive
+Lindsay Nikole
+Journey to the Microcosmos
+melodysheep
+Epic Spaceman
+Cool Worlds
+PBS Space Time
+Astrum
+History of the Universe
+ScienceClic English
+
+# --- science, maths, engineering
+Veritasium
+Vsauce
+Kurzgesagt – In a Nutshell
+minutephysics
+Domain of Science
+NOVA PBS Official
+Be Smart
+AsapSCIENCE
+Seeker
+Real Science
+Quanta Magazine
+Steve Mould
+Mark Rober
+SmarterEveryDay
+NileRed
+Periodic Videos
+Physics Explained
+FloatHeadPhysics
+3Blue1Brown
+Numberphile
+Stand-up Maths
+Tibees
+Sebastian Lague
+Ben Eater
+Artem Kirsanov
+Fireship
+AI Explained
+Branch Education
+Animagraffs
+Jared Owen
+Primal Space
+Technology Connections
+Practical Engineering
+Real Engineering
+The Efficient Engineer
+Engineering Explained
+Cleo Abram
+WIRED
+
+# --- money and business
+ColdFusion
+Business Casual
+MagnatesMedia
+How Money Works
+Modern MBA
+Economics Explained
+Bloomberg Originals
+CNBC
+The Plain Bagel
+Patrick Boyle
+Ben Felix
+Two Cents
+Newsthink
+Jack Chapple
+
+# --- long conversations (featured)
+PowerfulJRE
+Lex Fridman
+Nikhil Kamath
+Raj Shamani

@@ -1,5 +1,5 @@
 # "Must watch" sources: well-regarded educational / artistic channels, by topic.
-# One per line:  @handle | Topic     Their most popular + recent videos feed the 1-in-5 "essential" slot.
+# One per line:  @handle | Topic   Their most popular and newest videos are listed; a channel also needs a line in approved.txt.
 # Edit freely (picked up on the next cloud run). Lines starting with # are ignored.
 @3blue1brown | Math
 @numberphile | Math
@@ -44,3 +44,62 @@
 @GeologyHub | Earth & Climate
 @TastingHistory | Food Science
 @theschooloflifetv | Personal Growth
+# Artful, well-made channels (added 2026-12-16)
+@LikeStoriesofOld | Film
+@ThomasFlight | Film
+@nowyouseeit | Film
+@kaptainkristian | Film
+@CinemaTyler | Film
+@StudioBinder | Film
+@InDepthCine | Film
+@CaptainDisillusion | Film
+@thelouisianachannel | Art
+@art21org | Art
+@tate | Art
+@nationalgallery | Art
+@vamuseum | Art
+@HENITalks | Art
+@theartassignment | Art
+@themuseumofmodernart | Art
+@SolarSands | Art
+@nowness | Art
+@BaumgartnerRestoration | Art
+@aeonvideo | Humanities
+@greatbigstory | Humanities
+@newyorker | Humanities
+@BBCIdeas | Humanities
+@Vox | Humanities
+@TomScottGo | Humanities
+@JacobGeller | Game Design
+@Polyphonic | Music
+@ListeningIn | Music
+@Middle8 | Music
+@Volksgeist | Music
+@DavidBennettPiano | Music
+@melodysheep | Space
+@EpicSpaceman | Space
+@CoolWorldsLab | Space
+@HistoryoftheUniverse | Space
+@LEMMiNO | History
+@KazRowe | History
+@BobbyBroccoli | History
+@Defunctland | History
+@hochelaga | Religion & Mythology
+@PursuitofWonder | Philosophy
+@exurb1a | Philosophy
+@DylanIwakuni | Craftsmanship
+@processx | Craftsmanship
+@CraftinAmerica | Craftsmanship
+@BeauMiles | Craftsmanship
+@TheB1M | Architecture & Design
+@NotJustBikes | Architecture & Design
+@NeverTooSmall | Architecture & Design
+@BBCEarth | Nature
+@naturalworldfacts | Nature
+@CuriousArchive | Nature
+@SebastianLague | Computer Science
+@JohnnyHarris | Geopolitics
+@Animagraffs | Engineering
+@JaredOwen | Engineering
+@BranchEducation | Engineering
+@TechnologyConnections | Engineering
