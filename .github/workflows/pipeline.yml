@@ -53,6 +53,16 @@ jobs:
           VXP_PASSPHRASE: ${{ secrets.VXP_PASSPHRASE }}
         run: python code/pipeline.py --data data --site site
       - if: steps.ready.outputs.ok == 'true'
+        name: Save channels subscribed / unsubscribed in the app (channels.txt)
+        run: |
+          cd code
+          if ! git diff --quiet -- channels.txt; then
+            git config user.name "video-xp bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add channels.txt && git commit -q -m "Channels subscribed / unsubscribed in the app"
+            for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+          fi
+      - if: steps.ready.outputs.ok == 'true'
         name: Save encrypted database (data branch keeps one commit, so it doesn't grow)
         run: |
           cd data

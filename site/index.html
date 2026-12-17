@@ -46,7 +46,7 @@
   body.ad #adpill { display:block; }
   #after { position:fixed; inset:0; z-index:2; display:none; align-items:center; justify-content:center; pointer-events:none; }
   body.after #after { display:flex; }
-  #after .in { pointer-events:auto; text-align:center; width:min(420px, 62vw); }
+  #after .in { pointer-events:auto; text-align:center; width:min(900px, 90vw); max-height:92vh; overflow:auto; }
   #after img { width:min(320px, 46vw); max-height:36vh; object-fit:cover; aspect-ratio:16/9; border-radius:12px; display:block; margin:8px auto 10px; }
   #after .t { font-weight:500; font-size:16px; margin-bottom:14px; } #after .btn { margin:0 4px; }
   #toast { position:fixed; left:50%; bottom:76px; transform:translateX(-50%); z-index:20; padding:10px 18px; border-radius:8px;
@@ -76,6 +76,26 @@
   .ends { display:flex; justify-content:center; gap:12px; margin:36px 0 8px; }
   .btn { height:38px; padding:0 16px; border-radius:19px; background:var(--chip); font-weight:500; } .btn:hover { background:var(--hover); }
   .btn.pri { background:#f1f1f1; color:#0f0f0f; } .btn.pri:hover { background:#d0d0d0; }
+  .card .about { -webkit-line-clamp:2; font-size:13px; color:var(--dim); margin-top:4px; } .card .about.open { -webkit-line-clamp:unset; }
+  .ch { color:var(--dim); text-align:left; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ch:hover { color:var(--fg); }
+  .m .ch { display:inline; }
+  .btn.sub { background:#f1f1f1; color:#0f0f0f; } .btn.sub:hover { background:#d0d0d0; } .btn.sub.on { background:var(--chip); color:var(--fg); }
+  .btn.sub.on:hover { background:var(--hover); }
+  a.btn { display:inline-grid; place-items:center; text-decoration:none; color:inherit; }
+  .chans { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:8px 16px; max-width:1100px; }
+  .chans .row { display:flex; align-items:center; gap:10px; min-width:0; } .chans .row .ch { flex:1; color:var(--fg); font-size:15px; padding:6px 0; }
+  /* the player's Up next panel (U), like the column beside a video on youtube.com */
+  #upnext { position:fixed; top:0; right:0; bottom:0; z-index:4; width:min(420px, 94vw); background:rgba(15,15,15,.97); overflow:auto;
+            padding:16px 14px 40px; box-sizing:border-box; transform:translateX(105%); transition:transform .2s; }
+  body.panel #upnext { transform:none; }
+  #upnext h3 { font-size:16px; line-height:22px; margin:2px 0 6px; } #upnext .who { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  #upnext .who .ch { flex:1; color:var(--fg); font-weight:500; } #upnext h4 { margin:18px 0 10px; font-size:15px; }
+  #upnext .li, #after .li { margin-bottom:10px; gap:10px; } #upnext .li .pic, #after .li .pic { flex:0 0 160px; width:160px; border-radius:8px; }
+  #upnext .li .t { font-size:14px; line-height:20px; } #upnext .close { position:absolute; right:10px; top:10px; width:36px; height:36px; border-radius:50%; font-size:20px; }
+  #upnext .close:hover { background:var(--chip); }
+  #after .ups { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:14px; text-align:left; margin-top:22px; }
+  #after .ups .t { font-size:13.5px; line-height:19px; margin:6px 0 2px; cursor:pointer; } #after .ups .pic { border-radius:8px; cursor:pointer; }
+  .li .add { position:static; opacity:1; flex:none; background:var(--chip); }
   .vids { max-width:860px; } .vid { padding:16px 0; border-bottom:1px solid #272727; }
   .vt { display:flex; align-items:flex-start; gap:12px; } .vt .t { flex:1; text-align:left; font-size:18px; line-height:25px; font-weight:500; }
   .vt .t:hover { text-decoration:underline; text-underline-offset:3px; } .vid .add { position:static; opacity:1; flex:none; background:var(--chip); }
@@ -89,7 +109,7 @@
   .hint { color:var(--dim); }
   .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:34px 16px; } .cards.one { margin-bottom:30px; grid-auto-rows:0; row-gap:0; overflow:hidden; grid-template-rows:auto; }
   .card { position:relative; min-width:0; }
-  .pic { position:relative; display:block; width:100%; background:#1c1c1c; border-radius:12px; overflow:hidden; aspect-ratio:16/9; }
+  .pic { position:relative; display:block; cursor:pointer; width:100%; background:#1c1c1c; border-radius:12px; overflow:hidden; aspect-ratio:16/9; }
   .pic img { width:100%; height:100%; object-fit:cover; display:block; } .card:hover .pic, .li:hover .pic { border-radius:4px; } .pic { transition:border-radius .2s; }
   .len { position:absolute; right:8px; bottom:8px; background:rgba(0,0,0,.8); color:#fff; border-radius:4px; padding:1px 5px; font-size:12px; font-weight:500; }
   .bar { position:absolute; left:0; right:0; bottom:0; height:4px; background:rgba(255,255,255,.3); } .bar i { display:block; height:100%; background:var(--red); }
@@ -127,11 +147,13 @@
 <div id="after"><div class="in"></div></div>
 <div class="ctl" id="left">
   <button id="back" title="Back to the videos (Esc or H)"><svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>Back</button>
+  <button id="upBtn" title="Up next (U)"><svg viewBox="0 0 24 24"><path d="M3 5h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm13 0v8l6-4z"/></svg>Up next</button>
   <button id="next" title="Next in your queue (N)" hidden><svg viewBox="0 0 24 24"><path d="M6 18l8.500-6L6 6v12zM16 6v12h2V6z"/></svg>Next in queue</button></div>
 <div class="ctl" id="mid"><button id="pp" title="Pause / play (Space)" aria-label="Pause or play"></button></div>
 <div class="ctl" id="right">
   <button id="cc" title="Captions (C)">CC</button>
   <button id="fs" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button></div>
+<div id="upnext"></div>
 <div id="adpill">Ad · use YouTube’s “Skip” button in the video</div>
 <div id="home">
   <div id="top">
@@ -143,6 +165,7 @@
   <div id="nav">
     <button data-go=""><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</button>
     <button data-go="queue"><svg viewBox="0 0 24 24"><path d="M3 10h11v2H3zm0-4h11v2H3zm0 8h7v2H3zm13-1v8l6-4z"/></svg>Queue<b id="qn"></b></button>
+    <button data-go="channels"><svg viewBox="0 0 24 24"><path d="M10 18v-6l5 3-5 3zm7-15H7v1h10V3zm3 3H4v1h16V6zm2 3H2v12h20V9zM3 10h18v10H3V10z"/></svg>Subscriptions</button>
     <button data-go="history"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2 4.900l-1.400 1.400A9 9 0 1 0 13 3zm-1 5v5l4.300 2.500.7-1.200-3.500-2.100V8z"/></svg>History</button>
     <p><a href="https://github.com/atheendre130505/video-xp/edit/main/channels.txt" target="_blank" rel="noopener">Add or remove channels</a></p></div>
   <div id="main">
@@ -192,7 +215,7 @@ async function getJson(file) {
 let meta = LS.get("meta", {});                         // id -> {t, c, d} of queued videos
 function known(id) {
   const m = [meta[id], progress[id]].find(x => x && x.t);
-  return V.get(id) || (m ? { id, title: m.t, channel: m.c || "", dur: m.d } : null);
+  return V.get(id) || byId.get(id) || (m ? { id, title: m.t, channel: m.c || "", dur: m.d, cid: m.ch || "" } : null);
 }
 const video = id => known(id) || { id, title: "Title not known", channel: "", dur: 0 };
 
@@ -204,7 +227,7 @@ function saveQueue(ids, remoteTs) {
   queue = remoteTs ? { ts: remoteTs, ids, sent: true } : { ts: now(), ids, sent: false };
   LS.set("queue", queue);
   const m = {};
-  for (const id of ids) { const v = known(id); if (v) m[id] = { t: v.title, c: v.channel, d: v.dur }; }
+  for (const id of ids) { const v = known(id); if (v) m[id] = { t: v.title, c: v.channel, d: v.dur, ch: v.cid || "" }; }
   meta = m; LS.set("meta", meta);
   if (!remoteTs) { clearTimeout(queueT); queueT = setTimeout(sendQueue, 1200); }
 }
@@ -247,32 +270,52 @@ function nextInQueue(id) { const ids = queued(), i = ids.indexOf(id); return (i 
 // (videos.py), each with the start of its description. No ratings, no view counts: mixed, at most 2 of a channel per page.
 // Left out: adult, trailers, live streams, music videos, news items and the like (NOT_FOR_HOME), watched or shown in the last 3 days.
 const NOT_FOR_HOME = /\b(?:official (?:music )?(?:video|audio|mv)|music video|lyrics?|trailer|teaser|live ?stream\w*|premiere|bloopers|giveaway|unboxing|asmr|reacts?|reaction|breaking news|press conference|earnings (?:call|season)|stocks? to buy|audiobook|webinar|q ?& ?a|subscribers|channel update)\b/i;
+// clickbait and made-for-views titles; the cloud job (videos.py) reads this line too, so keep it on one line
+const BAIT = /\b(?:you won'?t believe|shocking|insane(?:ly)?|gone wrong|exposed|destroy(?:s|ed)|reacts?|reacting|reaction|pranks?|try not to|compilation|giveaway|omg|wtf|mukbang|asmr|last to (?:leave|stop)|i spent \d+|tier list|ranking every|cringe|(?:youtube|internet|celebrity) drama|gossip|caught on camera|you need to see|must (?:watch|see)|watch (?:before|till|until) the end|not clickbait|for the first time|(?:better|worse|crazier|bigger) than (?:i|you|we) (?:thought|expected)|i can'?t believe|no idea how|proof (?:that )?\w+ (?:have|are)|(?:hearing|testimony) live|(?:senate|congressional|court) hearing|testimony on|press conference|live:)\b|\b(?:live|full) (?:stream|event)\b|[(\[]live[)\]]|#shorts?\b|!{2,}|\?!/i;
 
 const PER_CHANNEL = 2, BATCH = 36;
 let offered = LS.get("offered", {});                   // id -> when it was shown
 for (const id in offered) if (offered[id] < now() - 3 * 86400) delete offered[id];
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-let vids = null, vidsAt = 0;                           // videos.json, loaded again after an hour
+let vids = null, vidsAt = 0, byId = new Map();          // videos.json, loaded again after an hour
+// rows: home videos [id, title, channel, seconds, summary, channel id, Up next]; more: [id, title, channel, seconds, channel id] of
+// videos that are only in some video's Up next. Up next = YouTube's own list beside that video, content-filtered (videos.py).
 async function cloudVideos() {
   if (vids && now() - vidsAt < 3600) return vids;
   try {
-    vids = (await getJson("videos.json")).rows.map(([id, title, channel, dur, about]) => ({ id, title: title || "", channel: channel || "", dur, about: about || "" }));
+    const d = await getJson("videos.json");
+    const all = [...d.rows.map(([id, title, channel, dur, about, cid, rel]) => ({ id, title: title || "", channel: channel || "", dur, about: about || "", cid: cid || "", rel: rel || [], home: 1 })),
+                 ...(d.more || []).map(([id, title, channel, dur, cid]) => ({ id, title: title || "", channel: channel || "", dur, cid: cid || "", rel: [], home: 0 }))];
+    for (const v of all) v.rel = v.rel.map(i => all[i]).filter(Boolean);
+    vids = all; byId = new Map(all.map(v => [v.id, v]));
     vidsAt = now();
   } catch (e) { console.warn("videos.json", e.message); if (!vids) throw e; }
   return vids;
 }
-const fits = v => v.dur > 180 && !NOT_FOR_HOME.test(v.title) && !adult(v) && !progress[v.id] && !offered[v.id] && !broken.has(v.id);
+const clean = v => !adult(v) && !BAIT.test(v.title) && !NOT_FOR_HOME.test(v.title) && !broken.has(v.id);       // the content filters
+const fits = v => v.home && v.dur > 180 && clean(v) && !progress[v.id] && !offered[v.id];
+// your taste: channels whose videos you watch through count for more, ones you leave in the first minutes for less
+function taste() {
+  const w = {};
+  for (const p of Object.values(progress)) {
+    if (!p.c || !p.d) continue;
+    const f = (p.pos || 0) / p.d;
+    w[p.c] = (w[p.c] || 0) + (f > 0.6 ? 1 : f < 0.15 && p.pos < 180 ? -1 : 0.3);
+  }
+  return w;
+}
 async function makeBatch() {
-  const all = await cloudVideos();
-  const draw = () => {                                 // a random mix each time, not too many of one channel
+  const all = await cloudVideos(), t = taste();
+  const weight = v => Math.max(0.25, Math.min(4, 1 + 0.5 * (t[v.channel] || 0))) * (subscribed(v.cid) ? 1.5 : 1);
+  const draw = () => {                                 // a random mix, leaning to your taste, not too many of one channel
     const perCh = {};
-    return shuffle(all.filter(fits))
+    return all.filter(fits).map(v => [Math.random() ** (1 / weight(v)), v]).sort((a, b) => b[0] - a[0]).map(x => x[1])
       .filter(v => (perCh[v.channel] = (perCh[v.channel] || 0) + 1) <= PER_CHANNEL).slice(0, BATCH);
   };
   let out = draw();
   if (out.length < 12) { offered = {}; out = draw(); }  // been through them all: start over until the next run brings others
   if (!out.length) throw new Error("no videos");
-  return out.map(v => ({ id: v.id, title: v.title, channel: v.channel, dur: v.dur, about: v.about }));
+  return out;
 }
 // the next batch is prepared while you look at this one, so → is instant
 const B = { list: [], i: 0 };
@@ -298,8 +341,8 @@ async function turn(by) {                              // the two arrows
   B.i += by; $("#main").scrollTop = 0; render();
 }
 
-// ---------------- search: only the videos the app already has (your channels' videos, your history and queue) ----------------
-// Nothing is sent anywhere: YouTube isn't searched. Every word must appear in the title, the summary or the channel's name;
+// ---------------- search: the videos the app has (your channels' videos, their Up next lists, your history and queue) ----------------
+// Nothing is sent anywhere. (A web page can't read YouTube's search results: YouTube doesn't let other sites do that.) Every word must appear in the title, the summary or the channel's name;
 // matches in the title come first.
 async function searchHtml(q) {
   if (ADULT.test(q)) return `<h1>Adult content is off</h1><p class="hint">This search isn’t run. Try other words.</p>`;
@@ -310,12 +353,12 @@ async function searchHtml(q) {
   for (const id of queued()) if (!pool.has(id) && known(id)) pool.set(id, known(id));
   const words = q.toLowerCase().split(/\s+/).filter(Boolean), inTitle = [], elsewhere = [];
   for (const v of pool.values()) {
-    if (broken.has(v.id) || adult(v)) continue;
+    if (!clean(v)) continue;
     const t = v.title.toLowerCase(), all_ = `${t} ${(v.about || "").toLowerCase()} ${(v.channel || "").toLowerCase()}`;
     if (words.every(w => all_.includes(w))) (words.every(w => t.includes(w)) ? inTitle : elsewhere).push(v);
   }
   const hits = [...inTitle, ...elsewhere];
-  if (!hits.length) return `<h1>Nothing found</h1><p class="hint">Search looks only through the ${num(pool.size)} videos the app has now: this round of your channels' videos, your history and your queue. A new round of your channels' videos comes a few times a day.</p>`;
+  if (!hits.length) return `<h1>Nothing found</h1><p class="hint">Search looks only through the ${num(pool.size)} videos the app has now: this round of your channels' videos and the videos in their Up next lists, your history and your queue. A new round of your channels' videos comes a few times a day.</p>`;
   return `<h1>${num(hits.length)} found <span class="hint" style="font-size:14px;font-weight:400">in the ${num(pool.size)} videos the app has now</span></h1>${cards(hits.slice(0, shown))}${more(hits.length)}`;
 }
 
@@ -335,13 +378,18 @@ const playing = () => view() === "play";
 
 const inQueue = id => queue.ids.includes(id);
 const addBtn = v => `<button class="add ${inQueue(v.id) ? "in" : ""}" data-add="${esc(v.id)}" title="${inQueue(v.id) ? "Remove from queue" : "Add to queue"}" aria-label="Queue">${inQueue(v.id) ? I.tick : I.plus}</button>`;
-// a video in a list: its title (tap to play), length, and what it's about; no thumbnail
-const row = v => { const p = progress[v.id], at = p && !atEnd(p) && p.pos > 5 ? ` · watched to ${clock(p.pos)}` : p && atEnd(p) ? " · watched" : "";
-  return `<div class="vid"><div class="vt"><button class="t" data-play="${esc(v.id)}">${esc(v.title)}</button>${addBtn(v)}</div>
-    <div class="m">${v.dur ? clock(v.dur) : ""}${at}</div>${v.about ? `<p class="about" data-more-about>${esc(v.about)}</p>` : v.about === "" ? `<p class="about none">No description from the creator.</p>` : ""}</div>`; };
-const card = row;
-const cards = vs => `<div class="vids">${vs.map(row).join("")}</div>`;
-const GHOSTS = `<div class="vids">${`<div class="vid ph"><u></u><u style="width:30%"></u><u style="width:90%"></u></div>`.repeat(8)}</div>`;
+// a video: thumbnail, title, channel (tap: its page), and the start of its description (tap: all of it)
+const thumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`;
+const chBtn = v => v.cid ? `<button class="ch" data-ch="${esc(v.cid)}">${esc(v.channel)}</button>` : esc(v.channel || "");
+function pic(v) {
+  const p = progress[v.id], pct = p && p.d ? Math.min(100, Math.round(100 * (atEnd(p) ? 1 : (p.pos || 0) / p.d))) : 0;
+  return `<div class="pic" data-play="${esc(v.id)}"><img loading="lazy" src="${thumb(v.id)}" alt="">${v.dur ? `<span class="len">${clock(v.dur)}</span>` : ""}${pct > 2 ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}</div>`;
+}
+const card = v => { V.set(v.id, v); return `<div class="card">${pic(v)}${addBtn(v)}<div class="t" data-play="${esc(v.id)}" title="${esc(v.title)}">${esc(v.title)}</div>
+    <div class="m">${chBtn(v)}</div>${v.about ? `<p class="about" data-more-about>${esc(v.about)}</p>` : ""}</div>`; };
+const line = v => { V.set(v.id, v); return `<div class="li">${pic(v)}<div class="x"><div class="t" data-play="${esc(v.id)}">${esc(v.title)}</div><div class="m">${chBtn(v)}</div></div>${addBtn(v)}</div>`; };
+const cards = vs => `<div class="cards">${vs.map(card).join("")}</div>`;
+const GHOSTS = `<div class="cards">${`<div class="card ph"><div class="pic"></div><u></u><u style="width:120px"></u></div>`.repeat(12)}</div>`;
 const FAILED = `<div class="head"><h1 style="font-size:17px;font-weight:500">The videos couldn’t be loaded.</h1><button class="btn" data-again>Try again</button></div>`;
 const more = n => n > shown ? `<div class="ends"><button class="btn" data-more>Show more</button></div>` : "";
 
@@ -355,7 +403,7 @@ function queueHtml() {
   if (!vs.length) return `<h1>Queue</h1><p class="hint">Nothing here yet. Press + on any video to line it up.</p>`;
   return `<div class="head"><h1>Queue <span class="hint" style="font-size:14px;font-weight:400">${vs.length} video${vs.length > 1 ? "s" : ""} • ${clock(vs.reduce((s, v) => s + (v.dur || 0), 0))}</span></h1>
       <button class="btn pri" data-play="${esc(vs[0].id)}">▶ Play</button><button class="btn" data-clear>Clear</button></div>
-    ${vs.map((v, i) => `<div class="li q"><div class="x"><div class="t" data-play="${esc(v.id)}">${esc(v.title)}</div></div>
+    ${vs.map((v, i) => `<div class="li q">${pic(v)}<div class="x"><div class="t" data-play="${esc(v.id)}">${esc(v.title)}</div><div class="m">${chBtn(v)}${v.dur ? ` · ${clock(v.dur)}` : ""}</div></div>
       <div class="acts"><button data-up="${esc(v.id)}" aria-label="Move up" ${i ? "" : "disabled"}>↑</button><button data-down="${esc(v.id)}" aria-label="Move down" ${i < vs.length - 1 ? "" : "disabled"}>↓</button><button data-add="${esc(v.id)}" aria-label="Remove">✕</button></div></div>`).join("")}`;
 }
 function historyHtml() {
@@ -367,9 +415,54 @@ function historyHtml() {
   for (const [id, p] of all.slice(0, shown)) {
     const v = video(id), d = name(p.ts);
     if (d !== last) { html += `<h2>${d}</h2>`; last = d; }
-    html += `<div class="li"><div class="x"><div class="t" data-play="${esc(id)}">${esc(v.title)}</div><div class="m">${atEnd(p) ? "Watched to the end" : `Watched to ${clock(p.pos)}`}</div></div></div>`;
+    html += `<div class="li">${pic({ ...v, dur: v.dur || p.d })}<div class="x"><div class="t" data-play="${esc(id)}">${esc(v.title)}</div><div class="m">${chBtn(v)}${v.channel ? " · " : ""}${atEnd(p) ? "Watched to the end" : `Watched to ${clock(p.pos)}`}</div></div></div>`;
   }
   return html + more(all.length);
+}
+// ---------------- channels: their pages, and subscribing (adds the channel to channels.txt; the cloud job does that) ----------------
+let chans = null, chansAt = 0, chMine = new Map(), chName = new Map();
+async function channelList() {                         // channels.json: [channel id, name, subscribed?] of channels.txt
+  if (chans && now() - chansAt < 3600) return chans;
+  try { chans = (await getJson("channels.json")).channels; chansAt = now(); } catch { chans = chans || []; }
+  for (const [id, name, mine] of chans) { chMine.set(id, !!mine); if (name) chName.set(id, name); }
+  return chans;
+}
+let subs = LS.get("subs", {});                         // channel id -> {on, ts, name, sent}: what you did in the app, newest wins
+const subscribed = cid => !!cid && (subs[cid] ? subs[cid].on : !!chMine.get(cid));
+function takeSub(id, x) {                              // from another device or the cloud
+  if (!/^UC[\w-]{22}$/.test(id || "") || !x || !(x.ts > (subs[id]?.ts || 0))) return;
+  subs[id] = { on: !!x.on, ts: x.ts, name: x.name || subs[id]?.name || "", sent: true }; LS.set("subs", subs);
+}
+function toggleSub(cid, name) {
+  const on = !subscribed(cid);
+  subs[cid] = { on, ts: now(), name: name || chName.get(cid) || "", sent: false }; LS.set("subs", subs);
+  toast(on ? "Subscribed: its videos come with the next round" : "Unsubscribed"); sendSubs();
+}
+async function sendSubs() {
+  for (const [id, x] of Object.entries(subs)) {
+    if (x.sent) continue;
+    try {
+      const r = await fetch(RELAY, { method: "POST", body: JSON.stringify({ dev: DEV, sub: { id, name: x.name, on: x.on, ts: x.ts } }) });
+      if (r.ok) { x.sent = true; LS.set("subs", subs); }
+    } catch (e) { console.warn("subscription not synced, will retry", e); return; }
+  }
+}
+const subBtn = (cid, name) => cid ? `<button class="btn sub ${subscribed(cid) ? "on" : ""}" data-sub="${esc(cid)}" data-name="${esc(name || "")}">${subscribed(cid) ? "Subscribed" : "Subscribe"}</button>` : "";
+async function channelHtml(cid) {
+  const [all] = await Promise.all([cloudVideos().catch(() => []), channelList()]);
+  const vs = all.filter(v => v.cid === cid && clean(v));
+  const name = chName.get(cid) || vs[0]?.channel || subs[cid]?.name || "Channel";
+  return `<div class="head"><h1>${esc(name)}</h1>${subBtn(cid, name)}<a class="btn" href="https://www.youtube.com/channel/${esc(cid)}/videos" target="_blank" rel="noopener">On YouTube ↗</a></div>` +
+    (vs.length ? cards(vs) : `<p class="hint">The app has no videos of this channel in this round. ${subscribed(cid) ? "Its videos come with the next rounds." : "Subscribe, and its videos come with the next rounds."}</p>`);
+}
+async function channelsHtml() {
+  const list = await channelList();
+  const ids = new Set([...list.map(c => c[0]), ...Object.keys(subs)]);
+  const mine = [...ids].filter(subscribed).map(id => [id, chName.get(id) || subs[id]?.name || id]).sort((a, b) => a[1].localeCompare(b[1]));
+  return `<div class="head"><h1>Subscriptions <span class="hint" style="font-size:14px;font-weight:400">${num(mine.length)} of the ${num(ids.size)} channels home picks from</span></h1>
+      <a class="btn" href="https://github.com/atheendre130505/video-xp/edit/main/channels.txt" target="_blank" rel="noopener">Edit the whole list ↗</a></div>
+    <p class="hint">Home shows videos of all the channels in the list; ones you subscribe to come up more often. Subscribe on any channel's page (tap a channel's name).</p>
+    <div class="chans">${mine.map(([id, n]) => `<div class="row"><button class="ch" data-ch="${esc(id)}">${esc(n)}</button>${subBtn(id, n)}</div>`).join("")}</div>`;
 }
 let pageHtml = null;
 function put(html) { if (html !== pageHtml) { pageHtml = html; $("#page").innerHTML = html; } }       // unchanged: leave it alone (no flicker)
@@ -387,6 +480,8 @@ async function render() {
   if (w === "queue") { put(queueHtml()); return; }
   if (w === "history") { put(historyHtml()); return; }
   const here = () => view() === w;                      // still on this screen when a download ends
+  if (w === "channels") { const html = await channelsHtml(); if (here()) put(html); return; }
+  if (w.startsWith("c/")) { const html = await channelHtml(w.slice(2)); if (here()) put(html); return; }
   if (w.startsWith("s/")) { const html = await searchHtml(w.slice(2)); if (here()) put(html); return; }
   if (w !== "") { go(""); return; }
   if (!B.list.length) {
@@ -416,7 +511,7 @@ window.addEventListener("popstate", () => {
 // Back button, Esc, H. Switches the screen itself: the browser's own "back" can end up inside YouTube's frame instead.
 function closePlayer() { if (playing()) setView(from, "replace"); changed(); }
 function leavePlayer() {                               // stop, remember the spot
-  autoPaused = false; clearTimeout(idle); document.body.classList.remove("btns");
+  autoPaused = false; clearTimeout(idle); document.body.classList.remove("btns", "panel");
   if (player && player.pauseVideo) player.pauseVideo();
   if (S.cur && !following) { saveProgress(); clearTimeout(annT); annLast = { key: "paused:" + S.cur.id, at: Date.now() }; announce("paused"); }
   document.title = "MEtube";
@@ -426,7 +521,9 @@ $("#home").addEventListener("click", e => {
   const a = e.target.closest("[data-more-about]"); if (a) { a.classList.toggle("open"); return; }       // a summary: tap to read it all
   const b = e.target.closest("button, [data-play]"); if (!b || b.disabled) return;
   const d = b.dataset;
-  if (d.play) start(video(d.play));
+  if (d.play) { upFrom = null; start(video(d.play)); }
+  else if (d.ch) go("c/" + d.ch);
+  else if (d.sub) { toggleSub(d.sub, d.name); pageHtml = null; render(); }
   else if (d.add) {
     toggleQueue(d.add); frame();
     if (view() === "queue") render(); else b.outerHTML = addBtn({ id: d.add });
@@ -502,9 +599,49 @@ function start(v) {                                    // you picked this one
   if (S.cur && S.cur.id === v.id && !S.ended && S.applied === v.id) { const to = resumeAt(v.id); if (to > pos() + 2) player.seekTo(to, true); player.playVideo(); }
   else play(v);
   if (!playing()) { from = view(); setView("play", "push"); wasPlaying = true; }
+  if (document.body.classList.contains("panel")) renderUpNext();
   render();
 }
 function playNext() { const id = nextInQueue(S.cur?.id); if (id) start(video(id)); }
+
+// ---------------- Up next: YouTube's own list beside this video, through the content filters ----------------
+// Known for the videos of this round (the cloud job reads it from YouTube). For a video picked from an Up next list,
+// that list goes on (minus what you've seen), plus more of the same channel.
+let upFrom = null;                                     // the Up next list the playing video was picked from
+function upNext(v) {
+  if (!v) return [];
+  const own = (byId.get(v.id)?.rel || []);
+  const rest = (upFrom || []).filter(x => x.id !== v.id);
+  const same = (vids || []).filter(x => x.cid && x.cid === v.cid && x.id !== v.id);
+  const seen = new Set([v.id]), out = [];
+  for (const x of [...own, ...rest, ...same]) if (!seen.has(x.id) && clean(x) && !(progress[x.id] && atEnd(progress[x.id]))) { seen.add(x.id); out.push(x); }
+  return out.slice(0, 20);
+}
+function renderUpNext() {
+  const v = S.cur; if (!v) return;
+  const name = v.channel || chName.get(v.cid) || "", list = upNext(v);
+  $("#upnext").innerHTML = `<button class="close" data-close aria-label="Close">✕</button><h3>${esc(v.title)}</h3>
+    <div class="who">${v.cid ? `<button class="ch" data-ch="${esc(v.cid)}">${esc(name)}</button>${subBtn(v.cid, name)}` : `<span class="ch">${esc(name)}</span>`}</div>
+    ${byId.get(v.id)?.about ? `<p class="about" data-more-about>${esc(byId.get(v.id).about)}</p>` : ""}
+    <h4>Up next</h4>${list.length ? list.map(line).join("") : `<p class="hint">Nothing for this one.</p>`}`;
+}
+function toggleUpNext(open = !document.body.classList.contains("panel")) {
+  if (open) renderUpNext();
+  document.body.classList.toggle("panel", open);
+}
+function panelClick(e) {                               // the Up next panel and the end screen
+  const a = e.target.closest("[data-more-about]"); if (a) { a.classList.toggle("open"); return; }
+  const b = e.target.closest("button, [data-play]"); if (!b) return;
+  const d = b.dataset;
+  if (d.play) { upFrom = upNext(S.cur); start(video(d.play)); }
+  else if (d.add) { toggleQueue(d.add); b.outerHTML = addBtn({ id: d.add }); frame(); }
+  else if (d.sub) { toggleSub(d.sub, d.name); b.outerHTML = subBtn(d.sub, d.name); }
+  else if (d.ch) { closePlayer(); go("c/" + d.ch); }
+  else if ("close" in d) toggleUpNext(false);
+  else return;
+  e.stopPropagation();
+}
+$("#upnext").addEventListener("click", panelClick);
 
 function play(v) {
   const at = resumeAt(v.id);
@@ -524,14 +661,16 @@ function play(v) {
   }, 15000);
 }
 let stuckT;
-function showAfter(next) {                             // the video ended: what's next in your queue, waiting for you
-  const v = next && video(next);
-  $("#after .in").innerHTML = v ? `<div class="hint">Next in your queue</div><div class="t">${esc(v.title)}</div>
+function showAfter(next) {                             // the video ended: what's next in your queue, and Up next; nothing starts by itself
+  const v = next && video(next), ups = upNext(S.cur).filter(x => x.id !== next).slice(0, 8);
+  $("#after .in").innerHTML = (v ? `<div class="hint">Next in your queue</div><div class="t">${esc(v.title)}</div>
       <button class="btn pri" data-next="${esc(v.id)}">▶ Play</button><button class="btn" data-home>Back</button>`
-    : `<button class="btn" data-again>↻ Watch again</button><button class="btn pri" data-home>Back to the videos</button>`;
+    : `<button class="btn" data-again>↻ Watch again</button><button class="btn pri" data-home>Back to the videos</button>`) +
+    (ups.length ? `<div class="ups">${ups.map(x => { V.set(x.id, x); return `<div>${pic(x)}<div class="t" data-play="${esc(x.id)}">${esc(x.title)}</div><div class="m">${esc(x.channel)}</div></div>`; }).join("")}</div>` : "");
   bodyIs("stopped", "after");
 }
 $("#after").addEventListener("click", e => {
+  if (e.target.closest("[data-play]")) { panelClick(e); return; }
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.next) start(video(b.dataset.next)); else if ("again" in b.dataset) { if (playerReady) { S.applied = null; play(S.cur); } else location.reload(); } else closePlayer();
 });
@@ -674,7 +813,7 @@ async function sync() {
 }
 // The relay takes 250 messages a day from one home, so: while a video plays, its position goes along with "still playing"
 // every 10 minutes (and at once on pause / leaving); what's left over is only retried when nothing plays.
-setInterval(() => { if (!playingHere()) { sync(); sendQueue(); } }, 300000);
+setInterval(() => { if (!playingHere()) { sync(); sendQueue(); sendSubs(); } }, 300000);
 
 function applyEvent(e) {                               // another device watched something (liked: only sent by earlier versions)
   if (e.id && !e.undo) mergeProgress(e.id, { pos: e.pos, ts: e.ts, t: e.t, c: e.c, d: e.duration, x: e.liked != null ? 1 : 0 });
@@ -724,7 +863,7 @@ function onMessage(b) {
   // another device just opened and asks where we are: answer with the exact second, right away
   if (b.ask) { if (S.cur && !following && playing()) announce(playingHere() ? "playing" : "paused"); return; }
   for (const e of b.events || []) applyEvent(e);
-  takeQueue(b.queue); noteNow(b.now); saveProgressMap();
+  takeQueue(b.queue); noteNow(b.now); if (b.sub) takeSub(b.sub.id, b.sub); saveProgressMap();
   if (b.now && b.now.state === "playing" && playingHere()) {
     if (KIND === "laptop" && b.kind === "phone") { annLast.key = ""; announce("playing"); return; }                    // laptop wins
     following = true; autoPaused = false; player.pauseVideo(); toast(`Playing on your ${b.kind || "laptop"}`);
@@ -749,6 +888,7 @@ async function pull() {
   if (st) {
     for (const h of st.history || []) mergeProgress(h.id, h);
     takeQueue(st.queue);
+    for (const [id, x] of Object.entries(st.subs || {})) takeSub(id, x);
   }
   const latest = {};                                   // dev -> newest "now"
   for (const line of txt.split("\n")) {
@@ -756,7 +896,7 @@ async function pull() {
       const m = JSON.parse(line); if (m.event !== "message") continue;
       const b = JSON.parse(m.message);
       for (const e of b.events || []) applyEvent(e);
-      takeQueue(b.queue); noteNow(b.now);
+      takeQueue(b.queue); noteNow(b.now); if (b.sub) takeSub(b.sub.id, b.sub);
       if (b.now && (!latest[b.dev] || b.now.ts > latest[b.dev].ts)) latest[b.dev] = b.now;
     } catch {}
   }
@@ -841,7 +981,9 @@ document.addEventListener("keydown", e => {
   }
   if (["arrowright", "arrowleft", "arrowup", "arrowdown", "pageup", "pagedown", "home", "end"].includes(k)) e.preventDefault();      // no accidental skipping
   else if (k === " " || k === "k") { if (!S.ended) { e.preventDefault(); togglePause(); } }
+  else if (k === "escape" && document.body.classList.contains("panel")) toggleUpNext(false);
   else if (k === "escape" || k === "h" || k === "backspace") { e.preventDefault(); closePlayer(); }
+  else if (k === "u") toggleUpNext();
   else if (k === "n") playNext();
   else if (k === "f") toggleFullscreen();
   else if (k === "c") toggleCaptions();
@@ -854,6 +996,7 @@ $("#layer").addEventListener("click", e => {
 $("#pp").onclick = togglePause;
 $("#back").onclick = closePlayer;
 $("#next").onclick = playNext;
+$("#upBtn").onclick = () => toggleUpNext();
 $("#fs").onclick = toggleFullscreen;
 $("#cc").onclick = toggleCaptions;
 
@@ -872,7 +1015,7 @@ for (const k of ["seen", "ratings", "stats", "cloud", "recentCh", "recentIds", "
 if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
 $("#q").value = view().startsWith("s/") ? view().slice(2) : "";
-lastView = view(); render(); warmUp(); listen();
+lastView = view(); channelList(); render(); warmUp(); listen();
 nameQueue();
 pull().then(() => { sync(); sendQueue(); });
 </script>

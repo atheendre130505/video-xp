@@ -1,5 +1,5 @@
-"""Videos of the channels in channels.txt, and of no others, picked afresh by the cloud job on every run (videos.json),
-with the start of each one's description, so you can choose by what it's about.
+"""Videos of the channels in channels.txt picked afresh by the cloud job on every run (videos.json), with the start of each
+one's description and YouTube's own "Up next" list for it (the same list youtube.com shows beside it), content-filtered.
 
 Each run takes CHANNELS_PER_RUN channels: the ones you just added, some of your subscriptions, and others in turn; and from each a few
 of its newest and a random few of its most viewed videos. No ratings, no view counts. No API key.
@@ -10,16 +10,42 @@ from pathlib import Path
 
 log = logging.getLogger("videos")
 DOC = Path(__file__).with_name("channels.txt")
-CHANNELS_PER_RUN, SUBSCRIPTIONS_PER_RUN = 80, 20
+CHANNELS_PER_RUN, SUBSCRIPTIONS_PER_RUN = 100, 25
 NEWEST, POPULAR = 4, 7    # videos per channel
 MAX_DESCRIBED = 900       # videos per run
 MIN_SECONDS = 180         # no Shorts and clips
 CLIENT = {"clientName": "WEB", "clientVersion": "2.20251210.01.00", "hl": "en", "gl": "US"}
+# the app's filters, read from the app itself so there is one copy: adult content, and clickbait / not-for-home titles
+_APP = (Path(__file__).parent / "site" / "index.html").read_text(encoding="utf-8")
+def _jsre(name):
+    m = re.search(r"^const " + name + r" = /(.*)/i;$", _APP, re.M)
+    return re.compile(m[1], re.I)
+ADULT, BAIT, NOT_FOR_HOME = _jsre("ADULT"), _jsre("BAIT"), _jsre("NOT_FOR_HOME")
+EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+UP_NEXT = 12              # per video
+
+
+def shouting(t):
+    words = re.findall(r"[A-Za-z]{3,}", t)
+    return len(words) >= 3 and sum(w.isupper() for w in words) / len(words) > 0.5
+
+
+def ok(title, channel=""):
+    """Passes the content filters: not adult, not clickbait, not a trailer / stream / reaction and the like."""
+    t = f"{title} | {channel}"
+    return not (ADULT.search(t) or BAIT.search(title) or NOT_FOR_HOME.search(title) or EMOJI.search(title) or shouting(title))
+
+
 LINK = re.compile(r"(?:https?://)?(?:www\.|m\.)?(?:youtube\.com/|youtu\.be/)\S+", re.I)
 
 
-def channels():
-    """The links in channels.txt, as [link, under "your subscriptions" / "added by you"?]."""
+def norm(link):
+    link = re.sub(r"^(https?://)?(www\.|m\.)?", "https://www.", link, flags=re.I).replace("https://www.youtu.be/", "https://youtu.be/")
+    return link.rstrip("/,;")
+
+
+def channels(names=False):
+    """The links in channels.txt, as [link, under "your subscriptions" / "added by you"?] (+ the note after it, with names)."""
     out, mine = {}, False
     for line in DOC.read_text(encoding="utf-8-sig").splitlines():
         if line.startswith("#"):
@@ -28,11 +54,10 @@ def channels():
             continue
         m = LINK.search(line)
         if m:
-            link = re.sub(r"^(https?://)?(www\.|m\.)?", "https://www.", m[0], flags=re.I).replace("https://www.youtu.be/", "https://youtu.be/")
-            out.setdefault(link.rstrip("/,;"), mine)
+            out.setdefault(norm(m[0]), (mine, line[m.end():].strip()))
         elif line.strip():
             log.warning("channels.txt: no YouTube link in %r", line.strip()[:80])
-    return list(out.items())
+    return [(k, m, n) if names else (k, m) for k, (m, n) in out.items()]
 
 
 def _get(url, body=None):
@@ -100,7 +125,7 @@ def _playlist(pid, channel):
         views = _number(next((t for t, label in parts if "view" in t + label), ""))
         name = next((t for t, label in parts if t and "view" not in t + label and "ago" not in t + label), "")
         out.append([v.get("contentId"), _text(meta.get("title")), name or channel, length, views])
-    return [r for r in out if r[0] and r[1] and r[3] >= MIN_SECONDS]
+    return [r for r in out if r[0] and r[1] and r[3] >= MIN_SECONDS and ok(r[1], r[2])]
 
 
 def of_channel(cid, skip):
@@ -113,7 +138,7 @@ def of_channel(cid, skip):
             errors += ex.code != 404
             continue
         for r in rows[:n] if kind == "UULF" else random.sample(rows, min(n, len(rows))):
-            pick[r[0]] = r
+            pick[r[0]] = r[:4] + [cid]
     if errors == 2:
         raise RuntimeError("YouTube refused")
     return list(pick.values())
@@ -150,6 +175,17 @@ def collect(known, skip):
             known[link] = [cid or (known.get(link) or [None])[0], time.time()]
             found.update({r[0]: r for r in rows})
     log.info("%d channels in the doc (%d new), %d of %d used this time gave %d videos", len(links), len(new), ok, len(chosen), len(found))
+    missing = [x for x in links if not (known.get(x) or [None])[0]][:250]      # ids of the rest, for the app's channel list
+    def ident(link):
+        try:
+            time.sleep(random.random())
+            return link, channel_id(link)
+        except Exception:
+            return link, None
+    with ThreadPoolExecutor(4) as ex:
+        for link, cid in ex.map(ident, missing):
+            if cid:
+                known[link] = [cid, (known.get(link) or [None, 0])[1]]
     return list(found.values()), known
 
 
@@ -183,19 +219,46 @@ def summary(text, limit=420):
     return out
 
 
+def up_next(d):
+    """YouTube's "Up next" for a video (from its `next` reply): [id, title, channel, seconds, channel id], filtered."""
+    out = []
+    for v in _find(next(_find(d, "secondaryResults"), {}), "lockupViewModel"):
+        if v.get("contentType", "LOCKUP_CONTENT_TYPE_VIDEO") != "LOCKUP_CONTENT_TYPE_VIDEO":
+            continue                                      # mixes and playlists
+        meta = v.get("metadata", {}).get("lockupMetadataViewModel", {})
+        name = next((_text(p.get("text")) for row in _find(meta.get("metadata", {}), "metadataParts") for p in row), "")
+        cid = next((b["browseId"] for b in _find(meta, "browseEndpoint") if str(b.get("browseId", "")).startswith("UC")), "")
+        length = next((s for s in (_seconds(b.get("text")) for b in _find(v, "thumbnailBadgeViewModel")) if s), 0)
+        title = _text(meta.get("title"))
+        if v.get("contentId") and title and length >= MIN_SECONDS and ok(title, name):
+            out.append([v["contentId"], title, name, length, cid])
+    return out[:UP_NEXT]
+
+
 def described(rows):
-    """Adds the start of the description: [id, title, channel, seconds, summary]."""
+    """(rows, more): rows = [id, title, channel, seconds, summary, channel id, up next], up next = indices into rows + more;
+    more = [id, title, channel, seconds, channel id] of videos that are only in someone's Up next."""
     def one(r):
         try:
             time.sleep(random.random() * 0.5)
             d = _yt("next", videoId=r[0])
             text = next((x.get("content") for x in _find(d, "attributedDescription") if isinstance(x, dict) and x.get("content")), "")
-            return r[:4] + [summary(text)]
+            return r[:4] + [summary(text), r[4], up_next(d)]
         except Exception:
-            return r[:4] + [""]
+            return r[:4] + ["", r[4], []]
 
     random.shuffle(rows)
     with ThreadPoolExecutor(6) as ex:
         out = list(ex.map(one, rows[:MAX_DESCRIBED]))
-    log.info("%d videos, %d with a description", len(out), sum(bool(r[4]) for r in out))
-    return out
+    where = {r[0]: i for i, r in enumerate(out)}
+    more = []
+    for r in out:
+        ids = []
+        for u in r[6]:
+            if u[0] not in where:
+                where[u[0]] = len(out) + len(more)
+                more.append(u)
+            ids.append(where[u[0]])
+        r[6] = ids
+    log.info("%d videos, %d with a description, %d more only in Up next", len(out), sum(bool(r[4]) for r in out), len(more))
+    return out, more

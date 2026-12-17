@@ -9,8 +9,10 @@ Your devices post what you watched (video id, title, position) and your queue to
 each run reads what's new there. The relay keeps messages 12 hours and the workflow runs hourly.
 SITE_DIR receives the GitHub Pages site:
     index.html, icon.png                    the app
-    videos.json                             this run's videos, with the start of their descriptions
-    state.json                              your history and queue (read by all devices)
+    videos.json                             this run's videos, with the start of their descriptions and their Up next
+    channels.json                           the channels in channels.txt: [channel id, name, subscribed?]
+    state.json                              your history, queue and subscriptions (read by all devices)
+Subscribing in the app adds the channel to channels.txt ("added by you"), unsubscribing takes it out; the workflow commits it.
 """
 import argparse, glob, json, logging, os, re, shutil, sys, tempfile, time, urllib.request
 from pathlib import Path
@@ -82,6 +84,7 @@ def ingest_relay():
         log.warning("relay not reachable (%s); next run will catch up", ex)
         return
     n, last, queue = 0, None, None
+    subs = json.loads(db.kv_get("subs") or "{}")              # channel id -> {name, on, ts}: newest wins
     for line in lines:
         try:
             m = json.loads(line)
@@ -92,6 +95,9 @@ def ingest_relay():
             q = body.get("queue")                             # your whole queue, newest edit wins
             if isinstance(q, dict) and isinstance(q.get("ids"), list) and (not queue or q["ts"] > queue["ts"]):
                 queue = {"ts": float(q["ts"]), "ids": [v for v in q["ids"] if isinstance(v, str)][:QUEUE_MAX]}
+            sub = body.get("sub")
+            if isinstance(sub, dict) and re.fullmatch(r"UC[\w-]{22}", str(sub.get("id"))) and float(sub.get("ts", 0)) > subs.get(sub["id"], {}).get("ts", 0):
+                subs[sub["id"]] = {"name": str(sub.get("name", ""))[:100], "on": bool(sub.get("on")), "ts": float(sub["ts"]), "done": False}
             events = [e for e in body.get("events", []) if isinstance(e, dict) and e.get("id")]
         except Exception:
             continue
@@ -103,6 +109,7 @@ def ingest_relay():
         n += len(events)
     if queue and queue["ts"] > json.loads(db.kv_get("queue") or '{"ts":0}')["ts"]:
         db.kv_set("queue", json.dumps(queue))
+    db.kv_set("subs", json.dumps(subs))
     if last:
         db.kv_set("relay_since", last)
     log.info("relay: %d events from %d messages", n, len(lines))
@@ -127,22 +134,68 @@ def export_site(site):
     history = [{"id": v, "t": info[v]["title"], "c": info[v]["channel"], "d": info[v]["duration"], **h}
                for v, h in sorted(hist.items(), key=lambda kv: -(kv[1]["ts"] or 0)) if v in info][:HISTORY_MAX]
     queue = json.loads(db.kv_get("queue") or '{"ts":0,"ids":[]}')
-    (site / "state.json").write_text(json.dumps({"generated": gen, "history": history, "queue": queue},
+    import videos
+    known = json.loads(db.kv_get("channels") or "{}")
+    subs = json.loads(db.kv_get("subs") or "{}")
+    apply_subs(subs, known, videos)
+    db.kv_set("subs", json.dumps(subs))
+    (site / "state.json").write_text(json.dumps({"generated": gen, "history": history, "queue": queue,
+                                                 "subs": {k: {"on": v["on"], "ts": v["ts"]} for k, v in subs.items()}},
                                                 separators=(",", ":")), encoding="utf-8")
     log.info("history: %d videos, queue: %d", len(history), len(queue["ids"]))
 
-    import videos
-    found, known = videos.collect(json.loads(db.kv_get("channels") or "{}"), {h["id"] for h in history})
-    rows = videos.described(found)
+    found, known = videos.collect(known, {h["id"] for h in history})
+    rows, more = videos.described(found)
     if len(rows) >= 50:
         db.kv_set("channels", json.dumps(known))
     else:                                                     # YouTube refused this time: keep showing the last ones
         try:
-            rows = json.loads(urllib.request.urlopen(f"{SITE_URL}/videos.json", timeout=30).read())["rows"]
+            old = json.loads(urllib.request.urlopen(f"{SITE_URL}/videos.json", timeout=30).read())
+            rows, more = old["rows"], old.get("more", [])
             log.warning("too few videos, keeping the %d published before", len(rows))
         except Exception as ex:
             log.warning("no videos this run (%s)", ex)
-    (site / "videos.json").write_text(json.dumps({"generated": gen, "rows": rows}, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    (site / "videos.json").write_text(json.dumps({"generated": gen, "rows": rows, "more": more}, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    chans = [[known[link][0], name, mine] for link, mine, name in videos.channels(names=True) if (known.get(link) or [None])[0]]
+    (site / "channels.json").write_text(json.dumps({"generated": gen, "channels": chans}, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    log.info("channels.json: %d channels", len(chans))
+
+
+def apply_subs(subs, known, videos):
+    """Subscribe / unsubscribe from the app -> channels.txt: added under "added by you", or its line taken out."""
+    doc = videos.DOC.read_text(encoding="utf-8-sig")
+    lines, changed = doc.splitlines(), 0
+    ids = {link: (v or [None])[0] for link, v in known.items()}
+    def cid_of(line):
+        m = videos.LINK.search(line)
+        if not m:
+            return None
+        link = videos.norm(m[0])
+        return re.search(r"UC[\w-]{22}", link)[0] if re.search(r"/channel/UC[\w-]{22}", link) else ids.get(link)
+    for cid, s in subs.items():
+        if s.get("done"):
+            continue
+        here = [i for i, l in enumerate(lines) if not l.startswith("#") and cid_of(l) == cid]
+        mine_at = next((i for i, l in enumerate(lines) if l.startswith("# =====") and "added by you" in l), None)
+        end_mine = next((i for i, l in enumerate(lines) if i > (mine_at or 0) and l.startswith("# =====") and "added by you" not in l and "your subscriptions" not in l), len(lines))
+        if s["on"]:
+            if any(mine_at is not None and mine_at < i < end_mine for i in here):
+                s["done"] = True
+                continue
+            for i in reversed(here):                          # in a lower section: move it up
+                del lines[i]
+            if mine_at is None:
+                lines[0:0] = ["# ===== added by you =====", ""]
+                mine_at = 0
+            lines.insert(mine_at + 1, f"https://www.youtube.com/channel/{cid}   {s['name']}".rstrip())
+        else:
+            for i in reversed(here):
+                del lines[i]
+        s["done"] = True
+        changed += 1
+    if changed:
+        videos.DOC.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        log.info("channels.txt: %d subscription changes from the app", changed)
 
 
 if __name__ == "__main__":

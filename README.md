@@ -1,8 +1,8 @@
 # MEtube
 
-A YouTube-style home page with videos from a fixed list of channels and no others: your subscriptions, channels seriously
-recommended in forums, and whatever you add. You choose by what each video is about: a list of titles with the start of
-their descriptions. No thumbnails, ratings, view counts, recommendations or autoplay.
+A YouTube-style app. Home shows videos from a list of about 750 channels (`channels.txt`): your subscriptions, channels seriously
+recommended in forums (for learning, and for enjoyment: stories, film, art, music, comedy), and whatever you add. Beside every
+video is YouTube's own "Up next" list. Content filters apply everywhere: adult content, clickbait, made-for-views titles. No autoplay.
 
 ## Adding a channel
 Paste its link on a new line in **[channels.txt](https://github.com/atheendre130505/video-xp/edit/main/channels.txt)** (also linked in the app's menu) and
@@ -15,16 +15,21 @@ commit. Links to the channel or to any of its videos work. Delete a line to remo
   so every update arrives the next time it's opened.
 
 ## Browsing
-- **Home:** on every run the cloud job takes about 80 channels of the list (the ones you just added, 20 of your subscriptions, the
-  others in turn) and from each up to 4 of its newest and 7 of its most viewed videos, with the start of each description:
+- **Home:** on every run the cloud job takes about 100 channels of the list (the ones you just added, 25 of your subscriptions, the
+  others in turn) and from each up to 4 of its newest and 7 of its most viewed videos, as thumbnails, with the start of each description:
   links, sponsor lines, social handles and credits taken out (`summary` in `videos.py`). Tap a summary to read all of it.
   Some creators write nothing else; those say "No description from the creator."
-- Left out: videos under 3 minutes, adult ones, trailers, live streams, music videos, news and the like (`NOT_FOR_HOME` in `site/index.html`).
+- Left out, on home and in Up next: videos under 3 minutes, adult ones, clickbait (`BAIT`: "you won't believe", reactions, pranks,
+  shouting titles, emoji bait…), trailers, live streams, music videos, news and the like (`NOT_FOR_HOME`), all in `site/index.html`.
+- Your taste counts: channels whose videos you watch through come up more often, ones you leave in the first minutes less, and
+  channels you subscribed to more.
+- **Channels:** tap a channel's name for its page (its videos in this round, Subscribe, and a link to it on YouTube).
+  **Subscribe** adds it to `channels.txt` under "added by you" (the cloud job commits that); **Subscriptions** in the menu lists them.
 - Mixed, at most 2 per channel per page. **→** brings other ones (prepared in advance, so it's instant), **←** goes back (also the
   arrow keys, and the buttons under the videos). Watched videos, and those shown in the last 3 days, don't come up again.
   Unfinished videos come first, under "Continue watching".
-- **Search** looks only through the videos the app has: this round of your channels' videos (about 850), your history and your
-  queue. Every word must be in the title, the summary or the channel's name. YouTube isn't searched and nothing is sent anywhere.
+- **Search** looks through the videos the app has: this round of your channels' videos (about 900), the videos in their Up next
+  lists (several thousand), your history and your queue. A web page can't read YouTube's own search results. Every word must be in the title, the summary or the channel's name. YouTube isn't searched and nothing is sent anywhere.
 - **Adult content is off** and there's no switch: titles, channels and searches with adult words are left out of home,
   search, queue and history (the list is `ADULT` in `site/index.html`), and YouTube doesn't play videos it marks 18+ on other
   sites. An adult video with an innocent title that YouTube hasn't marked can't be recognised.
@@ -42,7 +47,9 @@ commit. Links to the channel or to any of its videos work. Delete a line to remo
 | captions (off until you turn them on) | C | tap → CC |
 | full screen on / off | F | tap → ⛶ |
 
-- Nothing plays by itself. When a video ends you see the next one in your queue, and it waits for you to press Play.
+- **Up next (U, or the button at the top left):** YouTube's own list beside this video, through the same filters, with the
+  channel's Subscribe button. For a video picked from an Up next list, that list goes on.
+- Nothing plays by itself. When a video ends you see the next one in your queue and Up next, and it waits for you to press Play.
 - Videos play at normal speed, resume where you left them on any device, and always fit the screen (no cropping).
 - The buttons fade after 2 s (4 s on a phone) and stay while the video is paused.
 - YouTube puts up its own title, pause button and "More videos" row for ~5 s after a video starts or resumes. No setting
