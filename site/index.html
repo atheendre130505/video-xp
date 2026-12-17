@@ -136,7 +136,7 @@
 <div id="home">
   <div id="top">
     <button id="brand" data-go="" title="Home">MEtube</button>
-    <div id="search"><input id="q" type="search" enterkeyhint="search" placeholder="Search YouTube" autocomplete="off" aria-label="Search YouTube"><button id="find" title="Search" aria-label="Search"><svg viewBox="0 0 24 24"><path d="M15.500 14h-.8l-.3-.3A6.500 6.500 0 1 0 13.700 14.400l.3.3v.8l5 5 1.500-1.500-5-5zm-6 0a4.500 4.500 0 1 1 0-9 4.500 4.500 0 0 1 0 9z"/></svg></button></div>
+    <div id="search"><input id="q" type="search" enterkeyhint="search" placeholder="Search your videos" autocomplete="off" aria-label="Search your videos"><button id="find" title="Search" aria-label="Search"><svg viewBox="0 0 24 24"><path d="M15.500 14h-.8l-.3-.3A6.500 6.500 0 1 0 13.700 14.400l.3.3v.8l5 5 1.500-1.500-5-5zm-6 0a4.500 4.500 0 1 1 0-9 4.500 4.500 0 0 1 0 9z"/></svg></button></div>
     <div class="gap"><div id="arrows">
       <button class="arrow" id="prevBatch" title="Back to the previous videos (←)" aria-label="Previous videos"><svg viewBox="0 0 24 24"><path d="M20 11H7.800l5.600-5.600L12 4l-8 8 8 8 1.400-1.400L7.800 13H20z"/></svg></button>
       <button class="arrow go" id="nextBatch" title="New videos (→)" aria-label="New videos"><svg viewBox="0 0 24 24"><path d="M4 13h12.200l-5.600 5.600L12 20l8-8-8-8-1.400 1.400 5.600 5.600H4z"/></svg></button></div></div></div>
@@ -298,65 +298,25 @@ async function turn(by) {                              // the two arrows
   B.i += by; $("#main").scrollTop = 0; render();
 }
 
-// ---------------- search: YouTube's own results ----------------
-// YouTube doesn't let a web page search it directly without an API key, so this asks public services that pass the search on
-// and answer with YouTube's results (they see the words you search for, nothing else). If one is down the next is tried,
-// the one that worked last first; Shorts and live streams are left out;
-// YouTube's order, nothing re-ranked.
-const piped = base => async (q, next) => {
-  const r = await ask(`${base}/${next ? "nextpage/" : ""}search?q=${encodeURIComponent(q)}&filter=videos${next ? "&nextpage=" + encodeURIComponent(next) : ""}`);
-  return { next: r.nextpage || null, rows: r.items.filter(x => x.type === "stream" && !x.isShort).map(x => ({ id: String(x.url).split("v=")[1], title: x.title, channel: x.uploaderName, dur: x.duration, about: x.shortDescription || "" })) };
-};
-const invidious = base => async (q, next) => {
-  const page = next || 1, r = await ask(`${base}/api/v1/search?q=${encodeURIComponent(q)}&type=video&page=${page}`);
-  return { next: r.length ? page + 1 : null, rows: r.filter(x => x.type === "video" && !x.liveNow && !x.isUpcoming).map(x => ({ id: x.videoId, title: x.title, channel: x.author, dur: x.lengthSeconds, about: x.description || "" })) };
-};
-const SOURCES = { f5: invidious("https://invidious.f5.si"), coffee: piped("https://api.piped.private.coffee"), choc: invidious("https://yt.chocolatemoo53.com") };
-async function ask(url, ms = 6000) {
-  const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms);
-  try { const r = await fetch(url, { signal: stop.signal, referrerPolicy: "no-referrer" }); if (!r.ok) throw new Error(`search ${r.status}`); return await r.json(); }
-  finally { clearTimeout(t); }
-}
-async function findOnYouTube(q) {                      // first page from whichever source answers
-  const best = LS.get("via", "f5");
-  for (const name of Object.keys(SOURCES).sort((a, b) => (b === best) - (a === best))) {
-    try { const r = await SOURCES[name](q, null); if (r.rows.length) { LS.set("via", name); return { ...r, via: name }; } }
-    catch (e) { console.warn("search source", name, e.message); }
-  }
-  throw new Error("no search source answered");
-}
-let Y = { q: null, rows: [], next: null, via: null, busy: false, failed: false };       // the current search
-async function ytSearch(q, moreOf) {
-  const y = moreOf || (Y = { q, rows: [], next: null, via: null, busy: false, failed: false });
-  if (y.busy) return;
-  y.busy = true;
-  let got = null;
-  try { got = moreOf ? await SOURCES[y.via](q, y.next) : await findOnYouTube(q); if (!moreOf) y.via = got.via; } catch (e) { console.warn(e); }
-  if (got) {
-    const fresh = [], have = new Set(y.rows.map(v => v.id));
-    for (const r of got.rows) {
-      if (!/^[\w-]{11}$/.test(r.id) || have.has(r.id) || !(r.dur > 60) || adult(r)) continue;
-      have.add(r.id);
-      const v = { id: r.id, title: r.title || "", channel: r.channel || "", dur: r.dur, about: r.about };
-      if (!V.has(v.id)) V.set(v.id, v);
-      fresh.push(v);
-    }
-    y.rows.push(...fresh);
-    y.searched = true;
-    y.next = got.next;
-  } else if (moreOf) toast("Couldn’t get more results, try again"); else y.failed = true;
-  y.busy = false;
-  if (Y === y && view() === "s/" + q) render();
-}
+// ---------------- search: only the videos the app already has (your channels' videos, your history and queue) ----------------
+// Nothing is sent anywhere: YouTube isn't searched. Every word must appear in the title, the summary or the channel's name;
+// matches in the title come first.
 async function searchHtml(q) {
   if (ADULT.test(q)) return `<h1>Adult content is off</h1><p class="hint">This search isn’t run. Try other words.</p>`;
-  if (Y.q !== q) ytSearch(q);
-  if (!Y.failed) {
-    if (!Y.searched) return GHOSTS;
-    if (!Y.rows.length) return `<h1>Nothing found</h1>` + (Y.next ? `<button class="btn" data-ytmore ${Y.busy ? "disabled" : ""}>${Y.busy ? "Loading…" : "Look further"}</button>` : "");
-    return cards(Y.rows.filter(v => !broken.has(v.id))) + (Y.next ? `<div class="ends"><button class="btn" data-ytmore ${Y.busy ? "disabled" : ""}>${Y.busy ? "Loading…" : "Show more"}</button></div>` : "");
+  let all = [];
+  try { all = await cloudVideos(); } catch {}
+  const pool = new Map(all.map(v => [v.id, v]));
+  for (const [id] of history_()) if (!pool.has(id) && known(id)) pool.set(id, known(id));
+  for (const id of queued()) if (!pool.has(id) && known(id)) pool.set(id, known(id));
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean), inTitle = [], elsewhere = [];
+  for (const v of pool.values()) {
+    if (broken.has(v.id) || adult(v)) continue;
+    const t = v.title.toLowerCase(), all_ = `${t} ${(v.about || "").toLowerCase()} ${(v.channel || "").toLowerCase()}`;
+    if (words.every(w => all_.includes(w))) (words.every(w => t.includes(w)) ? inTitle : elsewhere).push(v);
   }
-  return `<div class="head"><h1 style="font-size:17px;font-weight:500">YouTube search isn’t answering right now.</h1><button class="btn" data-retry>Try again</button></div>`;
+  const hits = [...inTitle, ...elsewhere];
+  if (!hits.length) return `<h1>Nothing found</h1><p class="hint">Search looks only through the ${num(pool.size)} videos the app has now: this round of your channels' videos, your history and your queue. A new round of your channels' videos comes a few times a day.</p>`;
+  return `<h1>${num(hits.length)} found <span class="hint" style="font-size:14px;font-weight:400">in the ${num(pool.size)} videos the app has now</span></h1>${cards(hits.slice(0, shown))}${more(hits.length)}`;
 }
 
 // ---------------- screens: home, search, queue, history, the player (the browser's Back button works) ----------------
@@ -476,9 +436,7 @@ $("#home").addEventListener("click", e => {
   else if (d.turn) turn(+d.turn);
   else if (d.go != null) go(d.go);
   else if ("more" in d) { shown += PAGE; render(); }
-  else if ("ytmore" in d) { ytSearch(Y.q, Y); render(); }
   else if ("again" in d) render();
-  else if ("retry" in d) { Y.q = null; render(); }
   else if ("clear" in d && confirm("Empty the whole queue?")) { saveQueue([]); render(); }
 });
 $("#prevBatch").onclick = () => turn(-1);

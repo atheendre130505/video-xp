@@ -23,8 +23,8 @@ commit. Links to the channel or to any of its videos work. Delete a line to remo
 - Mixed, at most 2 per channel per page. **→** brings other ones (prepared in advance, so it's instant), **←** goes back (also the
   arrow keys, and the buttons under the videos). Watched videos, and those shown in the last 3 days, don't come up again.
   Unfinished videos come first, under "Continue watching".
-- Search covers all of YouTube, not just the list, in YouTube's own order, with each result's short description. It goes through public services (Invidious and Piped instances, see `SOURCES`),
-  because YouTube has no keyless way for a web page to ask.
+- **Search** looks only through the videos the app has: this round of your channels' videos (about 850), your history and your
+  queue. Every word must be in the title, the summary or the channel's name. YouTube isn't searched and nothing is sent anywhere.
 - **Adult content is off** and there's no switch: titles, channels and searches with adult words are left out of home,
   search, queue and history (the list is `ADULT` in `site/index.html`), and YouTube doesn't play videos it marks 18+ on other
   sites. An adult video with an innocent title that YouTube hasn't marked can't be recognised.
@@ -64,5 +64,4 @@ relay hourly. The relay allows 250 messages a day from one home, so positions ar
 ## Privacy
 The relay and `state.json` hold what you watched, when and how far, and your queue (no name, no account). They are not
 encrypted: someone who found the address in the page could read them. The full database lives encrypted (AES-256-GCM) on the
-`data` branch. `subscriptions.txt` is public. The services that pass on search see the words you
-search for and your IP address.
+`data` branch. `subscriptions.txt` is public.
