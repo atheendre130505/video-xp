@@ -1,7 +1,8 @@
-"""Videos of the channels in channels.txt, and of no others, picked afresh by the cloud job on every run (videos.json).
+"""Videos of the channels in channels.txt, and of no others, picked afresh by the cloud job on every run (videos.json),
+with the start of each one's description, so you can choose by what it's about.
 
 Each run takes CHANNELS_PER_RUN channels: the ones you just added, some of your subscriptions, and others in turn; and from each a few
-of its newest and a random few of its most viewed videos. Likes and dislikes come along, the app filters. No API key.
+of its newest and a random few of its most viewed videos. No ratings, no view counts. No API key.
 """
 import json, logging, random, re, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -11,8 +12,8 @@ log = logging.getLogger("videos")
 DOC = Path(__file__).with_name("channels.txt")
 CHANNELS_PER_RUN, SUBSCRIPTIONS_PER_RUN = 80, 20
 NEWEST, POPULAR = 4, 7    # videos per channel
-MAX_RATED = 900           # ratings looked up per run (the service allows 100 a minute)
-MIN_VIEWS, MIN_SECONDS = 10_000, 180
+MAX_DESCRIBED = 900       # videos per run
+MIN_SECONDS = 180         # no Shorts and clips
 CLIENT = {"clientName": "WEB", "clientVersion": "2.20251210.01.00", "hl": "en", "gl": "US"}
 LINK = re.compile(r"(?:https?://)?(?:www\.|m\.)?(?:youtube\.com/|youtu\.be/)\S+", re.I)
 
@@ -99,7 +100,7 @@ def _playlist(pid, channel):
         views = _number(next((t for t, label in parts if "view" in t + label), ""))
         name = next((t for t, label in parts if t and "view" not in t + label and "ago" not in t + label), "")
         out.append([v.get("contentId"), _text(meta.get("title")), name or channel, length, views])
-    return [r for r in out if r[0] and r[1] and r[3] >= MIN_SECONDS and r[4] >= MIN_VIEWS]
+    return [r for r in out if r[0] and r[1] and r[3] >= MIN_SECONDS]
 
 
 def of_channel(cid, skip):
@@ -152,21 +153,49 @@ def collect(known, skip):
     return list(found.values()), known
 
 
-def rated(rows):
-    """Adds likes, dislikes (returnyoutubedislike.com's estimate) and views: [id, title, channel, seconds, likes, dislikes, views]."""
-    t0 = time.time()
+NOISE = re.compile(r"https?://|www\.|\.com\b|@\w|#\w|(?:^|\s)/\s*\w|\b(?:subscrib\w*|patreon|merch\w*|sponsor\w*|instagram|twitter|tiktok|facebook|"
+                   r"discord|linkedin|podcast\w*|spotify|newsletter|follow (?:me|us)|support\w*|fund\w*|grants?|made possible|donat\w*|"
+                   r"affiliate|promo code|use code|discount|links?\b|business inquir\w*|contact|music (?:by|from)|thanks?\b|thank you|"
+                   r"comments?|our sponsor|join (?:this|my|the|our)|buy |shop|store|chapters|timestamps|sources?|further reading|references|"
+                   r"credits|filmed|edited|written by|produced by|narrated by|animation by|available on|listen|watch (?:more|next|the full)|"
+                   r"playlist|channel|episode \d|part \d|full video|check out|click|book|course|free trial|app\b|apps|for free|get started|"
+                   r"% off|subscription|premium|rights reserved|host:|presented by|foundation|this video is|experience \w+['’]s|sign up|visit|"
+                   r"download|limited time|deal|offer|glasses|vpn|courtesy|narrat\w*|writer|illustrat\w*|director|producer|editor|footage|©)\b|[•►▶→]|^\W*\d{1,2}:\d{2}|\"[^\"]+,\" by|%\s*off", re.I)
+SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'“])")
 
-    def one(i_r):
-        i, r = i_r
-        time.sleep(max(0, t0 + i * 0.62 - time.time()))
+
+def summary(text, limit=420):
+    """The sentences at the start of a description that say what the video is about: links, sponsors, social handles,
+    requests for support and chapter lists dropped. Empty if the creator wrote nothing else."""
+    keep = []
+    for para in re.split(r"\n\s*\n", (text or "").replace("\xa0", " ")):
+        for line in para.splitlines():
+            for sent in SENTENCE.split(line.strip(" -–—•*|")):
+                sent = sent.strip()
+                if sent and not NOISE.search(sent) and len(re.sub(r"[^A-Za-z]", "", sent)) >= 15:
+                    keep.append(sent)
+        if sum(map(len, keep)) > 200:                     # the first paragraph or two is enough
+            break
+    out = " ".join(keep)
+    if len(out) > limit:                                  # end on a sentence when there is one
+        cut = out[:limit]
+        out = cut[:max(cut.rfind(". "), cut.rfind("? "), cut.rfind("! ")) + 1] or cut.rsplit(" ", 1)[0] + "…"
+    return out
+
+
+def described(rows):
+    """Adds the start of the description: [id, title, channel, seconds, summary]."""
+    def one(r):
         try:
-            d = json.loads(_get("https://returnyoutubedislikeapi.com/votes?videoId=" + r[0]))
-            return r[:4] + [d["likes"], d["dislikes"], max(d["viewCount"], r[4])]
+            time.sleep(random.random() * 0.5)
+            d = _yt("next", videoId=r[0])
+            text = next((x.get("content") for x in _find(d, "attributedDescription") if isinstance(x, dict) and x.get("content")), "")
+            return r[:4] + [summary(text)]
         except Exception:
-            return None
+            return r[:4] + [""]
 
     random.shuffle(rows)
     with ThreadPoolExecutor(6) as ex:
-        out = [r for r in ex.map(one, enumerate(rows[:MAX_RATED])) if r]
-    log.info("%d of them rated", len(out))
+        out = list(ex.map(one, rows[:MAX_DESCRIBED]))
+    log.info("%d videos, %d with a description", len(out), sum(bool(r[4]) for r in out))
     return out

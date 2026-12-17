@@ -76,6 +76,13 @@
   .ends { display:flex; justify-content:center; gap:12px; margin:36px 0 8px; }
   .btn { height:38px; padding:0 16px; border-radius:19px; background:var(--chip); font-weight:500; } .btn:hover { background:var(--hover); }
   .btn.pri { background:#f1f1f1; color:#0f0f0f; } .btn.pri:hover { background:#d0d0d0; }
+  .vids { max-width:860px; } .vid { padding:16px 0; border-bottom:1px solid #272727; }
+  .vt { display:flex; align-items:flex-start; gap:12px; } .vt .t { flex:1; text-align:left; font-size:18px; line-height:25px; font-weight:500; }
+  .vt .t:hover { text-decoration:underline; text-underline-offset:3px; } .vid .add { position:static; opacity:1; flex:none; background:var(--chip); }
+  .vid .m { margin:2px 0 6px; } .about { margin:0; color:#ccc; line-height:1.5; white-space:pre-line; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; cursor:pointer; }
+  .about.open { -webkit-line-clamp:unset; } .about.none { color:var(--dim); font-style:italic; cursor:default; }
+  .vid.ph u { display:block; height:16px; background:#1f1f1f; border-radius:4px; margin:8px 0; width:60%; }
+  @media (max-width:600px) { .vt .t { font-size:16px; line-height:22px; } #home { grid-template-columns:minmax(0, 1fr) !important; } #top { min-width:0; } #q { width:0; } }
   h1 { font-size:24px; line-height:1.2; margin:16px 0 18px; font-weight:700; } h2 { font-size:19px; margin:8px 0 14px; font-weight:700; }
   .head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; } .head h1 { flex:1; min-width:170px; }
   select.btn { appearance:auto; border:0; }
@@ -137,7 +144,7 @@
     <button data-go=""><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</button>
     <button data-go="queue"><svg viewBox="0 0 24 24"><path d="M3 10h11v2H3zm0-4h11v2H3zm0 8h7v2H3zm13-1v8l6-4z"/></svg>Queue<b id="qn"></b></button>
     <button data-go="history"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2 4.900l-1.400 1.400A9 9 0 1 0 13 3zm-1 5v5l4.300 2.500.7-1.200-3.500-2.100V8z"/></svg>History</button>
-    <p><a href="https://github.com/atheendre130505/video-xp/edit/main/channels.txt" target="_blank" rel="noopener">Add or remove channels</a><br><br>Ratings: <a href="https://returnyoutubedislike.com" target="_blank" rel="noopener">Return YouTube Dislike</a></p></div>
+    <p><a href="https://github.com/atheendre130505/video-xp/edit/main/channels.txt" target="_blank" rel="noopener">Add or remove channels</a></p></div>
   <div id="main">
     <div id="page"></div></div>
 </div>
@@ -235,13 +242,11 @@ function dropFromQueue(id) { if (queue.ids.includes(id)) saveQueue(queued().filt
 // the queued video after this one (the first, if this one isn't queued or is the last); never this one itself
 function nextInQueue(id) { const ids = queued(), i = ids.indexOf(id); return (i < 0 ? ids[0] : ids[i + 1] || ids.find(x => x !== id)) || null; }
 
-// ---------------- home: videos of the channels in channels.txt, and of no others ----------------
+// ---------------- home: videos of the channels in channels.txt, and of no others, to choose from by what they're about ----------------
 // videos.json: some newest and most viewed videos of about 80 of those channels, other ones on every run of the cloud job
-// (videos.py), with likes and dislikes. Shown, best rated first, is what these filters leave:
-//   - 10,000+ views (beyond that they don't matter), over 3 minutes, 97%+ of its votes are likes
-//   - not adult, no trailer, live stream, music video, news item or the like (NOT_FOR_HOME)
-//   - not watched, not shown in the last 3 days
-const NOT_FOR_HOME = /\b(?:official (?:music )?(?:video|audio|mv)|music video|lyrics?|trailer|teaser|live ?stream\w*|premiere|bloopers|giveaway|unboxing|asmr|reacts?|reaction|breaking news|press conference|earnings (?:call|season)|stocks? to buy|audiobook|webinar|lecture \d+|q ?& ?a|subscribers|channel update)\b/i;
+// (videos.py), each with the start of its description. No ratings, no view counts: mixed, at most 2 of a channel per page.
+// Left out: adult, trailers, live streams, music videos, news items and the like (NOT_FOR_HOME), watched or shown in the last 3 days.
+const NOT_FOR_HOME = /\b(?:official (?:music )?(?:video|audio|mv)|music video|lyrics?|trailer|teaser|live ?stream\w*|premiere|bloopers|giveaway|unboxing|asmr|reacts?|reaction|breaking news|press conference|earnings (?:call|season)|stocks? to buy|audiobook|webinar|q ?& ?a|subscribers|channel update)\b/i;
 
 const PER_CHANNEL = 2, BATCH = 36;
 let offered = LS.get("offered", {});                   // id -> when it was shown
@@ -251,26 +256,23 @@ let vids = null, vidsAt = 0;                           // videos.json, loaded ag
 async function cloudVideos() {
   if (vids && now() - vidsAt < 3600) return vids;
   try {
-    vids = (await getJson("videos.json")).rows.map(([id, title, channel, dur, likes, dislikes, views]) => {
-      rated.set(id, scoreOf(likes, dislikes, views));
-      return { id, title: title || "", channel: channel || "", dur, views };
-    });
+    vids = (await getJson("videos.json")).rows.map(([id, title, channel, dur, about]) => ({ id, title: title || "", channel: channel || "", dur, about: about || "" }));
     vidsAt = now();
   } catch (e) { console.warn("videos.json", e.message); if (!vids) throw e; }
   return vids;
 }
-const fits = v => rated.get(v.id) && v.dur > 180 && !NOT_FOR_HOME.test(v.title) && !adult(v) && !progress[v.id] && !offered[v.id] && !broken.has(v.id);
+const fits = v => v.dur > 180 && !NOT_FOR_HOME.test(v.title) && !adult(v) && !progress[v.id] && !offered[v.id] && !broken.has(v.id);
 async function makeBatch() {
   const all = await cloudVideos();
-  const draw = () => {                                 // a random part each time, best rated first, not too many of one channel
+  const draw = () => {                                 // a random mix each time, not too many of one channel
     const perCh = {};
-    return shuffle(all.filter(fits)).slice(0, 110).sort((a, b) => rated.get(b.id) - rated.get(a.id))
+    return shuffle(all.filter(fits))
       .filter(v => (perCh[v.channel] = (perCh[v.channel] || 0) + 1) <= PER_CHANNEL).slice(0, BATCH);
   };
   let out = draw();
   if (out.length < 12) { offered = {}; out = draw(); }  // been through them all: start over until the next run brings others
   if (!out.length) throw new Error("no videos");
-  return out.map(v => ({ id: v.id, title: v.title, channel: v.channel, dur: v.dur }));
+  return out.map(v => ({ id: v.id, title: v.title, channel: v.channel, dur: v.dur, about: v.about }));
 }
 // the next batch is prepared while you look at this one, so → is instant
 const B = { list: [], i: 0 };
@@ -299,32 +301,15 @@ async function turn(by) {                              // the two arrows
 // ---------------- search: YouTube's own results ----------------
 // YouTube doesn't let a web page search it directly without an API key, so this asks public services that pass the search on
 // and answer with YouTube's results (they see the words you search for, nothing else). If one is down the next is tried,
-// the one that worked last first; Shorts, live streams and
-// videos under 10,000 views are left out, and those rated 97%+ come first.
-const MIN_VIEWS = 10000, MIN_APPROVAL = 0.97;
-const rated = new Map(LS.get("rated", []));            // id -> score, so nothing is looked up twice
-let ratedT;
-// 0 = below the bar or unknown. Likes against dislikes (as estimated by returnyoutubedislike.com) count most, likes per view
-// second, the number of views not at all.
-function scoreOf(likes, dislikes, views) {
-  const approval = (likes + 0.97 * 20) / (likes + dislikes + 20), per1000 = 1000 * likes / Math.max(views, 1);
-  return likes && views >= MIN_VIEWS && approval >= MIN_APPROVAL ? 100 * approval + Math.min(per1000, 60) / 60 : 0;
-}
-async function ratingOf(id) {
-  if (rated.has(id)) return rated.get(id);
-  try {
-    const d = await ask(`https://returnyoutubedislikeapi.com/votes?videoId=${id}`, 5000);
-    rated.set(id, scoreOf(d.likes, d.dislikes, d.viewCount)); clearTimeout(ratedT); ratedT = setTimeout(() => LS.set("rated", [...rated].slice(-3000)), 1000);
-    return rated.get(id);
-  } catch { return 0; }
-}
+// the one that worked last first; Shorts and live streams are left out;
+// YouTube's order, nothing re-ranked.
 const piped = base => async (q, next) => {
   const r = await ask(`${base}/${next ? "nextpage/" : ""}search?q=${encodeURIComponent(q)}&filter=videos${next ? "&nextpage=" + encodeURIComponent(next) : ""}`);
-  return { next: r.nextpage || null, rows: r.items.filter(x => x.type === "stream" && !x.isShort).map(x => ({ id: String(x.url).split("v=")[1], title: x.title, channel: x.uploaderName, dur: x.duration, views: x.views })) };
+  return { next: r.nextpage || null, rows: r.items.filter(x => x.type === "stream" && !x.isShort).map(x => ({ id: String(x.url).split("v=")[1], title: x.title, channel: x.uploaderName, dur: x.duration, about: x.shortDescription || "" })) };
 };
 const invidious = base => async (q, next) => {
   const page = next || 1, r = await ask(`${base}/api/v1/search?q=${encodeURIComponent(q)}&type=video&page=${page}`);
-  return { next: r.length ? page + 1 : null, rows: r.filter(x => x.type === "video" && !x.liveNow && !x.isUpcoming).map(x => ({ id: x.videoId, title: x.title, channel: x.author, dur: x.lengthSeconds, views: x.viewCount })) };
+  return { next: r.length ? page + 1 : null, rows: r.filter(x => x.type === "video" && !x.liveNow && !x.isUpcoming).map(x => ({ id: x.videoId, title: x.title, channel: x.author, dur: x.lengthSeconds, about: x.description || "" })) };
 };
 const SOURCES = { f5: invidious("https://invidious.f5.si"), coffee: piped("https://api.piped.private.coffee"), choc: invidious("https://yt.chocolatemoo53.com") };
 async function ask(url, ms = 6000) {
@@ -350,14 +335,13 @@ async function ytSearch(q, moreOf) {
   if (got) {
     const fresh = [], have = new Set(y.rows.map(v => v.id));
     for (const r of got.rows) {
-      if (!/^[\w-]{11}$/.test(r.id) || have.has(r.id) || !(r.dur > 60) || !(r.views >= MIN_VIEWS) || adult(r)) continue;
+      if (!/^[\w-]{11}$/.test(r.id) || have.has(r.id) || !(r.dur > 60) || adult(r)) continue;
       have.add(r.id);
-      const v = { id: r.id, title: r.title || "", channel: r.channel || "", dur: r.dur };
+      const v = { id: r.id, title: r.title || "", channel: r.channel || "", dur: r.dur, about: r.about };
       if (!V.has(v.id)) V.set(v.id, v);
       fresh.push(v);
     }
-    const score = await Promise.all(fresh.map(v => ratingOf(v.id)));
-    y.rows.push(...fresh.map((v, i) => [v, score[i]]).sort((a, b) => b[1] - a[1]).map(x => x[0]));       // equal scores keep YouTube's order
+    y.rows.push(...fresh);
     y.searched = true;
     y.next = got.next;
   } else if (moreOf) toast("Couldn’t get more results, try again"); else y.failed = true;
@@ -369,7 +353,7 @@ async function searchHtml(q) {
   if (Y.q !== q) ytSearch(q);
   if (!Y.failed) {
     if (!Y.searched) return GHOSTS;
-    if (!Y.rows.length) return `<h1>Nothing with 10,000 views or more</h1>` + (Y.next ? `<button class="btn" data-ytmore ${Y.busy ? "disabled" : ""}>${Y.busy ? "Loading…" : "Look further"}</button>` : "");
+    if (!Y.rows.length) return `<h1>Nothing found</h1>` + (Y.next ? `<button class="btn" data-ytmore ${Y.busy ? "disabled" : ""}>${Y.busy ? "Loading…" : "Look further"}</button>` : "");
     return cards(Y.rows.filter(v => !broken.has(v.id))) + (Y.next ? `<div class="ends"><button class="btn" data-ytmore ${Y.busy ? "disabled" : ""}>${Y.busy ? "Loading…" : "Show more"}</button></div>` : "");
   }
   return `<div class="head"><h1 style="font-size:17px;font-weight:500">YouTube search isn’t answering right now.</h1><button class="btn" data-retry>Try again</button></div>`;
@@ -380,7 +364,6 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 const num = n => Number(n || 0).toLocaleString("en-US");
 const clock = s => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
 
-const img = id => `<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(id)}/mqdefault.jpg">`;
 const svg = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 const I = { plus: svg("M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"), tick: svg("M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400z"), pause: svg("M6 19h4V5H6zm8-14v14h4V5z"), play: svg("M8 5v14l11-7z") };
 
@@ -391,21 +374,20 @@ const playing = () => view() === "play";
 
 
 const inQueue = id => queue.ids.includes(id);
-function thumb(v) {
-  const p = progress[v.id], done = p && v.dur ? Math.min(100, 100 * p.pos / v.dur) : 0;
-  return `<button class="pic" data-play="${esc(v.id)}" aria-label="Play ${esc(v.title)}">${img(v.id)}${v.dur ? `<span class="len">${clock(v.dur)}</span>` : ""}${done ? `<span class="bar"><i style="width:${done}%"></i></span>` : ""}</button>`;
-}
 const addBtn = v => `<button class="add ${inQueue(v.id) ? "in" : ""}" data-add="${esc(v.id)}" title="${inQueue(v.id) ? "Remove from queue" : "Add to queue"}" aria-label="Queue">${inQueue(v.id) ? I.tick : I.plus}</button>`;
-const card = v => `<div class="card">${thumb(v)}${addBtn(v)}
-    <div class="t" data-play="${esc(v.id)}" title="${esc(v.title)}">${esc(v.title)}</div></div>`;
-const cards = vs => `<div class="cards">${vs.map(card).join("")}</div>`;
-const GHOSTS = `<div class="cards">${`<div class="card ph"><div class="pic"></div><u></u></div>`.repeat(12)}</div>`;
+// a video in a list: its title (tap to play), length, and what it's about; no thumbnail
+const row = v => { const p = progress[v.id], at = p && !atEnd(p) && p.pos > 5 ? ` · watched to ${clock(p.pos)}` : p && atEnd(p) ? " · watched" : "";
+  return `<div class="vid"><div class="vt"><button class="t" data-play="${esc(v.id)}">${esc(v.title)}</button>${addBtn(v)}</div>
+    <div class="m">${v.dur ? clock(v.dur) : ""}${at}</div>${v.about ? `<p class="about" data-more-about>${esc(v.about)}</p>` : v.about === "" ? `<p class="about none">No description from the creator.</p>` : ""}</div>`; };
+const card = row;
+const cards = vs => `<div class="vids">${vs.map(row).join("")}</div>`;
+const GHOSTS = `<div class="vids">${`<div class="vid ph"><u></u><u style="width:30%"></u><u style="width:90%"></u></div>`.repeat(8)}</div>`;
 const FAILED = `<div class="head"><h1 style="font-size:17px;font-weight:500">The videos couldn’t be loaded.</h1><button class="btn" data-again>Try again</button></div>`;
 const more = n => n > shown ? `<div class="ends"><button class="btn" data-more>Show more</button></div>` : "";
 
 function homeHtml() {
-  const open = B.i === 0 ? history_().filter(([id, p]) => !p.x && p.pos > 5 && !atEnd(p) && p.ts > now() - 30 * 86400 && !broken.has(id)).map(([id]) => known(id)).filter(Boolean).slice(0, IS_PHONE ? 2 : 4) : [];
-  return (open.length ? `<h2>Continue watching</h2><div class="cards one">${open.map(card).join("")}</div><h2>More videos</h2>` : "") + cards(B.list[B.i]) +
+  const open = B.i === 0 ? history_().filter(([id, p]) => !p.x && p.pos > 5 && !atEnd(p) && p.ts > now() - 30 * 86400 && !broken.has(id)).map(([id]) => known(id)).filter(Boolean).slice(0, 3) : [];
+  return (open.length ? `<h2>Continue watching</h2>${cards(open)}<h2>To choose from</h2>` : "") + cards(B.list[B.i]) +
     `<div class="ends"><button class="btn" data-turn="-1" ${B.i ? "" : "disabled"}>← Back</button><button class="btn pri" data-turn="1">New videos →</button></div>`;
 }
 function queueHtml() {
@@ -413,7 +395,7 @@ function queueHtml() {
   if (!vs.length) return `<h1>Queue</h1><p class="hint">Nothing here yet. Press + on any video to line it up.</p>`;
   return `<div class="head"><h1>Queue <span class="hint" style="font-size:14px;font-weight:400">${vs.length} video${vs.length > 1 ? "s" : ""} • ${clock(vs.reduce((s, v) => s + (v.dur || 0), 0))}</span></h1>
       <button class="btn pri" data-play="${esc(vs[0].id)}">▶ Play</button><button class="btn" data-clear>Clear</button></div>
-    ${vs.map((v, i) => `<div class="li q">${thumb(v)}<div class="x"><div class="t" data-play="${esc(v.id)}">${esc(v.title)}</div></div>
+    ${vs.map((v, i) => `<div class="li q"><div class="x"><div class="t" data-play="${esc(v.id)}">${esc(v.title)}</div></div>
       <div class="acts"><button data-up="${esc(v.id)}" aria-label="Move up" ${i ? "" : "disabled"}>↑</button><button data-down="${esc(v.id)}" aria-label="Move down" ${i < vs.length - 1 ? "" : "disabled"}>↓</button><button data-add="${esc(v.id)}" aria-label="Remove">✕</button></div></div>`).join("")}`;
 }
 function historyHtml() {
@@ -425,7 +407,7 @@ function historyHtml() {
   for (const [id, p] of all.slice(0, shown)) {
     const v = video(id), d = name(p.ts);
     if (d !== last) { html += `<h2>${d}</h2>`; last = d; }
-    html += `<div class="li">${thumb(v)}<div class="x"><div class="t" data-play="${esc(id)}">${esc(v.title)}</div><div class="m">${atEnd(p) ? "Watched to the end" : `Watched to ${clock(p.pos)}`}</div></div></div>`;
+    html += `<div class="li"><div class="x"><div class="t" data-play="${esc(id)}">${esc(v.title)}</div><div class="m">${atEnd(p) ? "Watched to the end" : `Watched to ${clock(p.pos)}`}</div></div></div>`;
   }
   return html + more(all.length);
 }
@@ -481,6 +463,7 @@ function leavePlayer() {                               // stop, remember the spo
   if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
 }
 $("#home").addEventListener("click", e => {
+  const a = e.target.closest("[data-more-about]"); if (a) { a.classList.toggle("open"); return; }       // a summary: tap to read it all
   const b = e.target.closest("button, [data-play]"); if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.play) start(video(d.play));
@@ -585,7 +568,7 @@ function play(v) {
 let stuckT;
 function showAfter(next) {                             // the video ended: what's next in your queue, waiting for you
   const v = next && video(next);
-  $("#after .in").innerHTML = v ? `<div class="hint">Next in your queue</div>${img(v.id)}<div class="t">${esc(v.title)}</div>
+  $("#after .in").innerHTML = v ? `<div class="hint">Next in your queue</div><div class="t">${esc(v.title)}</div>
       <button class="btn pri" data-next="${esc(v.id)}">▶ Play</button><button class="btn" data-home>Back</button>`
     : `<button class="btn" data-again>↻ Watch again</button><button class="btn pri" data-home>Back to the videos</button>`;
   bodyIs("stopped", "after");

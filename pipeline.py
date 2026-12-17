@@ -9,7 +9,7 @@ Your devices post what you watched (video id, title, position) and your queue to
 each run reads what's new there. The relay keeps messages 12 hours and the workflow runs hourly.
 SITE_DIR receives the GitHub Pages site:
     index.html, icon.png                    the app
-    videos.json                             this run's videos, with their ratings; the app filters them
+    videos.json                             this run's videos, with the start of their descriptions
     state.json                              your history and queue (read by all devices)
 """
 import argparse, glob, json, logging, os, re, shutil, sys, tempfile, time, urllib.request
@@ -133,7 +133,7 @@ def export_site(site):
 
     import videos
     found, known = videos.collect(json.loads(db.kv_get("channels") or "{}"), {h["id"] for h in history})
-    rows = videos.rated(found)
+    rows = videos.described(found)
     if len(rows) >= 50:
         db.kv_set("channels", json.dumps(known))
     else:                                                     # YouTube refused this time: keep showing the last ones

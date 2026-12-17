@@ -1,7 +1,8 @@
 # MEtube
 
 A YouTube-style home page with videos from a fixed list of channels and no others: your subscriptions, channels seriously
-recommended in forums, and whatever you add. No recommendations, no autoplay, no topics.
+recommended in forums, and whatever you add. You choose by what each video is about: a list of titles with the start of
+their descriptions. No thumbnails, ratings, view counts, recommendations or autoplay.
 
 ## Adding a channel
 Paste its link on a new line in **[channels.txt](https://github.com/atheendre130505/video-xp/edit/main/channels.txt)** (also linked in the app's menu) and
@@ -15,14 +16,14 @@ commit. Links to the channel or to any of its videos work. Delete a line to remo
 
 ## Browsing
 - **Home:** on every run the cloud job takes about 80 channels of the list (the ones you just added, 20 of your subscriptions, the
-  others in turn) and from each up to 4 of its newest and 7 of its most viewed videos. Shown is what these filters leave:
-  - 10,000+ views (beyond that, views don't matter), longer than 3 minutes, at least **97%** of its votes are likes (`MIN_APPROVAL`)
-  - no trailers, live streams, music videos, news and the like (`NOT_FOR_HOME` in `site/index.html`)
-- Best rated first, at most 2 per channel. **→** brings other ones (prepared in advance, so it's instant), **←** goes back (also the arrow keys,
-  and the buttons under the videos). Watched videos, and those shown in the last 3 days, don't come up again. Unfinished videos
-  come first, under "Continue watching". Under each video: just its title.
-- **Search** (Enter) shows YouTube's own results with 10,000+ views, those rated 97%+ first, without Shorts and live streams.
-- Search covers all of YouTube, not just the list. It goes through public services (Invidious and Piped instances, see `SOURCES`),
+  others in turn) and from each up to 4 of its newest and 7 of its most viewed videos, with the start of each description:
+  links, sponsor lines, social handles and credits taken out (`summary` in `videos.py`). Tap a summary to read all of it.
+  Some creators write nothing else; those say "No description from the creator."
+- Left out: videos under 3 minutes, adult ones, trailers, live streams, music videos, news and the like (`NOT_FOR_HOME` in `site/index.html`).
+- Mixed, at most 2 per channel per page. **→** brings other ones (prepared in advance, so it's instant), **←** goes back (also the
+  arrow keys, and the buttons under the videos). Watched videos, and those shown in the last 3 days, don't come up again.
+  Unfinished videos come first, under "Continue watching".
+- Search covers all of YouTube, not just the list, in YouTube's own order, with each result's short description. It goes through public services (Invidious and Piped instances, see `SOURCES`),
   because YouTube has no keyless way for a web page to ask.
 - **Adult content is off** and there's no switch: titles, channels and searches with adult words are left out of home,
   search, queue and history (the list is `ADULT` in `site/index.html`), and YouTube doesn't play videos it marks 18+ on other
@@ -52,9 +53,8 @@ commit. Links to the channel or to any of its videos work. Delete a line to remo
 
 ## The cloud job (GitHub Actions, hourly)
 Reads what your devices watched and your queue from the relay, keeps them in the encrypted database, picks videos of
-the channels in `channels.txt` (`videos.py`) with their ratings, and publishes the app with `videos.json` and `state.json` (your
-history and queue). The videos aren't kept from run to run. It also runs when `channels.txt` changes. Ratings come from
-[Return YouTube Dislike](https://returnyoutubedislike.com) (dislikes are that project's estimates).
+the channels in `channels.txt` (`videos.py`) with their descriptions, and publishes the app with `videos.json` and `state.json` (your
+history and queue). The videos aren't kept from run to run. It also runs when `channels.txt` changes.
 
 ## Devices stay in step (no setup)
 Every device announces what it is playing and where to a shared relay (ntfy.sh) and listens live for the others. Only one
