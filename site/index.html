@@ -79,6 +79,9 @@
   .card .about { -webkit-line-clamp:2; font-size:13px; color:var(--dim); margin-top:4px; } .card .about.open { -webkit-line-clamp:unset; }
   .ch { color:var(--dim); text-align:left; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ch:hover { color:var(--fg); }
   .m .ch { display:inline; }
+  .nope { margin-left:6px; color:var(--dim); font-size:14px; opacity:0; padding:0 4px; border-radius:6px; } .nope:hover { color:var(--fg); background:var(--chip); }
+  .card:hover .nope, .li:hover .nope, #upnext .who .nope, .nope:focus-visible { opacity:1; } @media (hover:none) { .nope { opacity:.7; } }
+  #upnext .who .nope { font-size:18px; width:36px; height:36px; }
   .btn.sub { background:#f1f1f1; color:#0f0f0f; } .btn.sub:hover { background:#d0d0d0; } .btn.sub.on { background:var(--chip); color:var(--fg); }
   .btn.sub.on:hover { background:var(--hover); }
   a.btn { display:inline-grid; place-items:center; text-decoration:none; color:inherit; }
@@ -188,11 +191,11 @@ const IS_PHONE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 // x = 1: you were done with it (rated, in an earlier version), so it isn't offered under "Continue watching".
 let progress = LS.get("progress", {});
 const broken = new Set(LS.get("broken", []));          // videos YouTube refuses to play here: never shown again
-const RELAY = "https://ntfy.sh/vxp-6a706fa3aaeeab939c2b3a5e";       // shared, keyless relay: what you watched + your queue, by video id
+const RELAY = "https://ntfy.envs.net/vxp-6a706fa3aaeeab939c2b3a5e";       // shared, keyless relay: what you watched + your queue, by video id
 const DEV = LS.get("dev", null) || (() => { const d = Math.random().toString(36).slice(2, 10); LS.set("dev", d); return d; })();
 let S = { cur: null, watched: 0, secs: 0, applied: null, ended: false, next: null };
 const atEnd = p => !!(p && p.d && p.pos > p.d - 10);
-const history_ = () => Object.entries(progress).filter(([, p]) => !adult({ title: p.t, channel: p.c })).sort((a, b) => b[1].ts - a[1].ts);
+const history_ = () => Object.entries(progress).filter(([, p]) => !adult({ title: p.t, channel: p.c })).sort((a, b) => b[1].ts - a[1].ts);       // (hidden channels stay in your history)
 function saveProgressMap() {
   const all = Object.entries(progress).sort((a, b) => b[1].ts - a[1].ts); if (all.length > 3000) progress = Object.fromEntries(all.slice(0, 3000));
   LS.set("progress", progress);
@@ -292,7 +295,11 @@ async function cloudVideos() {
   } catch (e) { console.warn("videos.json", e.message); if (!vids) throw e; }
   return vids;
 }
-const clean = v => !adult(v) && !BAIT.test(v.title) && !NOT_FOR_HOME.test(v.title) && !broken.has(v.id);       // the content filters
+// channels you chose not to see: id -> {on, ts, name, sent}; the same on all devices, and the cloud job takes them out of channels.txt
+let hidden = LS.get("hidden", {});
+const isHidden = v => !!((v.cid && hidden[v.cid]?.on) || (v.channel && hiddenNames().has(v.channel)));
+let hnCache = null; const hiddenNames = () => hnCache || (hnCache = new Set(Object.values(hidden).filter(x => x.on && x.name).map(x => x.name)));
+const clean = v => !adult(v) && !BAIT.test(v.title) && !NOT_FOR_HOME.test(v.title) && !broken.has(v.id) && !isHidden(v);       // the content filters
 const fits = v => v.home && v.dur > 180 && clean(v) && !progress[v.id] && !offered[v.id];
 // your taste: channels whose videos you watch through count for more, ones you leave in the first minutes for less
 function taste() {
@@ -380,7 +387,8 @@ const inQueue = id => queue.ids.includes(id);
 const addBtn = v => `<button class="add ${inQueue(v.id) ? "in" : ""}" data-add="${esc(v.id)}" title="${inQueue(v.id) ? "Remove from queue" : "Add to queue"}" aria-label="Queue">${inQueue(v.id) ? I.tick : I.plus}</button>`;
 // a video: thumbnail, title, channel (tap: its page), and the start of its description (tap: all of it)
 const thumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`;
-const chBtn = v => v.cid ? `<button class="ch" data-ch="${esc(v.cid)}">${esc(v.channel)}</button>` : esc(v.channel || "");
+const chBtn = v => (v.cid ? `<button class="ch" data-ch="${esc(v.cid)}">${esc(v.channel)}</button>` : esc(v.channel || "")) +
+  (v.cid ? `<button class="nope" data-hide="${esc(v.cid)}" data-name="${esc(v.channel || "")}" title="Don’t show this channel" aria-label="Don’t show this channel">⊘</button>` : "");
 function pic(v) {
   const p = progress[v.id], pct = p && p.d ? Math.min(100, Math.round(100 * (atEnd(p) ? 1 : (p.pos || 0) / p.d))) : 0;
   return `<div class="pic" data-play="${esc(v.id)}"><img loading="lazy" src="${thumb(v.id)}" alt="">${v.dur ? `<span class="len">${clock(v.dur)}</span>` : ""}${pct > 2 ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ""}</div>`;
@@ -394,7 +402,7 @@ const FAILED = `<div class="head"><h1 style="font-size:17px;font-weight:500">The
 const more = n => n > shown ? `<div class="ends"><button class="btn" data-more>Show more</button></div>` : "";
 
 function homeHtml() {
-  const open = B.i === 0 ? history_().filter(([id, p]) => !p.x && p.pos > 5 && !atEnd(p) && p.ts > now() - 30 * 86400 && !broken.has(id)).map(([id]) => known(id)).filter(Boolean).slice(0, 3) : [];
+  const open = B.i === 0 ? history_().filter(([id, p]) => !p.x && p.pos > 5 && !atEnd(p) && p.ts > now() - 30 * 86400 && !broken.has(id)).map(([id]) => known(id)).filter(v => v && !isHidden(v)).slice(0, 3) : [];
   return (open.length ? `<h2>Continue watching</h2>${cards(open)}<h2>To choose from</h2>` : "") + cards(B.list[B.i]) +
     `<div class="ends"><button class="btn" data-turn="-1" ${B.i ? "" : "disabled"}>← Back</button><button class="btn pri" data-turn="1">New videos →</button></div>`;
 }
@@ -447,22 +455,46 @@ async function sendSubs() {
     } catch (e) { console.warn("subscription not synced, will retry", e); return; }
   }
 }
+function takeHide(id, x) {
+  if (!/^UC[\w-]{22}$/.test(id || "") || !x || !(x.ts > (hidden[id]?.ts || 0))) return;
+  hidden[id] = { on: !!x.on, ts: x.ts, name: x.name || hidden[id]?.name || "", sent: true }; hnCache = null; LS.set("hidden", hidden);
+}
+function toggleHide(cid, name) {
+  const on = !hidden[cid]?.on;
+  hidden[cid] = { on, ts: now(), name: name || chName.get(cid) || hidden[cid]?.name || "", sent: false }; hnCache = null; LS.set("hidden", hidden);
+  if (on && subscribed(cid)) { subs[cid] = { on: false, ts: now(), name: hidden[cid].name, sent: false }; LS.set("subs", subs); }
+  spare = null;                                        // the batch prepared in advance may have its videos
+  toast(on ? `You won’t see ${hidden[cid].name || "this channel"} any more` : "It can show up again"); sendHides(); sendSubs();
+}
+async function sendHides() {
+  for (const [id, x] of Object.entries(hidden)) {
+    if (x.sent) continue;
+    try {
+      const r = await fetch(RELAY, { method: "POST", body: JSON.stringify({ dev: DEV, hide: { id, name: x.name, on: x.on, ts: x.ts } }) });
+      if (r.ok) { x.sent = true; LS.set("hidden", hidden); }
+    } catch (e) { console.warn("hidden channel not synced, will retry", e); return; }
+  }
+}
+const hideBtn = (cid, name) => cid ? `<button class="btn" data-hide="${esc(cid)}" data-name="${esc(name || "")}">${hidden[cid]?.on ? "Show this channel again" : "Don’t show this channel"}</button>` : "";
 const subBtn = (cid, name) => cid ? `<button class="btn sub ${subscribed(cid) ? "on" : ""}" data-sub="${esc(cid)}" data-name="${esc(name || "")}">${subscribed(cid) ? "Subscribed" : "Subscribe"}</button>` : "";
 async function channelHtml(cid) {
   const [all] = await Promise.all([cloudVideos().catch(() => []), channelList()]);
   const vs = all.filter(v => v.cid === cid && clean(v));
   const name = chName.get(cid) || vs[0]?.channel || subs[cid]?.name || "Channel";
-  return `<div class="head"><h1>${esc(name)}</h1>${subBtn(cid, name)}<a class="btn" href="https://www.youtube.com/channel/${esc(cid)}/videos" target="_blank" rel="noopener">On YouTube ↗</a></div>` +
+  if (hidden[cid]?.on) return `<div class="head"><h1>${esc(name)}</h1>${hideBtn(cid, name)}</div><p class="hint">You chose not to see this channel.</p>`;
+  return `<div class="head"><h1>${esc(name)}</h1>${subBtn(cid, name)}${hideBtn(cid, name)}<a class="btn" href="https://www.youtube.com/channel/${esc(cid)}/videos" target="_blank" rel="noopener">On YouTube ↗</a></div>` +
     (vs.length ? cards(vs) : `<p class="hint">The app has no videos of this channel in this round. ${subscribed(cid) ? "Its videos come with the next rounds." : "Subscribe, and its videos come with the next rounds."}</p>`);
 }
 async function channelsHtml() {
   const list = await channelList();
   const ids = new Set([...list.map(c => c[0]), ...Object.keys(subs)]);
-  const mine = [...ids].filter(subscribed).map(id => [id, chName.get(id) || subs[id]?.name || id]).sort((a, b) => a[1].localeCompare(b[1]));
+  const hid = Object.entries(hidden).filter(([, x]) => x.on).map(([id, x]) => [id, x.name || chName.get(id) || id]);
+  const mine = [...ids].filter(id => subscribed(id) && !hidden[id]?.on).map(id => [id, chName.get(id) || subs[id]?.name || id]).sort((a, b) => a[1].localeCompare(b[1]));
   return `<div class="head"><h1>Subscriptions <span class="hint" style="font-size:14px;font-weight:400">${num(mine.length)} of the ${num(ids.size)} channels home picks from</span></h1>
       <a class="btn" href="https://github.com/atheendre130505/video-xp/edit/main/channels.txt" target="_blank" rel="noopener">Edit the whole list ↗</a></div>
     <p class="hint">Home shows videos of all the channels in the list; ones you subscribe to come up more often. Subscribe on any channel's page (tap a channel's name).</p>
-    <div class="chans">${mine.map(([id, n]) => `<div class="row"><button class="ch" data-ch="${esc(id)}">${esc(n)}</button>${subBtn(id, n)}</div>`).join("")}</div>`;
+    <div class="chans">${mine.map(([id, n]) => `<div class="row"><button class="ch" data-ch="${esc(id)}">${esc(n)}</button>${subBtn(id, n)}</div>`).join("")}</div>` +
+    (hid.length ? `<h2 style="margin-top:28px">Channels you don’t see</h2><div class="chans">${hid.map(([id, n]) => `<div class="row"><span class="ch">${esc(n)}</span><button class="btn" data-hide="${esc(id)}" data-name="${esc(n)}">Show again</button></div>`).join("")}</div>` : "");
 }
 let pageHtml = null;
 function put(html) { if (html !== pageHtml) { pageHtml = html; $("#page").innerHTML = html; } }       // unchanged: leave it alone (no flicker)
@@ -524,6 +556,7 @@ $("#home").addEventListener("click", e => {
   if (d.play) { upFrom = null; start(video(d.play)); }
   else if (d.ch) go("c/" + d.ch);
   else if (d.sub) { toggleSub(d.sub, d.name); pageHtml = null; render(); }
+  else if (d.hide) { toggleHide(d.hide, d.name); pageHtml = null; if (view() === "" && hidden[d.hide]?.on) { B.list[B.i] = B.list[B.i].filter(v => v.cid !== d.hide); } render(); }
   else if (d.add) {
     toggleQueue(d.add); frame();
     if (view() === "queue") render(); else b.outerHTML = addBtn({ id: d.add });
@@ -621,7 +654,7 @@ function renderUpNext() {
   const v = S.cur; if (!v) return;
   const name = v.channel || chName.get(v.cid) || "", list = upNext(v);
   $("#upnext").innerHTML = `<button class="close" data-close aria-label="Close">✕</button><h3>${esc(v.title)}</h3>
-    <div class="who">${v.cid ? `<button class="ch" data-ch="${esc(v.cid)}">${esc(name)}</button>${subBtn(v.cid, name)}` : `<span class="ch">${esc(name)}</span>`}</div>
+    <div class="who">${v.cid ? `<button class="ch" data-ch="${esc(v.cid)}">${esc(name)}</button>${subBtn(v.cid, name)}<button class="nope" data-hide="${esc(v.cid)}" data-name="${esc(name)}" title="Don’t show this channel" aria-label="Don’t show this channel">⊘</button>` : `<span class="ch">${esc(name)}</span>`}</div>
     ${byId.get(v.id)?.about ? `<p class="about" data-more-about>${esc(byId.get(v.id).about)}</p>` : ""}
     <h4>Up next</h4>${list.length ? list.map(line).join("") : `<p class="hint">Nothing for this one.</p>`}`;
 }
@@ -636,6 +669,7 @@ function panelClick(e) {                               // the Up next panel and 
   if (d.play) { upFrom = upNext(S.cur); start(video(d.play)); }
   else if (d.add) { toggleQueue(d.add); b.outerHTML = addBtn({ id: d.add }); frame(); }
   else if (d.sub) { toggleSub(d.sub, d.name); b.outerHTML = subBtn(d.sub, d.name); }
+  else if (d.hide) { toggleHide(d.hide, d.name); renderUpNext(); }
   else if (d.ch) { closePlayer(); go("c/" + d.ch); }
   else if ("close" in d) toggleUpNext(false);
   else return;
@@ -813,7 +847,7 @@ async function sync() {
 }
 // The relay takes 250 messages a day from one home, so: while a video plays, its position goes along with "still playing"
 // every 10 minutes (and at once on pause / leaving); what's left over is only retried when nothing plays.
-setInterval(() => { if (!playingHere()) { sync(); sendQueue(); sendSubs(); } }, 300000);
+setInterval(() => { if (!playingHere()) { sync(); sendQueue(); sendSubs(); sendHides(); } }, 300000);
 
 function applyEvent(e) {                               // another device watched something (liked: only sent by earlier versions)
   if (e.id && !e.undo) mergeProgress(e.id, { pos: e.pos, ts: e.ts, t: e.t, c: e.c, d: e.duration, x: e.liked != null ? 1 : 0 });
@@ -863,7 +897,7 @@ function onMessage(b) {
   // another device just opened and asks where we are: answer with the exact second, right away
   if (b.ask) { if (S.cur && !following && playing()) announce(playingHere() ? "playing" : "paused"); return; }
   for (const e of b.events || []) applyEvent(e);
-  takeQueue(b.queue); noteNow(b.now); if (b.sub) takeSub(b.sub.id, b.sub); saveProgressMap();
+  takeQueue(b.queue); noteNow(b.now); if (b.sub) takeSub(b.sub.id, b.sub); if (b.hide) takeHide(b.hide.id, b.hide); saveProgressMap();
   if (b.now && b.now.state === "playing" && playingHere()) {
     if (KIND === "laptop" && b.kind === "phone") { annLast.key = ""; announce("playing"); return; }                    // laptop wins
     following = true; autoPaused = false; player.pauseVideo(); toast(`Playing on your ${b.kind || "laptop"}`);
@@ -889,6 +923,7 @@ async function pull() {
     for (const h of st.history || []) mergeProgress(h.id, h);
     takeQueue(st.queue);
     for (const [id, x] of Object.entries(st.subs || {})) takeSub(id, x);
+    for (const [id, x] of Object.entries(st.hidden || {})) takeHide(id, x);
   }
   const latest = {};                                   // dev -> newest "now"
   for (const line of txt.split("\n")) {
@@ -896,7 +931,7 @@ async function pull() {
       const m = JSON.parse(line); if (m.event !== "message") continue;
       const b = JSON.parse(m.message);
       for (const e of b.events || []) applyEvent(e);
-      takeQueue(b.queue); noteNow(b.now); if (b.sub) takeSub(b.sub.id, b.sub);
+      takeQueue(b.queue); noteNow(b.now); if (b.sub) takeSub(b.sub.id, b.sub); if (b.hide) takeHide(b.hide.id, b.hide);
       if (b.now && (!latest[b.dev] || b.now.ts > latest[b.dev].ts)) latest[b.dev] = b.now;
     } catch {}
   }

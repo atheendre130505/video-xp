@@ -22,7 +22,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s
 log = logging.getLogger("pipeline")
 
 HISTORY_MAX = 1000        # watched videos published to your devices
-RELAY = "https://ntfy.sh/vxp-6a706fa3aaeeab939c2b3a5e"     # same as in site/index.html
+RELAY = "https://ntfy.envs.net/vxp-6a706fa3aaeeab939c2b3a5e"     # same as in site/index.html
 SITE_URL = "https://atheendre130505.github.io/video-xp"
 QUEUE_MAX = 250           # same as in site/index.html (the list must fit in one 4 KB relay message)
 
@@ -77,6 +77,9 @@ def ingest_relay():
     """What your devices posted since the last run (watched to X s, your queue)."""
     import db
     since = db.kv_get("relay_since") or "12h"
+    if db.kv_get("relay_url") != RELAY:                       # a new relay: its message ids are its own
+        since = "12h"
+        db.kv_set("relay_url", RELAY)
     try:
         with urllib.request.urlopen(f"{RELAY}/json?poll=1&since={since}", timeout=30) as r:
             lines = r.read().decode("utf-8").splitlines()
@@ -85,6 +88,7 @@ def ingest_relay():
         return
     n, last, queue = 0, None, None
     subs = json.loads(db.kv_get("subs") or "{}")              # channel id -> {name, on, ts}: newest wins
+    hidden = json.loads(db.kv_get("hidden") or "{}")          # channels you chose not to see, the same way
     for line in lines:
         try:
             m = json.loads(line)
@@ -98,6 +102,11 @@ def ingest_relay():
             sub = body.get("sub")
             if isinstance(sub, dict) and re.fullmatch(r"UC[\w-]{22}", str(sub.get("id"))) and float(sub.get("ts", 0)) > subs.get(sub["id"], {}).get("ts", 0):
                 subs[sub["id"]] = {"name": str(sub.get("name", ""))[:100], "on": bool(sub.get("on")), "ts": float(sub["ts"]), "done": False}
+            hide = body.get("hide")
+            if isinstance(hide, dict) and re.fullmatch(r"UC[\w-]{22}", str(hide.get("id"))) and float(hide.get("ts", 0)) > hidden.get(hide["id"], {}).get("ts", 0):
+                hidden[hide["id"]] = {"name": str(hide.get("name", ""))[:100], "on": bool(hide.get("on")), "ts": float(hide["ts"])}
+                if hide.get("on"):                            # not seeing it = out of channels.txt too
+                    subs[hide["id"]] = {"name": hidden[hide["id"]]["name"], "on": False, "ts": float(hide["ts"]), "done": False}
             events = [e for e in body.get("events", []) if isinstance(e, dict) and e.get("id")]
         except Exception:
             continue
@@ -110,6 +119,7 @@ def ingest_relay():
     if queue and queue["ts"] > json.loads(db.kv_get("queue") or '{"ts":0}')["ts"]:
         db.kv_set("queue", json.dumps(queue))
     db.kv_set("subs", json.dumps(subs))
+    db.kv_set("hidden", json.dumps(hidden))
     if last:
         db.kv_set("relay_since", last)
     log.info("relay: %d events from %d messages", n, len(lines))
@@ -140,7 +150,8 @@ def export_site(site):
     apply_subs(subs, known, videos)
     db.kv_set("subs", json.dumps(subs))
     (site / "state.json").write_text(json.dumps({"generated": gen, "history": history, "queue": queue,
-                                                 "subs": {k: {"on": v["on"], "ts": v["ts"]} for k, v in subs.items()}},
+                                                 "subs": {k: {"on": v["on"], "ts": v["ts"]} for k, v in subs.items()},
+                                                 "hidden": json.loads(db.kv_get("hidden") or "{}")},
                                                 separators=(",", ":")), encoding="utf-8")
     log.info("history: %d videos, queue: %d", len(history), len(queue["ids"]))
 

@@ -25,6 +25,9 @@ commit. Links to the channel or to any of its videos work. Delete a line to remo
   channels you subscribed to more.
 - **Channels:** tap a channel's name for its page (its videos in this round, Subscribe, and a link to it on YouTube).
   **Subscribe** adds it to `channels.txt` under "added by you" (the cloud job commits that); **Subscriptions** in the menu lists them.
+- **Don't show this channel:** the ⊘ next to a channel's name (on hover, always on a phone), or the button on its page. Its videos
+  disappear from home, Up next and search on all your devices, and the cloud job takes it out of `channels.txt`. **Subscriptions**
+  lists the channels you don't see, with "Show again".
 - Mixed, at most 2 per channel per page. **→** brings other ones (prepared in advance, so it's instant), **←** goes back (also the
   arrow keys, and the buttons under the videos). Watched videos, and those shown in the last 3 days, don't come up again.
   Unfinished videos come first, under "Continue watching".
@@ -64,7 +67,7 @@ the channels in `channels.txt` (`videos.py`) with their descriptions, and publis
 history and queue). The videos aren't kept from run to run. It also runs when `channels.txt` changes.
 
 ## Devices stay in step (no setup)
-Every device announces what it is playing and where to a shared relay (ntfy.sh) and listens live for the others. Only one
+Every device announces what it is playing and where to a shared relay (ntfy.envs.net, a community-run ntfy server; ntfy.sh stopped accepting messages from web pages in December 2026) and listens live for the others. Only one
 video plays at a time: when another device starts, this one pauses. If both try at once, the laptop wins. The cloud reads the
 relay hourly. The relay allows 250 messages a day from one home, so positions are sent on pause and every 10 minutes.
 
