@@ -15,37 +15,26 @@ https://www.youtube.com/@EconomicsExplained   Economics Explained
 https://www.youtube.com/@kurzgesagt   Kurzgesagt – In a Nutshell
 https://www.youtube.com/@DwarkeshPatel   Dwarkesh Patel
 https://www.youtube.com/@Foodpharmer   Food Pharmer
-https://www.youtube.com/@CNBCi   CNBC International
 https://www.youtube.com/@TED   TED
 https://www.youtube.com/@Forbes   Forbes
-https://www.youtube.com/@Google   Google
-https://www.youtube.com/@interestingengineeringie   Interesting Engineering
-https://www.youtube.com/@TEDx   TEDx Talks
 https://www.youtube.com/@bigthink   Big Think
 https://www.youtube.com/@ThePlainBagel   The Plain Bagel
 https://www.youtube.com/@CNBC   CNBC
 https://www.youtube.com/@ColdFusion   ColdFusion
 https://www.youtube.com/@ScrollIn   Scroll.in
-https://www.youtube.com/@CARachanaRanade   CA Rachana Phadke Ranade
 https://www.youtube.com/@Vsauce   Vsauce
-https://www.youtube.com/@JackChappleShow   Jack Chapple
 https://www.youtube.com/@Newsthink   Newsthink
 https://www.youtube.com/@TEDEd   TED-Ed
 https://www.youtube.com/@Computerphile   Computerphile
 https://www.youtube.com/@eoglobal   EO
 https://www.youtube.com/@frontline   FRONTLINE PBS | Official
-https://www.youtube.com/@SeeKen   SeeKen
 https://www.youtube.com/@billgates   Bill Gates
 https://www.youtube.com/@UNFILTEREDbySamdish   Unfiltered by Samdish (and a fantastic team)
 https://www.youtube.com/@foundersfundmafia   MAFIA the GAME
-https://www.youtube.com/@SandeepSeminars   Sandeep Maheshwari
 https://www.youtube.com/@_foundersfund   Founders Fund
 https://www.youtube.com/@WhatIveLearned   Joseph Everett - WIL
-https://www.youtube.com/@facebookapp   Facebook
 https://www.youtube.com/@QuantaScienceChannel   Quanta Magazine
 https://www.youtube.com/@PracticalPsychologyTips   Practical Psychology
-https://www.youtube.com/@tecmath   tecmath
-https://www.youtube.com/@Seeker   Seeker
 https://www.youtube.com/@IndianTreasuryofWisdom   Indian Treasury of Wisdom
 https://www.youtube.com/@TopThink   TopThink
 https://www.youtube.com/@FreedominThought   Freedom in Thought
@@ -768,9 +757,20 @@ https://www.youtube.com/channel/UCSc16oMxxlcJSb9SXkjwMjA   YMS
 https://www.youtube.com/channel/UCVpankR4HtoAVtYnFDUieYA   Ze Frank
 
 # ===== taken off your shelf =====
-https://www.youtube.com/@CNBC-TV18   CNBC-TV18
-https://www.youtube.com/@cnbcawaaz   CNBC Awaaz.
-https://www.youtube.com/@bbcnewsindia   BBC News India
-https://www.youtube.com/@Apple   Apple
-https://www.youtube.com/@econplusdal   EconplusDal
-https://www.youtube.com/@marvel   Marvel Entertainment
+https://www.youtube.com/channel/UCsdJxGA27BSz7IiPMn9VV1g   Jack Chapple
+https://www.youtube.com/channel/UCEuiOszNd6msGgqsD0f9YAQ   Interesting Engineering
+https://www.youtube.com/channel/UCK8sQmJBp8GCxrOtXWBpyEA   Google
+https://www.youtube.com/channel/UCvC4D8onUfXzvjTOM-dBfEA   Marvel Entertainment
+https://www.youtube.com/channel/UCBqFKDipsnzvJdt6UT0lMIg   Sandeep Maheshwari
+https://www.youtube.com/channel/UCzWQYUVCpZqtN93H8RR44Qw   Seeker
+https://www.youtube.com/channel/UCfhbydY40P2Lli9HuBz8cdA   SeeKen
+https://www.youtube.com/channel/UCb7w5aTnt7YeXBcVCY0mgFw   tecmath
+https://www.youtube.com/channel/UCsT0YIqwnpJCM-mx7-gSA4Q   TEDx Talks
+https://www.youtube.com/channel/UCcr9tciZbuvJrEVAgIXCp8Q   Facebook
+https://www.youtube.com/channel/UCQbBh9Jn2IjcSPZOiNKJu0g   EconplusDal
+https://www.youtube.com/channel/UCmRbHAgG2k2vDUvb3xsEunQ   CNBC-TV18
+https://www.youtube.com/channel/UCo7a6riBFJ3tkeHjvkXPn1g   CNBC International
+https://www.youtube.com/channel/UCQIycDaLsBpMKjOCeaKUYVg   CNBC Awaaz.
+https://www.youtube.com/channel/UCe3qdG0A_gr-sEdat5y2twQ   CA Rachana Phadke Ranade
+https://www.youtube.com/channel/UCF4QKhPMP1JybbkIJzIayww   BBC News India
+https://www.youtube.com/channel/UCE_M8A5yxnLfW0KghEeajjw   Apple
