@@ -1,4 +1,5 @@
-# MEtube shows videos from these channels and no others.
+# MEtube shows the channels under "added by you" and "your subscriptions". All the others are the catalogue:
+# they only appear under Subscriptions > Find channels, until you subscribe.
 #
 # TO ADD A CHANNEL: paste its link on a new line, right below. Any of these works:
 #     https://www.youtube.com/@name     https://www.youtube.com/channel/UC...     or the link of any video of that channel

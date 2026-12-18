@@ -1,18 +1,19 @@
-"""Videos of the channels in channels.txt picked afresh by the cloud job on every run (videos.json), with the start of each
-one's description and YouTube's own "Up next" list for it (the same list youtube.com shows beside it), content-filtered.
+"""Your shelf (the channels under "added by you" and "your subscriptions" in channels.txt) and the catalogue (all the others).
 
-Each run takes CHANNELS_PER_RUN channels: the ones you just added, some of your subscriptions, and others in turn; and from each a few
-of its newest and a random few of its most viewed videos. No ratings, no view counts. No API key.
+archive()    the long videos the shelf channels published, for search and the channels' pages
+programme()  five of them for each day, channels simply taking turns: nothing is learned from what you watch
+catalogue()  three videos of every other channel, to decide whether it belongs on the shelf
+No ratings, no view counts. No API key.
 """
-import json, logging, random, re, time, urllib.error, urllib.parse, urllib.request
+import datetime, json, logging, random, re, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 log = logging.getLogger("videos")
 DOC = Path(__file__).with_name("channels.txt")
-CHANNELS_PER_RUN, SUBSCRIPTIONS_PER_RUN = 100, 25
-NEWEST, POPULAR = 4, 7    # videos per channel
-MAX_DESCRIBED = 900       # videos per run
+PER_DAY, DAYS_AHEAD = 5, 7     # the days ahead are ready early, so a late cloud run doesn't matter
+ARCHIVE_PAGES = 15        # of 100 videos, newest first: at most this much per channel
+CATALOGUE_PER_RUN = 60    # channels whose three examples are renewed on a run (ones without any: all of them)
 MIN_SECONDS = 180         # no Shorts and clips
 CLIENT = {"clientName": "WEB", "clientVersion": "2.20251210.01.00", "hl": "en", "gl": "US"}
 # the app's filters, read from the app itself so there is one copy: adult content, and clickbait / not-for-home titles
@@ -22,7 +23,6 @@ def _jsre(name):
     return re.compile(m[1], re.I)
 ADULT, BAIT, NOT_FOR_HOME = _jsre("ADULT"), _jsre("BAIT"), _jsre("NOT_FOR_HOME")
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
-UP_NEXT = 12              # per video
 
 
 def shouting(t):
@@ -90,11 +90,6 @@ def _text(x):
     return x.get("content") or x.get("simpleText") or "".join(r.get("text", "") for r in x.get("runs", []))
 
 
-def _number(t):
-    m = re.search(r"(\d[\d.,]*)\s*([KMB]?)", t or "", re.I)
-    return int(float(m[1].replace(",", "").rstrip(".")) * {"": 1, "K": 1e3, "M": 1e6, "B": 1e9}[m[2].upper()]) if m else 0
-
-
 def _seconds(t):
     p = (t or "").split(":")
     return sum(int(x) * 60 ** i for i, x in enumerate(reversed(p))) if len(p) > 1 and all(x.isdigit() for x in p) else 0
@@ -115,83 +110,139 @@ def channel_id(link):
     return m and m[1]
 
 
-def _playlist(pid, channel):
-    """[id, title, channel, seconds, views] of a playlist, up to 100."""
+def _rows(page, channel):
+    """[id, title, seconds, channel name] of the long videos on a page of a playlist that pass the filters."""
     out = []
-    for v in _find(_yt("browse", browseId="VL" + pid), "lockupViewModel"):
+    for v in _find(page, "lockupViewModel"):
         meta = v.get("metadata", {}).get("lockupMetadataViewModel", {})
         parts = [(_text(p.get("text")), p.get("accessibilityLabel") or "") for row in _find(meta, "metadataParts") for p in row]
-        length = next((s for s in (_seconds(b.get("text")) for b in _find(v, "thumbnailBadgeViewModel")) if s), 0)
-        views = _number(next((t for t, label in parts if "view" in t + label), ""))
-        name = next((t for t, label in parts if t and "view" not in t + label and "ago" not in t + label), "")
-        out.append([v.get("contentId"), _text(meta.get("title")), name or channel, length, views])
-    return [r for r in out if r[0] and r[1] and r[3] >= MIN_SECONDS and ok(r[1], r[2])]
+        length = next((x for x in (_seconds(b.get("text")) for b in _find(v, "thumbnailBadgeViewModel")) if x), 0)
+        name = next((t for t, label in parts if t and "view" not in t + label and "ago" not in t + label), channel)
+        title = _text(meta.get("title"))
+        if v.get("contentId") and title and length >= MIN_SECONDS and ok(title, name):
+            out.append([v["contentId"], title, length, name])
+    return out
 
 
-def of_channel(cid, skip):
-    """A few of its newest and some of its most viewed long videos (YouTube keeps a hidden playlist of each, without Shorts)."""
-    pick, errors = {}, 0
-    for kind, n in (("UULF", NEWEST), ("UULP", POPULAR)):
+def _token(x):
+    """What to ask for to get the next 100."""
+    return next((c["token"] for c in _all(x, "continuationCommand") if c.get("token")), None)
+
+
+def _all(x, key):
+    """Like _find, but also looks inside what it found (YouTube nests a continuationCommand in a continuationCommand)."""
+    for v in _find(x, key):
+        if isinstance(v, dict):
+            yield v
+            yield from _all(v, key)
+
+
+def _published(cid, pages):
+    """Newest first. YouTube keeps a hidden playlist of every channel's long videos, without Shorts."""
+    d = _yt("browse", browseId="VLUULF" + cid[2:])
+    out, token = _rows(d, ""), _token(d)
+    while token and pages > 1:
+        pages -= 1
         try:
-            rows = [r for r in _playlist(kind + cid[2:], cid) if r[0] not in skip and r[0] not in pick]
-        except urllib.error.HTTPError as ex:              # 404: it has none of that kind
-            errors += ex.code != 404
-            continue
-        for r in rows[:n] if kind == "UULF" else random.sample(rows, min(n, len(rows))):
-            pick[r[0]] = r[:4] + [cid]
-    if errors == 2:
-        raise RuntimeError("YouTube refused")
-    return list(pick.values())
-
-
-def collect(known, skip):
-    """(videos, known): videos of this run's channels. known = link -> [channel id, when last used], kept between runs."""
-    doc = channels()
-    links = [x for x, _ in doc]
-    first = not known
-    new = [] if first else [x for x in links if x not in known]
-    turn = lambda xs: sorted(xs, key=lambda x: (known.get(x) or [0, 0])[1] + random.random())        # longest ago first
-    mine = turn([x for x, m in doc if m and x not in new])[:SUBSCRIPTIONS_PER_RUN]
-    chosen = new + mine
-    chosen += [x for x in (random.sample(links, len(links)) if first else turn(links)) if x not in chosen][:max(0, CHANNELS_PER_RUN - len(chosen))]
-    known = {x: known.get(x) or [None, 0] for x in links if x in known or first}
-
-    def one(link):
-        try:
-            time.sleep(random.random())
-            cid = (known.get(link) or [None])[0] or channel_id(link)
-            if not cid:
-                log.warning("no such channel: %s", link)
-                return link, None, []
-            return link, cid, of_channel(cid, skip)
+            d = _yt("browse", continuation=token)
         except Exception as ex:
-            log.warning("%s: %s", link, str(ex)[:80])
-            return link, None, []
+            log.warning("%s: stopped early (%s)", cid, str(ex)[:60])
+            break
+        out += _rows(d, "")
+        token = _token(d)
+    return out
 
-    found, ok = {}, 0
-    with ThreadPoolExecutor(4) as ex:
-        for link, cid, rows in ex.map(one, chosen):
-            ok += bool(rows)
-            known[link] = [cid or (known.get(link) or [None])[0], time.time()]
-            found.update({r[0]: r for r in rows})
-    log.info("%d channels in the doc (%d new), %d of %d used this time gave %d videos", len(links), len(new), ok, len(chosen), len(found))
-    missing = [x for x in links if not (known.get(x) or [None])[0]][:250]      # ids of the rest, for the app's channel list
-    def ident(link):
+
+def _each(f, xs, threads=4):
+    """f of each, None where YouTube said no."""
+    def one(x):
         try:
             time.sleep(random.random())
-            return link, channel_id(link)
-        except Exception:
-            return link, None
-    with ThreadPoolExecutor(4) as ex:
-        for link, cid in ex.map(ident, missing):
-            if cid:
-                known[link] = [cid, (known.get(link) or [None, 0])[1]]
-    return list(found.values()), known
+            return f(x)
+        except Exception as ex:
+            log.warning("%s: %s", x, str(ex)[:80])
+    with ThreadPoolExecutor(threads) as ex:
+        return list(zip(xs, ex.map(one, xs)))
+
+
+def identify(known):
+    """known: link -> channel id, kept between runs; looks up the new ones."""
+    links = [x for x, _ in channels()]
+    known = {x: known[x][0] if isinstance(known[x], list) else known[x] for x in links if known.get(x)}     # (was [id, time])
+    known = {x: c for x, c in known.items() if c}
+    for link, cid in _each(channel_id, [x for x in links if x not in known]):
+        if cid:
+            known[link] = cid
+        else:
+            log.warning("no such channel: %s", link)
+    return known
+
+
+def archive(old, shelf):
+    """channel id -> {name, rows: [id, title, seconds]}, newest first. A channel new to the shelf is read whole, the others topped up."""
+    out = {c: old[c] for c in shelf if c in old}
+    for cid, rows in _each(lambda c: _published(c, 1 if c in old else ARCHIVE_PAGES), shelf):
+        if not rows:
+            continue
+        had = out.get(cid, {}).get("rows", [])
+        fresh = {r[0] for r in rows}
+        out[cid] = {"name": max({r[3] for r in rows}, key=[r[3] for r in rows].count),
+                    "rows": ([r[:3] for r in rows] + [r for r in had if r[0] not in fresh])[:ARCHIVE_PAGES * 100]}
+    log.info("shelf: %d of %d channels, %d videos", len(out), len(shelf), sum(len(a["rows"]) for a in out.values()))
+    return out
+
+
+def programme(plan, arc, watched, today):
+    """{days, shelf}: days = date -> five videos [id, title, channel, seconds, about, channel id] of five shelf channels: those that waited longest.
+    When the subscriptions change, today and tomorrow only lose what you unsubscribed from (others fill in), the days after are
+    planned again, and channels you just added go first."""
+    tomorrow = str(today + datetime.timedelta(1))
+    planned = {d: rows for d, rows in plan.get("days", {}).items() if d >= str(today - datetime.timedelta(400))}
+    changed, new = set(plan.get("shelf", [])) != set(arc), set(arc) - set(plan.get("shelf", []))
+    if changed:
+        planned = {d: [r for r in rows if d < str(today) or r[5] in arc] for d, rows in planned.items() if d <= tomorrow}
+    shown = watched | {r[0] for rows in planned.values() for r in rows}
+    made = []
+    for n in range(DAYS_AHEAD):
+        day = str(today + datetime.timedelta(n))
+        rows = planned.setdefault(day, [])
+        last = {}
+        for d in sorted(planned):
+            for r in planned[d]:
+                last[r[5]] = d
+        turn = sorted(arc, key=lambda c: (last.get(c, ""), c not in new, random.random()))
+        for cid in turn:
+            if len(rows) >= PER_DAY:
+                break
+            if cid in {r[5] for r in rows}:
+                continue
+            pool = [r for r in arc[cid]["rows"] if r[0] not in shown]
+            if not pool:
+                continue
+            r = random.choice(pool[:10] if random.random() < 0.5 else pool)      # half the time a recent one, else any
+            shown.add(r[0])
+            rows.append([r[0], r[1], arc[cid]["name"], r[2], "", cid])
+            made.append(rows[-1])
+    for r, text in zip(made, [t for _, t in _each(about, [r[0] for r in made])]):
+        r[4] = text or ""
+    log.info("programme: %d days ahead, %d videos added", sum(d >= str(today) for d in planned), len(made))
+    return {"days": planned, "shelf": sorted(arc)}
+
+
+def catalogue(old, others):
+    """channel id -> [when, three of its better known videos [id, title, seconds]]."""
+    out = {c: old[c] for c in others if c in old}
+    todo = [c for c in others if c not in out] + sorted(out, key=lambda c: out[c][0])[:CATALOGUE_PER_RUN]
+    for cid, rows in _each(lambda c: _rows(_yt("browse", browseId="VLUULP" + c[2:]), ""), todo, 6):
+        if rows:
+            out[cid] = [int(time.time()), [r[:3] for r in random.sample(rows[:20], min(3, len(rows)))], rows[0][3]]
+    log.info("catalogue: %d of %d channels", len(out), len(others))
+    return out
 
 
 NOISE = re.compile(r"https?://|www\.|\.com\b|@\w|#\w|(?:^|\s)/\s*\w|\b(?:subscrib\w*|patreon|merch\w*|sponsor\w*|instagram|twitter|tiktok|facebook|"
                    r"discord|linkedin|podcast\w*|spotify|newsletter|follow (?:me|us)|support\w*|fund\w*|grants?|made possible|donat\w*|"
-                   r"affiliate|promo code|use code|discount|links?\b|business inquir\w*|contact|music (?:by|from)|thanks?\b|thank you|"
+                   r"affiliate|promo code|use code|discount|links?\b|\w*inquir\w*|e-?mail|contact|music (?:by|from)|thanks?\b|thank you|"
                    r"comments?|our sponsor|join (?:this|my|the|our)|buy |shop|store|chapters|timestamps|sources?|further reading|references|"
                    r"credits|filmed|edited|written by|produced by|narrated by|animation by|available on|listen|watch (?:more|next|the full)|"
                    r"playlist|channel|episode \d|part \d|full video|check out|click|book|course|free trial|app\b|apps|for free|get started|"
@@ -219,46 +270,7 @@ def summary(text, limit=420):
     return out
 
 
-def up_next(d):
-    """YouTube's "Up next" for a video (from its `next` reply): [id, title, channel, seconds, channel id], filtered."""
-    out = []
-    for v in _find(next(_find(d, "secondaryResults"), {}), "lockupViewModel"):
-        if v.get("contentType", "LOCKUP_CONTENT_TYPE_VIDEO") != "LOCKUP_CONTENT_TYPE_VIDEO":
-            continue                                      # mixes and playlists
-        meta = v.get("metadata", {}).get("lockupMetadataViewModel", {})
-        name = next((_text(p.get("text")) for row in _find(meta.get("metadata", {}), "metadataParts") for p in row), "")
-        cid = next((b["browseId"] for b in _find(meta, "browseEndpoint") if str(b.get("browseId", "")).startswith("UC")), "")
-        length = next((s for s in (_seconds(b.get("text")) for b in _find(v, "thumbnailBadgeViewModel")) if s), 0)
-        title = _text(meta.get("title"))
-        if v.get("contentId") and title and length >= MIN_SECONDS and ok(title, name):
-            out.append([v["contentId"], title, name, length, cid])
-    return out[:UP_NEXT]
-
-
-def described(rows):
-    """(rows, more): rows = [id, title, channel, seconds, summary, channel id, up next], up next = indices into rows + more;
-    more = [id, title, channel, seconds, channel id] of videos that are only in someone's Up next."""
-    def one(r):
-        try:
-            time.sleep(random.random() * 0.5)
-            d = _yt("next", videoId=r[0])
-            text = next((x.get("content") for x in _find(d, "attributedDescription") if isinstance(x, dict) and x.get("content")), "")
-            return r[:4] + [summary(text), r[4], up_next(d)]
-        except Exception:
-            return r[:4] + ["", r[4], []]
-
-    random.shuffle(rows)
-    with ThreadPoolExecutor(6) as ex:
-        out = list(ex.map(one, rows[:MAX_DESCRIBED]))
-    where = {r[0]: i for i, r in enumerate(out)}
-    more = []
-    for r in out:
-        ids = []
-        for u in r[6]:
-            if u[0] not in where:
-                where[u[0]] = len(out) + len(more)
-                more.append(u)
-            ids.append(where[u[0]])
-        r[6] = ids
-    log.info("%d videos, %d with a description, %d more only in Up next", len(out), sum(bool(r[4]) for r in out), len(more))
-    return out, more
+def about(vid):
+    """The start of a video's description."""
+    d = _yt("next", videoId=vid)
+    return summary(next((x.get("content") for x in _find(d, "attributedDescription") if isinstance(x, dict) and x.get("content")), ""))
