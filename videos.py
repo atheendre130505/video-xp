@@ -1,7 +1,7 @@
 """Your shelf (the channels under "added by you" and "your subscriptions" in channels.txt) and the catalogue (all the others).
 
 archive()    the long videos the shelf channels published, for search and the channels' pages
-programme()  five of them for each day, channels simply taking turns: nothing is learned from what you watch
+programme()  ten of them for each day, channels simply taking turns: nothing is learned from what you watch
 catalogue()  three videos of every other channel, to decide whether it belongs on the shelf
 No ratings, no view counts. No API key.
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 
 log = logging.getLogger("videos")
 DOC = Path(__file__).with_name("channels.txt")
-PER_DAY, DAYS_AHEAD = 5, 7     # the days ahead are ready early, so a late cloud run doesn't matter
+PER_DAY, DAYS_AHEAD = 10, 7     # the days ahead are ready early, so a late cloud run doesn't matter
 ARCHIVE_PAGES = 15        # of 100 videos, newest first: at most this much per channel
 CATALOGUE_PER_RUN = 60    # channels whose three examples are renewed on a run (ones without any: all of them)
 MIN_SECONDS = 180         # no Shorts and clips
@@ -30,10 +30,10 @@ def shouting(t):
     return len(words) >= 3 and sum(w.isupper() for w in words) / len(words) > 0.5
 
 
-def ok(title, channel=""):
+def ok(title, channel="", caps=False):
     """Passes the content filters: not adult, not clickbait, not a trailer / stream / reaction and the like."""
     t = f"{title} | {channel}"
-    return not (ADULT.search(t) or BAIT.search(title) or NOT_FOR_HOME.search(title) or EMOJI.search(title) or shouting(title))
+    return not (ADULT.search(t) or BAIT.search(title) or NOT_FOR_HOME.search(title) or EMOJI.search(title) or (shouting(title) and not caps))
 
 
 LINK = re.compile(r"(?:https?://)?(?:www\.|m\.)?(?:youtube\.com/|youtu\.be/)\S+", re.I)
@@ -112,14 +112,16 @@ def channel_id(link):
 
 def _rows(page, channel):
     """[id, title, seconds, channel name] of the long videos on a page of a playlist that pass the filters."""
-    out = []
-    for v in _find(page, "lockupViewModel"):
+    out, all_ = [], list(_find(page, "lockupViewModel"))
+    titles = [_text(v.get("metadata", {}).get("lockupMetadataViewModel", {}).get("title")) for v in all_]
+    caps = sum(map(shouting, titles)) > len(titles) / 2        # it writes every title in capitals: a style, not bait
+    for v in all_:
         meta = v.get("metadata", {}).get("lockupMetadataViewModel", {})
         parts = [(_text(p.get("text")), p.get("accessibilityLabel") or "") for row in _find(meta, "metadataParts") for p in row]
         length = next((x for x in (_seconds(b.get("text")) for b in _find(v, "thumbnailBadgeViewModel")) if x), 0)
         name = next((t for t, label in parts if t and "view" not in t + label and "ago" not in t + label), channel)
         title = _text(meta.get("title"))
-        if v.get("contentId") and title and length >= MIN_SECONDS and ok(title, name):
+        if v.get("contentId") and title and length >= MIN_SECONDS and ok(title, name, caps):
             out.append([v["contentId"], title, length, name])
     return out
 
@@ -193,7 +195,7 @@ def archive(old, shelf):
 
 
 def programme(plan, arc, watched, today):
-    """{days, shelf}: days = date -> five videos [id, title, channel, seconds, about, channel id] of five shelf channels: those that waited longest.
+    """{days, shelf}: days = date -> PER_DAY videos [id, title, channel, seconds, about, channel id] of as many shelf channels: those that waited longest.
     When the subscriptions change, today and tomorrow only lose what you unsubscribed from (others fill in), the days after are
     planned again, and channels you just added go first."""
     tomorrow = str(today + datetime.timedelta(1))

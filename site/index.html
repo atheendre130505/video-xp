@@ -292,7 +292,7 @@ async function cloud(name) {
   try { files[name] = { at: now(), data: await getJson(name + ".json") }; } catch (e) { console.warn(e.message); if (!f) throw e; }
   return files[name].data;
 }
-// today.json: five videos a day [id, title, channel, seconds, about, channel id], a week ahead. The channels on your shelf take
+// today.json: ten videos a day [id, title, channel, seconds, about, channel id], a week ahead. The channels on your shelf take
 // turns; nothing is learned from what you watch, and there are no others until tomorrow.
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 async function today() {
@@ -375,7 +375,7 @@ async function homeHtml() {
   const open = history_().filter(([id, p]) => !p.x && p.pos > 5 && !atEnd(p) && p.ts > now() - 30 * 86400 && !broken.has(id) && !vs.some(v => v.id === id)).map(([id]) => known(id)).filter(v => v && !isHidden(v) && (!v.cid || subscribed(v.cid))).slice(0, 3);
   return `<h1>${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</h1>${cards(vs)}` +
     (open.length ? `<h2 style="margin-top:36px">Continue watching</h2>${cards(open)}` : "") +
-    `<div class="bye">That’s today. The next five come tomorrow.<br><button class="btn" data-go="library">Your library</button><button class="btn" data-go="shelf">Subscriptions</button></div>`;
+    `<div class="bye">That’s today. The next ones come tomorrow.<br><button class="btn" data-go="library">Your library</button><button class="btn" data-go="shelf">Subscriptions</button></div>`;
 }
 const keepBtn = v => `<button data-keep="${esc(v.id)}" title="${isKept(v.id) ? "Take out of your library" : "Keep in your library"}" aria-label="Keep">${isKept(v.id) ? "★" : "☆"}</button>`;
 function libraryHtml() {

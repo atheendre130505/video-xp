@@ -1,6 +1,6 @@
 # MEtube
 
-A small personal cinema on top of YouTube. It shows the channels you subscribed to and no others: five videos a day, then it's
+A small personal cinema on top of YouTube. It shows the channels you subscribed to and no others: ten videos a day, then it's
 done. No recommendations, nothing learned from what you watch, nothing beside or after a video, no autoplay.
 
 **Open it:** https://atheendre130505.github.io/video-xp/
@@ -10,8 +10,8 @@ done. No recommendations, nothing learned from what you watch, nothing beside or
   so every update arrives the next time it's opened.
 
 ## Browsing
-- **Today:** five videos, each from a different subscribed channel. The channels simply take turns (one you just added goes first);
-  half the time it's one of the channel's ten newest videos, otherwise any of them. There is no refresh: the next five come
+- **Today:** ten videos, each from a different subscribed channel. The channels simply take turns (one you just added goes first);
+  half the time it's one of the channel's ten newest videos, otherwise any of them. There is no refresh: the next ten come
   tomorrow. Below them, up to three videos you haven't finished. It isn't a limit: everything below is open all day.
 - **Subscriptions:** your channels. Tap one for everything it has made (up to its newest 1,500 videos), **Unsubscribe** to take its
   videos out of Today and search at once. They're the channels under "added by you" and "your subscriptions" in `channels.txt`.
@@ -53,7 +53,7 @@ done. No recommendations, nothing learned from what you watch, nothing beside or
 
 ## The cloud job (GitHub Actions, hourly)
 Reads what your devices did from the relay, keeps it in the encrypted database, tops up the list of videos of your subscribed
-channels, plans the five of each day a week ahead (so a late run doesn't matter), and publishes the app with `today.json`,
+channels, plans the ten of each day a week ahead (so a late run doesn't matter), and publishes the app with `today.json`,
 `archive.json`, `channels.json`, `catalog.json` and `state.json` (`pipeline.py`, `videos.py`). It also runs when `channels.txt` changes.
 
 ## Devices stay in step (no setup)

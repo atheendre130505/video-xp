@@ -1,4 +1,4 @@
-"""Cloud job (GitHub Actions): keeps your history, queue, kept videos and shelf, plans the five videos of each day (videos.py)
+"""Cloud job (GitHub Actions): keeps your history, queue, kept videos and shelf, plans the ten videos of each day (videos.py)
 and publishes the app. No API keys.
 
     python pipeline.py --data DATA_DIR --site SITE_DIR
@@ -9,7 +9,7 @@ Your devices post what you watched (video id, title, position), keep, queue, and
 each run reads what's new there. The relay keeps messages 12 hours and the workflow runs hourly.
 SITE_DIR receives the GitHub Pages site:
     index.html, icon.png                    the app
-    today.json                              the programme: five videos for each day, a week ahead
+    today.json                              the programme: ten videos for each day, a week ahead
     archive.json                            everything (up to 1,500 a channel) the shelf channels published
     channels.json                           the channels in channels.txt: [channel id, name, on the shelf?]
     catalog.json                            three examples of every channel that isn't on the shelf
