@@ -7,6 +7,10 @@
 # Save, and it shows up in about 15 minutes.
 
 # ===== added by you =====
+https://www.youtube.com/channel/UCnpekFV93kB1O0rVqEKSumg   Backstage with Millionaires
+https://www.youtube.com/channel/UC_DmOS_FBvO4H27U7X0OtRg   Fearless & Far
+https://www.youtube.com/channel/UCblfuW_4rakIf2h6aqANefA   Red Bull
+https://www.youtube.com/channel/UC2D2CMWXMOVWx7giW1n3LIg   Andrew Huberman
 https://www.youtube.com/channel/UCrC8mOqJQpoB7NuIMKIS6rQ   StudyIQ IAS
 https://www.youtube.com/channel/UCWsDFcIhY2DBi3GB5uykGXA   IShowSpeed
 https://www.youtube.com/channel/UC68TLK0mAEzUyHx5x5k-S1Q   Jeff Nippard
@@ -15,7 +19,6 @@ https://www.youtube.com/channel/UCP45EebTGl1ISj2DX33A2Rg   Fanum
 https://www.youtube.com/channel/UCvCfpQXRXdJdL07pzTIA6Cw   Kai Cenat
 https://www.youtube.com/channel/UCtinbF-Q-fVthA0qrFQTgXQ   Casey Neistat
 https://www.youtube.com/channel/UCnmGIkw-KdI0W5siakKPKog   Ryan Trahan
-https://www.youtube.com/channel/UCb31gOY6OD8ES0zP8M0GhAw   Max Fosh
 https://www.youtube.com/channel/UCGGZ_POGmIWG1pQXTDzQv-g   Michelle Khare
 https://www.youtube.com/channel/UC0Ize0RLIbGdH5x4wI45G-A   Drew Binsky
 https://www.youtube.com/channel/UCXulruMI7BHj3kGyosNa0jA   Indigo Traveller
@@ -768,6 +771,7 @@ https://www.youtube.com/channel/UCfMJ2MchTSW2kWaT0kK94Yw   William Osman
 https://www.youtube.com/channel/UCSc16oMxxlcJSb9SXkjwMjA   YMS
 
 # ===== taken off your shelf =====
+https://www.youtube.com/channel/UCb31gOY6OD8ES0zP8M0GhAw   Max Fosh
 https://www.youtube.com/channel/UCsdJxGA27BSz7IiPMn9VV1g   Jack Chapple
 https://www.youtube.com/channel/UCEuiOszNd6msGgqsD0f9YAQ   Interesting Engineering
 https://www.youtube.com/channel/UCK8sQmJBp8GCxrOtXWBpyEA   Google
