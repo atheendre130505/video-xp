@@ -197,13 +197,16 @@ def archive(old, shelf):
     return out
 
 
+PLAN = 2                  # raise it to plan the days ahead again
+
+
 def programme(plan, arc, watched, today):
     """{days, shelf}: days = date -> PER_DAY videos [id, title, channel, seconds, about, channel id] of as many shelf channels: those that waited longest.
     When the subscriptions change, today and tomorrow only lose what you unsubscribed from (others fill in), the days after are
-    planned again, and channels you just added go first."""
+    planned again: channels that were never on go first, mixed, so many added at once don't fill whole days."""
     tomorrow = str(today + datetime.timedelta(1))
     planned = {d: rows for d, rows in plan.get("days", {}).items() if d >= str(today - datetime.timedelta(400))}
-    changed, new = set(plan.get("shelf", [])) != set(arc), set(arc) - set(plan.get("shelf", []))
+    changed = set(plan.get("shelf", [])) != set(arc) or plan.get("v") != PLAN
     if changed:
         planned = {d: [r for r in rows if d < str(today) or r[5] in arc] for d, rows in planned.items() if d <= tomorrow}
     shown = watched | {r[0] for rows in planned.values() for r in rows}
@@ -215,7 +218,7 @@ def programme(plan, arc, watched, today):
         for d in sorted(planned):
             for r in planned[d]:
                 last[r[5]] = d
-        turn = sorted(arc, key=lambda c: (last.get(c, ""), c not in new, random.random()))
+        turn = sorted(arc, key=lambda c: (last.get(c, ""), random.random()))
         for cid in turn:
             if len(rows) >= PER_DAY:
                 break
@@ -231,7 +234,7 @@ def programme(plan, arc, watched, today):
     for r, text in zip(made, [t for _, t in _each(about, [r[0] for r in made])]):
         r[4] = text or ""
     log.info("programme: %d days ahead, %d videos added", sum(d >= str(today) for d in planned), len(made))
-    return {"days": planned, "shelf": sorted(arc)}
+    return {"days": planned, "shelf": sorted(arc), "v": PLAN}
 
 
 def catalogue(old, others):
