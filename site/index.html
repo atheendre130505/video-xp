@@ -187,12 +187,17 @@ function saveProgressMap() {
   LS.set("progress", progress);
 }
 
-// ---------------- adult content is off, everywhere ----------------
-// Titles, channels and searches matching this are never shown or run. The cloud job reads this same line for the library
-// (pipeline.py), so keep it on one line, in syntax both JavaScript and Python understand. Deliberately strict: a few harmless videos go
+// ---------------- sexual content is off, everywhere ----------------
+// Titles, channels and searches matching ADULT (sexual content) are never shown or run. MATURE (graphic, uncensored, 18+ and
+// the like) is left out too, except on your subscriptions. The cloud job reads these same lines for the library
+// (videos.py), so keep each on one line, in syntax both JavaScript and Python understand. Deliberately strict: a few harmless videos go
 // too. Behind it, YouTube refuses to play videos it marks 18+ on other sites; those are then hidden for good ("broken").
-const ADULT = /\b(?:(?<!same[- ])sex(?![- ]*(?:chromosome|determin|ratio|linked|cell|hormone))|sexy|sexier|sexiest|sexting|sexolog\w*|sexuality|sexual(?:ly)?(?! (?:selection|dimorphism|reproduction|conflict))|s[*3@]x\w*|p[o0*]rn\w*|nudes?|nudity|nudis[mt]\w*|naked(?! (?:science|eye|mole|singularit|economics|statistics))|erotic\w*|eroticism|nsfw|xxx+|x[- ]?rated|unrated|18 ?plus|adults? only|adult (?:film|movie|video|content|toy|star|entertainment|scene|joke)s?|age[- ]restrict\w*|uncensored(?! (?:history|truth|story))|explicit (?:music |lyrics? )?videos?|onlyfans|hentai|ecchi|stripp(?:er|ers|ing)|strip ?(?:tease|club|pole|poker)s?|pole danc\w*|lap ?danc\w*|twerk\w*|orgasm\w*|masturbat\w*|fetish\w*|kama ?sutra|boob\w*|tits|titties|topless|cleavage|lingerie|bikinis?(?! atoll)|prostitut\w*|brothels?|call ?girls?|escort (?:girl|service|agenc)\w*|milfs?|horny|penis\w*|vagina\w*|clitor\w*|genital\w*|(?:sexual )?intercourse|foreplay|blow ?jobs?|hand ?jobs?|dildos?|vibrators?|bdsm|playboy|pussy|threesomes?|nofap|chudai|(?:hot|bed(?:room)?|kissing|love ?making|intimate) scenes?|hot (?:girl|aunty|bhabhi|model|dance|video|romance)s?|graphic (?:content|footage|video)|menage a trois)\b|\b18\+|[(\[]explicit|(?<!सें)सेक्स|पोर्न|अश्लील|कामुक/i;
-const adult = v => ADULT.test(`${v.title || ""} | ${v.channel || ""}`);
+const ADULT = /\b(?:(?<!same[- ])sex(?![- ]*(?:chromosome|determin|ratio|linked|cell|hormone))|sexy|sexier|sexiest|sexting|sexolog\w*|sexuality|sexual(?:ly)?(?! (?:selection|dimorphism|reproduction|conflict))|s[*3@]x\w*|p[o0*]rn\w*|nudes?|nudity|nudis[mt]\w*|naked(?! (?:science|eye|mole|singularit|economics|statistics))|erotic\w*|eroticism|nsfw|xxx+|x[- ]?rated|adult (?:film|movie|video|content|toy|star|entertainment|scene|joke)s?|onlyfans|hentai|ecchi|stripp(?:er|ers|ing)|strip ?(?:tease|club|pole|poker)s?|pole danc\w*|lap ?danc\w*|twerk\w*|orgasm\w*|masturbat\w*|fetish\w*|kama ?sutra|boob\w*|tits|titties|topless|cleavage|lingerie|bikinis?(?! atoll)|prostitut\w*|brothels?|call ?girls?|escort (?:girl|service|agenc)\w*|milfs?|horny|penis\w*|vagina\w*|clitor\w*|genital\w*|(?:sexual )?intercourse|foreplay|blow ?jobs?|hand ?jobs?|dildos?|vibrators?|bdsm|playboy|pussy|threesomes?|nofap|chudai|(?:hot|bed(?:room)?|kissing|love ?making|intimate) scenes?|hot (?:girl|aunty|bhabhi|model|dance|video|romance)s?|menage a trois)\b|(?<!सें)सेक्स|पोर्न|अश्लील|कामुक/i;
+const MATURE = /\b(?:unrated|18 ?plus|adults? only|age[- ]restrict\w*|uncensored(?! (?:history|truth|story))|explicit (?:music |lyrics? )?videos?|graphic (?:content|footage|video))\b|\b18\+|[(\[]explicit/i;
+// channels where only ADULT applies (no clickbait, stream, reaction or 18+ label filters): IShowSpeed, Kai Cenat, AMP, Fanum
+const SEXUAL_ONLY = /^(?:UCWsDFcIhY2DBi3GB5uykGXA|UCvCfpQXRXdJdL07pzTIA6Cw|UCJbYdyufHR-cxOuY96KIoqA|UCP45EebTGl1ISj2DX33A2Rg)$/i;
+const sexualOnly = v => SEXUAL_ONLY.test(v.cid || cidOf(v.channel));
+const adult = v => { const t = `${v.title || ""} | ${v.channel || ""}`; return ADULT.test(t) || (MATURE.test(t) && !sexualOnly(v) && !subscribed(v.cid || cidOf(v.channel))); };
 
 const V = new Map();                                   // id -> video, everything seen since the app was opened
 async function getJson(file) {
@@ -282,7 +287,7 @@ const BAIT = /\b(?:you won'?t believe|shocking|insane(?:ly)?|gone wrong|exposed|
 let hidden = LS.get("hidden", {});
 const isHidden = v => !!((v.cid && hidden[v.cid]?.on) || (v.channel && hiddenNames().has(v.channel)));
 let hnCache = null; const hiddenNames = () => hnCache || (hnCache = new Set(Object.values(hidden).filter(x => x.on && x.name).map(x => x.name)));
-const clean = v => !adult(v) && !BAIT.test(v.title) && !NOT_FOR_HOME.test(v.title) && !broken.has(v.id) && !isHidden(v);
+const clean = v => !adult(v) && (sexualOnly(v) || (!BAIT.test(v.title) && !NOT_FOR_HOME.test(v.title))) && !broken.has(v.id) && !isHidden(v);
 
 // ---------------- what the cloud job publishes (videos.py), each file read when first needed and again after an hour ----------------
 const files = {};

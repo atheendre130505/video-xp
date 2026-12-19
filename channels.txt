@@ -7,6 +7,8 @@
 # Save, and it shows up in about 15 minutes.
 
 # ===== added by you =====
+https://www.youtube.com/@GMTK   Game Maker's Toolkit
+https://www.youtube.com/@tested   Adam Savage’s Tested
 https://www.youtube.com/channel/UC-uhvujip5deVcEtLxnW8qg   TLDR News Global
 https://www.youtube.com/channel/UCT3v6vL2H5HK4loLMc8pmCw   VisualPolitik EN
 https://www.youtube.com/channel/UCenxjWEkb0Sv67vejOgZ3Tg   Open to Debate
@@ -102,7 +104,7 @@ https://www.youtube.com/@JacobGeller   Jacob Geller
 https://www.youtube.com/@melodysheep   melodysheep
 https://www.youtube.com/@BeauMiles   Beau Miles
 https://www.youtube.com/channel/UCxkM67T_Iele-mRVUiBkRqg   Jet Lag: The Game
-
+https://www.youtube.com/@3blue1brown   3Blue1Brown
 
 # ===== your subscriptions =====
 https://www.youtube.com/@business   Bloomberg Originals
@@ -151,6 +153,7 @@ https://www.youtube.com/@stanfordgsb   Stanford Graduate School of Business
 https://www.youtube.com/@sequoiacapital   Sequoia Capital
 https://www.youtube.com/@GreylockVC   Greylock
 https://www.youtube.com/@southparkcommons   South Park Commons
+https://www.youtube.com/@GarryTan   Garry Tan
 https://www.youtube.com/@thebootstrappedfounder   Arvid Kahl, The Bootstrapped Founder
 https://www.youtube.com/@MicroConf   MicroConf
 https://www.youtube.com/@RobWalling   Rob Walling
@@ -189,7 +192,7 @@ https://www.youtube.com/channel/UCbzVRTkX3bzNZuBd9In4XyA   Modern MBA
 https://www.youtube.com/channel/UC1LpsuAUaKoMzzJSEt5WImw   Asianometry
 
 # ===== recommended by 2 or more people in forum threads (Hacker News, 2014-2025) =====
-https://www.youtube.com/@3blue1brown   3Blue1Brown
+
 https://www.youtube.com/@primitivetechnology9550   Primitive Technology
 https://www.youtube.com/@numberphile   Numberphile
 https://www.youtube.com/@AppliedScience   Applied Science
@@ -205,7 +208,7 @@ https://www.youtube.com/@BenEater   Ben Eater
 https://www.youtube.com/@matthiaswandel   MatthiasWandel
 https://www.youtube.com/@crashcourse   CrashCourse
 https://www.youtube.com/@Clickspring   Clickspring
-https://www.youtube.com/@GMTK   Game Maker's Toolkit
+
 https://www.youtube.com/@pbsspacetime   PBS Space Time
 https://www.youtube.com/@PracticalEngineeringChannel   Practical Engineering
 https://www.youtube.com/@NileRed   NileRed
@@ -214,11 +217,12 @@ https://www.youtube.com/@engineerguyvideo   engineerguy
 https://www.youtube.com/@aragusea   Adam Ragusea
 https://www.youtube.com/@MinuteEarth   MinuteEarth
 https://www.youtube.com/@SciShow   SciShow
-https://www.youtube.com/@tested   Adam Savage’s Tested
+
 https://www.youtube.com/@scottmanley   Scott Manley
 https://www.youtube.com/@AdamNeely   Adam Neely
 https://www.youtube.com/@SabineHossenfelder   Sabine Hossenfelder
 https://www.youtube.com/@theCodyReeder   Cody'sLab
+
 https://www.youtube.com/@ArtOfTheProblem   Art of the Problem
 https://www.youtube.com/@ThePostApocalypticInventor   The Post Apocalyptic Inventor
 https://www.youtube.com/@bigclivedotcom   bigclivedotcom
@@ -309,7 +313,7 @@ https://www.youtube.com/@AlexDainisPhD   Alex Dainis
 https://www.youtube.com/@smalin   smalin
 https://www.youtube.com/@BackstageScience   BackstageScience
 https://www.youtube.com/@besmart   Be Smart
-https://www.youtube.com/@theslowmoguys   The Slow Mo Guys
+
 https://www.youtube.com/@PaskMakes   Pask Makes
 https://www.youtube.com/@EthanChlebowski   Ethan Chlebowski
 https://www.youtube.com/@AccentedCinema   Accented Cinema

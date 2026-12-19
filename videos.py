@@ -21,10 +21,11 @@ _APP = (Path(__file__).parent / "site" / "index.html").read_text(encoding="utf-8
 def _jsre(name):
     m = re.search(r"^const " + name + r" = /(.*)/i;$", _APP, re.M)
     return re.compile(m[1], re.I)
-ADULT, BAIT, NOT_FOR_HOME = _jsre("ADULT"), _jsre("BAIT"), _jsre("NOT_FOR_HOME")
+ADULT, MATURE, BAIT, NOT_FOR_HOME = _jsre("ADULT"), _jsre("MATURE"), _jsre("BAIT"), _jsre("NOT_FOR_HOME")
+SEXUAL_ONLY = _jsre("SEXUAL_ONLY")      # channel ids where nothing but ADULT applies
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 
-RULES = hashlib.md5((ADULT.pattern + BAIT.pattern + NOT_FOR_HOME.pattern + "caps 1/4").encode()).hexdigest()[:8]      # changed: channels are read again
+RULES = hashlib.md5((ADULT.pattern + MATURE.pattern + BAIT.pattern + NOT_FOR_HOME.pattern + SEXUAL_ONLY.pattern + "caps 1/4").encode()).hexdigest()[:8]      # changed: channels are read again
 
 
 def shouting(t):
@@ -32,10 +33,12 @@ def shouting(t):
     return len(words) >= 3 and sum(w.isupper() for w in words) / len(words) > 0.5
 
 
-def ok(title, channel="", caps=False):
-    """Passes the content filters: not adult, not clickbait, not a trailer / stream / reaction and the like."""
+def ok(title, channel="", caps=False, shelf=False, sexual_only=False):
+    """Passes the content filters: not sexual (nor, off the shelf, otherwise 18+), not clickbait, not a trailer / stream / reaction and the like."""
     t = f"{title} | {channel}"
-    return not (ADULT.search(t) or BAIT.search(title) or NOT_FOR_HOME.search(title) or EMOJI.search(title) or (shouting(title) and not caps))
+    if sexual_only:
+        return not ADULT.search(t)
+    return not (ADULT.search(t) or (not shelf and MATURE.search(t)) or BAIT.search(title) or NOT_FOR_HOME.search(title) or EMOJI.search(title) or (shouting(title) and not caps))
 
 
 LINK = re.compile(r"(?:https?://)?(?:www\.|m\.)?(?:youtube\.com/|youtu\.be/)\S+", re.I)
@@ -112,7 +115,7 @@ def channel_id(link):
     return m and m[1]
 
 
-def _rows(page, channel):
+def _rows(page, channel, shelf=False, sexual_only=False):
     """[id, title, seconds, channel name] of the long videos on a page of a playlist that pass the filters."""
     out, all_ = [], list(_find(page, "lockupViewModel"))
     titles = [_text(v.get("metadata", {}).get("lockupMetadataViewModel", {}).get("title")) for v in all_]
@@ -123,7 +126,7 @@ def _rows(page, channel):
         length = next((x for x in (_seconds(b.get("text")) for b in _find(v, "thumbnailBadgeViewModel")) if x), 0)
         name = next((t for t, label in parts if t and "view" not in t + label and "ago" not in t + label), channel)
         title = _text(meta.get("title"))
-        if v.get("contentId") and title and length >= MIN_SECONDS and ok(title, name, caps):
+        if v.get("contentId") and title and length >= MIN_SECONDS and ok(title, name, caps, shelf, sexual_only):
             out.append([v["contentId"], title, length, name])
     return out
 
@@ -144,7 +147,8 @@ def _all(x, key):
 def _published(cid, pages):
     """Newest first. YouTube keeps a hidden playlist of every channel's long videos, without Shorts."""
     d = _yt("browse", browseId="VLUULF" + cid[2:])
-    out, token = _rows(d, ""), _token(d)
+    free = bool(SEXUAL_ONLY.match(cid))
+    out, token = _rows(d, "", True, free), _token(d)
     while token and pages > 1:
         pages -= 1
         try:
@@ -152,7 +156,7 @@ def _published(cid, pages):
         except Exception as ex:
             log.warning("%s: stopped early (%s)", cid, str(ex)[:60])
             break
-        out += _rows(d, "")
+        out += _rows(d, "", True, free)
         token = _token(d)
     return out
 

@@ -25,8 +25,10 @@ done. No recommendations, nothing learned from what you watch, nothing beside or
   also edit that file yourself (paste a channel's or a video's link on a new line).
 - Left out everywhere: videos under 3 minutes, clickbait titles (`BAIT`), trailers, live streams, music videos, news and the like
   (`NOT_FOR_HOME`), both in `site/index.html`.
-- **Adult content is off** and there's no switch: titles, channels and searches with adult words are left out of home,
-  search, queue and history (the list is `ADULT` in `site/index.html`), and YouTube doesn't play videos it marks 18+ on other
+- **Sexual content is off** and there's no switch: titles, channels and searches with sexual words are left out of home,
+  search, queue and history (the list is `ADULT` in `site/index.html`). Other 18+ labels (graphic, uncensored, explicit:
+  `MATURE`) are left out only for channels you don't subscribe to. IShowSpeed, Kai Cenat, AMP and Fanum
+  (`SEXUAL_ONLY`) get the sexual filter and nothing else. YouTube doesn't play videos it marks 18+ on other
   sites. An adult video with an innocent title that YouTube hasn't marked can't be recognised.
 - **+** on a video adds it to your **Queue** (reorder with ↑ ↓, remove with ✕, up to 250 videos).
 - **History** lists everything you've watched by day, and how far you got.
