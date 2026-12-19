@@ -16,7 +16,6 @@ https://www.youtube.com/channel/UCuCuEKq1xuRA0dFQj1qg9-Q   Knowledgia
 https://www.youtube.com/channel/UCD6TPU-PvTMvqgzC_AM7_uA   The People Profiles
 https://www.youtube.com/channel/UCP1AejCL4DA7jYkZAELRhHQ   World War Two
 https://www.youtube.com/channel/UCqoGR_EedlhKDVuWNwYWRbg   Voices of the Past
-https://www.youtube.com/channel/UCXW9oUSOwt7mcTT5d_5hQcA   Good Times Bad Times
 https://www.youtube.com/@EpichistoryTv   Epic History
 https://www.youtube.com/@KingsandGenerals   Kings and Generals
 https://www.youtube.com/@HistoriaCivilis   Historia Civilis
@@ -24,7 +23,6 @@ https://www.youtube.com/@HistoryMatters   History Matters
 https://www.youtube.com/@extrahistory   Extra History
 https://www.youtube.com/@TheOperationsRoom   The Operations Room
 https://www.youtube.com/@InvictaHistory   Invicta
-https://www.youtube.com/@toldinstone   toldinstone
 https://www.youtube.com/channel/UCN9v4QG3AQEP3zuRvVs2dAg   History Time
 https://www.youtube.com/@TheGreatWar   The Great War
 https://www.youtube.com/channel/UCfCKvREB11-fxyotS1ONgww   Mark Felton Productions
@@ -62,7 +60,6 @@ https://www.youtube.com/channel/UCvK4bOhULCpmLabd2pDMtnA   Yes Theory
 https://www.youtube.com/channel/UCxDZs_ltFFvn0FDHT6kmoXA   bald and bankrupt
 https://www.youtube.com/channel/UCpnuadQ_w3r6f4Q_NRlqd-w   Kraig Adams
 https://www.youtube.com/channel/UC9kOkY1nYc0uADWRiRH64Rw   Danny MacAskill
-https://www.youtube.com/channel/UCgNqlRGqHdxNRPR6ycynWhw   Vagrant Holiday
 https://www.youtube.com/@PeterSantenello   Peter Santenello
 https://www.youtube.com/channel/UCuo9VyowIT-ljA5G2ZuC6Yw   Eddy Burback
 https://www.youtube.com/channel/UCtHaxi4GTYDpJgMSGy7AeSw   Michael Reeves
@@ -71,7 +68,6 @@ https://www.youtube.com/@AMPEXCLUSIVE   AMP
 https://www.youtube.com/channel/UC415bOPUcGSamy543abLmRA   Cleo Abram
 https://www.youtube.com/@Vsauce2   Vsauce2
 https://www.youtube.com/channel/UCwmFOfFuvRPI112vR5DNnrA   Vsauce3
-https://www.youtube.com/@TomScottGo   Tom Scott
 https://www.youtube.com/@CGPGrey   CGP Grey
 https://www.youtube.com/@smartereveryday   SmarterEveryDay
 https://www.youtube.com/@MarkRober   Mark Rober
@@ -79,7 +75,6 @@ https://www.youtube.com/@SteveMould   Steve Mould
 https://www.youtube.com/@StuffMadeHere   Stuff Made Here
 https://www.youtube.com/@physicsgirl   Physics Girl
 https://www.youtube.com/channel/UCqVEHtQoXHmUCfJ-9smpTSg   Answer in Progress
-https://www.youtube.com/@CaptainDisillusion   Captain Disillusion
 https://www.youtube.com/@Exurb1a   exurb1a
 https://www.youtube.com/channel/UCVpankR4HtoAVtYnFDUieYA   Ze Frank
 https://www.youtube.com/channel/UCr3cBLTYmIK9kY0F_OdFWFQ   Casually Explained
@@ -95,7 +90,6 @@ https://www.youtube.com/@OverSimplified   OverSimplified
 https://www.youtube.com/@TastingHistory   Tasting History with Max Miller
 https://www.youtube.com/@GreatArtExplained   Great Art Explained
 https://www.youtube.com/@Nerdwriter1   Nerdwriter1
-https://www.youtube.com/@everyframeapainting   Every Frame a Painting
 https://www.youtube.com/@LikeStoriesofOld   Like Stories of Old
 https://www.youtube.com/@ThomasFlight   Thomas Flight
 https://www.youtube.com/channel/UClNikN9BUpb0K7xNB33VihQ   Make art not content.
@@ -168,7 +162,6 @@ https://www.youtube.com/@PaddleHQ   Paddle
 https://www.youtube.com/@HarvardBusinessReview   Harvard Business Review
 https://www.youtube.com/@AhrefsCom   Ahrefs
 https://www.youtube.com/@SparkToro   SparkToro
-https://www.youtube.com/@HarryDry   Harry Dry
 https://www.youtube.com/@Nudgestock   Nudgestock
 https://www.youtube.com/@CannesLions   LIONS, The Home of Creativity
 https://www.youtube.com/@Juxtopposed   Juxtopposed
@@ -178,7 +171,6 @@ https://www.youtube.com/@aiDotEngineer   AI Engineer
 https://www.youtube.com/@LatentSpacePod   Latent Space
 https://www.youtube.com/@NoPriorsPodcast   No Priors
 https://www.youtube.com/@stanfordonline   Stanford Online
-https://www.youtube.com/@umarjamilai   Umar Jamil
 https://www.youtube.com/@YannicKilcher   Yannic Kilcher
 https://www.youtube.com/@sentdex   sentdex
 https://www.youtube.com/@HuggingFace   Hugging Face
@@ -186,7 +178,6 @@ https://www.youtube.com/@pragmaticengineer   The Pragmatic Engineer
 https://www.youtube.com/@strangeloopconf   Strange Loop Conference
 https://www.youtube.com/@GOTO-   GOTO Conferences
 https://www.youtube.com/@TechAltar   TechAltar
-https://www.youtube.com/@GreatScottLab   GreatScott!
 https://www.youtube.com/@NewMind   New Mind
 https://www.youtube.com/channel/UCbzVRTkX3bzNZuBd9In4XyA   Modern MBA
 https://www.youtube.com/channel/UC1LpsuAUaKoMzzJSEt5WImw   Asianometry
@@ -817,6 +808,7 @@ https://www.youtube.com/channel/UCfMJ2MchTSW2kWaT0kK94Yw   William Osman
 https://www.youtube.com/channel/UCSc16oMxxlcJSb9SXkjwMjA   YMS
 
 # ===== taken off your shelf =====
+https://www.youtube.com/channel/UCqBiWcuTF8IaLH7wBqnihsQ   toldinstone
 https://www.youtube.com/channel/UCb31gOY6OD8ES0zP8M0GhAw   Max Fosh
 https://www.youtube.com/channel/UCsdJxGA27BSz7IiPMn9VV1g   Jack Chapple
 https://www.youtube.com/channel/UCEuiOszNd6msGgqsD0f9YAQ   Interesting Engineering
