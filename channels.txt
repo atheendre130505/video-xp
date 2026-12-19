@@ -153,6 +153,50 @@ https://www.youtube.com/@rajshamani   Raj Shamani
 https://www.youtube.com/@joerogan   PowerfulJRE
 https://www.youtube.com/@lexfridman   Lex Fridman
 https://www.youtube.com/@nikhil.kamath   Nikhil Kamath
+https://www.youtube.com/@ycombinator   Y Combinator
+https://www.youtube.com/@ycrootaccess   YC Root Access
+https://www.youtube.com/@ecorner   Stanford eCorner
+https://www.youtube.com/@stanfordgsb   Stanford Graduate School of Business
+https://www.youtube.com/@sequoiacapital   Sequoia Capital
+https://www.youtube.com/@GreylockVC   Greylock
+https://www.youtube.com/@southparkcommons   South Park Commons
+https://www.youtube.com/@GarryTan   Garry Tan
+https://www.youtube.com/@thebootstrappedfounder   Arvid Kahl, The Bootstrapped Founder
+https://www.youtube.com/@MicroConf   MicroConf
+https://www.youtube.com/@RobWalling   Rob Walling
+https://www.youtube.com/@LennysPodcast   Lenny's Podcast
+https://www.youtube.com/@founderspodcast1   Founders Podcast
+https://www.youtube.com/@AcquiredFM   Acquired
+https://www.youtube.com/@ILTB_Podcast   Invest Like The Best
+https://www.youtube.com/@HowIBuiltThis   How I Built This
+https://www.youtube.com/@ShopifyMasters   Shopify Masters
+https://www.youtube.com/@Stripe   Stripe
+https://www.youtube.com/@PaddleHQ   Paddle
+https://www.youtube.com/@HarvardBusinessReview   Harvard Business Review
+https://www.youtube.com/@AhrefsCom   Ahrefs
+https://www.youtube.com/@SparkToro   SparkToro
+https://www.youtube.com/@HarryDry   Harry Dry
+https://www.youtube.com/@Nudgestock   Nudgestock
+https://www.youtube.com/@CannesLions   LIONS, The Home of Creativity
+https://www.youtube.com/@Juxtopposed   Juxtopposed
+https://www.youtube.com/@Hyperplexed   Hyperplexed
+https://www.youtube.com/@AndrejKarpathy   Andrej Karpathy
+https://www.youtube.com/@aiDotEngineer   AI Engineer
+https://www.youtube.com/@LatentSpacePod   Latent Space
+https://www.youtube.com/@NoPriorsPodcast   No Priors
+https://www.youtube.com/@stanfordonline   Stanford Online
+https://www.youtube.com/@umarjamilai   Umar Jamil
+https://www.youtube.com/@YannicKilcher   Yannic Kilcher
+https://www.youtube.com/@sentdex   sentdex
+https://www.youtube.com/@HuggingFace   Hugging Face
+https://www.youtube.com/@pragmaticengineer   The Pragmatic Engineer
+https://www.youtube.com/@strangeloopconf   Strange Loop Conference
+https://www.youtube.com/@GOTO-   GOTO Conferences
+https://www.youtube.com/@TechAltar   TechAltar
+https://www.youtube.com/@GreatScottLab   GreatScott!
+https://www.youtube.com/@NewMind   New Mind
+https://www.youtube.com/channel/UCbzVRTkX3bzNZuBd9In4XyA   Modern MBA
+https://www.youtube.com/channel/UC1LpsuAUaKoMzzJSEt5WImw   Asianometry
 
 # ===== recommended by 2 or more people in forum threads (Hacker News, 2014-2025) =====
 https://www.youtube.com/@3blue1brown   3Blue1Brown
@@ -543,7 +587,6 @@ https://www.youtube.com/@EngineeringExplained   Engineering Explained
 https://www.youtube.com/channel/UCftwRNsjfRo08xYE31tkiyw   WIRED
 https://www.youtube.com/channel/UCE4Gn00XZbpWvGUfIslT-tA   MagnatesMedia
 https://www.youtube.com/channel/UCkCGANrihzExmu9QiqZpPlQ   How Money Works
-https://www.youtube.com/channel/UCbzVRTkX3bzNZuBd9In4XyA   Modern MBA
 https://www.youtube.com/@PBoyle   Patrick Boyle
 https://www.youtube.com/@BenFelixCSI   Ben Felix
 https://www.youtube.com/channel/UCL8w_A8p8P1HWI3k6PR5Z6w   Two Cents
@@ -560,7 +603,6 @@ https://www.youtube.com/channel/UC9XjwCMWhes6R3jtOzZx50A   Alexander the ok
 https://www.youtube.com/channel/UCCgK6peZI5-FKDCWzMIFk2A   Almost Friday TV
 https://www.youtube.com/channel/UCR8gyS7wt4CmDwJ_JC6KP_g   ANTI-CHEF
 https://www.youtube.com/channel/UCpU_PAsVFl2fO649QF6Zj0Q   Apartment Sessions
-https://www.youtube.com/channel/UC1LpsuAUaKoMzzJSEt5WImw   Asianometry
 https://www.youtube.com/channel/UCbCq5Y0WPGimG2jNXhoQxGw   Atomic Frontier
 https://www.youtube.com/channel/UCSl5Uxu2LyaoAoMMGp6oTJA   Atomic Shrimp
 https://www.youtube.com/channel/UC_mneEC0wc29EGGmIsN_xLA   Aunty Donna
