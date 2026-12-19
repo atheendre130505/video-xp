@@ -25,7 +25,7 @@ ADULT, MATURE, BAIT, NOT_FOR_HOME = _jsre("ADULT"), _jsre("MATURE"), _jsre("BAIT
 SEXUAL_ONLY = _jsre("SEXUAL_ONLY")      # channel ids where nothing but ADULT applies
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 
-RULES = hashlib.md5((ADULT.pattern + MATURE.pattern + BAIT.pattern + NOT_FOR_HOME.pattern + SEXUAL_ONLY.pattern + "caps 1/4").encode()).hexdigest()[:8]      # changed: channels are read again
+RULES = hashlib.md5((ADULT.pattern + MATURE.pattern + BAIT.pattern + NOT_FOR_HOME.pattern + SEXUAL_ONLY.pattern + "caps 1/4, subscriptions unfiltered").encode()).hexdigest()[:8]      # changed: channels are read again
 
 
 def shouting(t):
@@ -34,11 +34,14 @@ def shouting(t):
 
 
 def ok(title, channel="", caps=False, shelf=False, sexual_only=False):
-    """Passes the content filters: not sexual (nor, off the shelf, otherwise 18+), not clickbait, not a trailer / stream / reaction and the like."""
+    """Passes the content filters: subscriptions always do, except the SEXUAL_ONLY channels, which must not be sexual. Others
+    must not be adult, clickbait, a trailer / stream / reaction and the like."""
     t = f"{title} | {channel}"
     if sexual_only:
         return not ADULT.search(t)
-    return not (ADULT.search(t) or (not shelf and MATURE.search(t)) or BAIT.search(title) or NOT_FOR_HOME.search(title) or EMOJI.search(title) or (shouting(title) and not caps))
+    if shelf:
+        return True
+    return not (ADULT.search(t) or MATURE.search(t) or BAIT.search(title) or NOT_FOR_HOME.search(title) or EMOJI.search(title) or (shouting(title) and not caps))
 
 
 LINK = re.compile(r"(?:https?://)?(?:www\.|m\.)?(?:youtube\.com/|youtu\.be/)\S+", re.I)
