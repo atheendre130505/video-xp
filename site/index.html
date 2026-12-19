@@ -292,7 +292,7 @@ async function cloud(name) {
   try { files[name] = { at: now(), data: await getJson(name + ".json") }; } catch (e) { console.warn(e.message); if (!f) throw e; }
   return files[name].data;
 }
-// today.json: ten videos a day [id, title, channel, seconds, about, channel id], a week ahead. The channels on your shelf take
+// today.json: forty videos a day [id, title, channel, seconds, about, channel id], a week ahead. The channels on your shelf take
 // turns; nothing is learned from what you watch, and there are no others until tomorrow.
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 async function today() {

@@ -1,7 +1,7 @@
 """Your shelf (the channels under "added by you" and "your subscriptions" in channels.txt) and the catalogue (all the others).
 
 archive()    the long videos the shelf channels published, for search and the channels' pages
-programme()  ten of them for each day, channels simply taking turns: nothing is learned from what you watch
+programme()  forty of them for each day, channels simply taking turns: nothing is learned from what you watch
 catalogue()  three videos of every other channel, to decide whether it belongs on the shelf
 No ratings, no view counts. No API key.
 """
@@ -11,7 +11,7 @@ from pathlib import Path
 
 log = logging.getLogger("videos")
 DOC = Path(__file__).with_name("channels.txt")
-PER_DAY, DAYS_AHEAD = 10, 7     # the days ahead are ready early, so a late cloud run doesn't matter
+PER_DAY, DAYS_AHEAD = 40, 7     # the days ahead are ready early, so a late cloud run doesn't matter
 ARCHIVE_PAGES = 15        # of 100 videos, newest first: at most this much per channel
 CATALOGUE_PER_RUN = 60    # channels whose three examples are renewed on a run (ones without any: all of them)
 MIN_SECONDS = 180         # no Shorts and clips
@@ -197,7 +197,7 @@ def archive(old, shelf):
     return out
 
 
-PLAN = 2                  # raise it to plan the days ahead again
+PLAN = 3                  # raise it to plan the days ahead again
 
 
 def programme(plan, arc, watched, today):
