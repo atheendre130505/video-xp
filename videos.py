@@ -5,7 +5,7 @@ programme()  ten of them for each day, channels simply taking turns: nothing is 
 catalogue()  three videos of every other channel, to decide whether it belongs on the shelf
 No ratings, no view counts. No API key.
 """
-import datetime, json, logging, random, re, time, urllib.parse, urllib.request
+import datetime, hashlib, json, logging, random, re, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -23,6 +23,8 @@ def _jsre(name):
     return re.compile(m[1], re.I)
 ADULT, BAIT, NOT_FOR_HOME = _jsre("ADULT"), _jsre("BAIT"), _jsre("NOT_FOR_HOME")
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+
+RULES = hashlib.md5((ADULT.pattern + BAIT.pattern + NOT_FOR_HOME.pattern + "caps 1/4").encode()).hexdigest()[:8]      # changed: channels are read again
 
 
 def shouting(t):
@@ -114,7 +116,7 @@ def _rows(page, channel):
     """[id, title, seconds, channel name] of the long videos on a page of a playlist that pass the filters."""
     out, all_ = [], list(_find(page, "lockupViewModel"))
     titles = [_text(v.get("metadata", {}).get("lockupMetadataViewModel", {}).get("title")) for v in all_]
-    caps = sum(map(shouting, titles)) > len(titles) / 2        # it writes every title in capitals: a style, not bait
+    caps = sum(map(shouting, titles)) > len(titles) / 4        # it often writes titles in capitals: a style, not bait
     for v in all_:
         meta = v.get("metadata", {}).get("lockupMetadataViewModel", {})
         parts = [(_text(p.get("text")), p.get("accessibilityLabel") or "") for row in _find(meta, "metadataParts") for p in row]
@@ -181,14 +183,15 @@ def identify(known):
 
 
 def archive(old, shelf):
-    """channel id -> {name, rows: [id, title, seconds]}, newest first. A channel new to the shelf is read whole, the others topped up."""
+    """channel id -> {name, rules, rows: [id, title, seconds]}, newest first. A channel new to the shelf, or last read with other
+    filters, is read whole; the others are topped up."""
     out = {c: old[c] for c in shelf if c in old}
-    for cid, rows in _each(lambda c: _published(c, 1 if c in old else ARCHIVE_PAGES), shelf):
+    for cid, rows in _each(lambda c: _published(c, 1 if old.get(c, {}).get("rules") == RULES else ARCHIVE_PAGES), shelf):
         if not rows:
             continue
         had = out.get(cid, {}).get("rows", [])
         fresh = {r[0] for r in rows}
-        out[cid] = {"name": max({r[3] for r in rows}, key=[r[3] for r in rows].count),
+        out[cid] = {"name": max({r[3] for r in rows}, key=[r[3] for r in rows].count), "rules": RULES,
                     "rows": ([r[:3] for r in rows] + [r for r in had if r[0] not in fresh])[:ARCHIVE_PAGES * 100]}
     log.info("shelf: %d of %d channels, %d videos", len(out), len(shelf), sum(len(a["rows"]) for a in out.values()))
     return out
