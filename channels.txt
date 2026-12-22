@@ -28,7 +28,6 @@ https://www.youtube.com/@TheGreatWar   The Great War
 https://www.youtube.com/@TheHistoryGuyChannel   The History Guy: History Deserves to Be Remembered
 https://www.youtube.com/channel/UCVVuMYbE98poTzS5Ohmz2DA   SideQuest - Animated History
 https://www.youtube.com/@StefanMilo   Stefan Milo
-https://www.youtube.com/channel/UCmYesELO6axBrCuSpf7S9DQ   Mr. Beat
 https://www.youtube.com/@CaspianReport   CaspianReport
 https://www.youtube.com/@RealLifeLore   RealLifeLore
 https://www.youtube.com/@PolyMatter   PolyMatter
@@ -57,9 +56,7 @@ https://www.youtube.com/channel/UCvK4bOhULCpmLabd2pDMtnA   Yes Theory
 https://www.youtube.com/channel/UCxDZs_ltFFvn0FDHT6kmoXA   bald and bankrupt
 https://www.youtube.com/channel/UCpnuadQ_w3r6f4Q_NRlqd-w   Kraig Adams
 https://www.youtube.com/channel/UC9kOkY1nYc0uADWRiRH64Rw   Danny MacAskill
-https://www.youtube.com/@PeterSantenello   Peter Santenello
 https://www.youtube.com/channel/UCuo9VyowIT-ljA5G2ZuC6Yw   Eddy Burback
-https://www.youtube.com/channel/UCtHaxi4GTYDpJgMSGy7AeSw   Michael Reeves
 https://www.youtube.com/channel/UCEIs9nkveW9WmYtsOcJBwTg   Itchy Boots
 https://www.youtube.com/@AMPEXCLUSIVE   AMP
 https://www.youtube.com/channel/UC415bOPUcGSamy543abLmRA   Cleo Abram
@@ -167,7 +164,6 @@ https://www.youtube.com/@stanfordonline   Stanford Online
 https://www.youtube.com/@YannicKilcher   Yannic Kilcher
 https://www.youtube.com/@sentdex   sentdex
 https://www.youtube.com/@HuggingFace   Hugging Face
-https://www.youtube.com/@pragmaticengineer   The Pragmatic Engineer
 https://www.youtube.com/@strangeloopconf   Strange Loop Conference
 https://www.youtube.com/@GOTO-   GOTO Conferences
 https://www.youtube.com/@TechAltar   TechAltar
